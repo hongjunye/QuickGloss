@@ -211,6 +211,8 @@ namespace QuickGloss {
                 if(args.Length>0 && args[0]=="reader") return ReaderDemo();
                 if (args.Length>0 && args[0]=="fixture") return Fixture.Run();
                 if (args.Length>0 && args[0]=="desktop") return Fixture.CheckDesktop();
+                if(args.Length==1 && args[0]=="release") return ReleaseCheck().GetAwaiter().GetResult();
+                UpdateTests().GetAwaiter().GetResult();
                 ApiTest().GetAwaiter().GetResult();
                 ProviderTests().GetAwaiter().GetResult();
                 EdgeTests();
@@ -222,6 +224,7 @@ namespace QuickGloss {
                 InsetTests();
                 ProviderUiTests(args.Length>0 && args[0]=="render");
                 var p=new Preferences(new Options());
+                UpdateUiTests(p);
                 Check(((System.Windows.Controls.CheckBox)p.Window.FindName("Remember")).IsChecked==Options.CanProtect(),"key storage matches profile support");
                 var chooser=(System.Windows.Controls.ComboBox)p.Window.FindName("Model");
                 chooser.ItemsSource=ModelItem.Filter("{\"data\":[{\"id\":\"gpt-5.4-mini\"},{\"id\":\"gpt-6-luna\"}]}");

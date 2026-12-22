@@ -15,39 +15,43 @@ class Mark {
     static byte[] Render(int n) {
         using(var b=new Bitmap(n,n,PixelFormat.Format32bppArgb))
         using(var g=Graphics.FromImage(b))
-        // The white Q doubles as a speech balloon. Two facing pages leave
-        // a narrow white gutter, even at notification-area sizes.
+        // The white Q balloon and two ears form a single silhouette.
         using(var tile=Round(1,1,62,62,34))
         using(var orange=new LinearGradientBrush(new Point(0,0),new Point(64,64),Color.FromArgb(255,156,38),Color.FromArgb(234,69,6)))
-        using(var ink=new LinearGradientBrush(new Point(14,14),new Point(49,49),Color.FromArgb(255,135,11),Color.FromArgb(233,67,6)))
         using(var balloon=new GraphicsPath())
-        using(var page=new GraphicsPath())
+        using(var face=new SolidBrush(Color.FromArgb(238,92,12)))
+        using(var smile=new Pen(face,n<=24?3.9f:2.8f) {
+            StartCap=LineCap.Round, EndCap=LineCap.Round, LineJoin=LineJoin.Round
+        })
+        using(var mouth=new GraphicsPath())
         using(var buf=new MemoryStream()) {
             g.SmoothingMode=SmoothingMode.AntiAlias;
             g.PixelOffsetMode=PixelOffsetMode.Half;
             g.ScaleTransform(n/64f,n/64f);
             g.FillPath(orange,tile);
-            balloon.AddBezier(31,10,18,10,9,18,9,30);
+            balloon.AddBezier(31,10,29,10,27,10.2f,25,10.6f);
+            balloon.AddBezier(25,10.6f,21,8,16,5.4f,14,6.8f);
+            balloon.AddBezier(14,6.8f,12,8.2f,12,14,12.5f,19);
+            balloon.AddBezier(12.5f,19,10.2f,22,9,26,9,30);
             balloon.AddBezier(9,30,9,43,19,51,31,51);
             balloon.AddBezier(31,51,34,51,37,50.5f,39,49.5f);
             balloon.AddBezier(39,49.5f,43,52,49,54.5f,54,54);
             balloon.AddBezier(54,54,56,54,56,53,55,51.5f);
             balloon.AddLine(55,51.5f,49,43);
             balloon.AddBezier(49,43,52,40,54,35,54,30);
-            balloon.AddBezier(54,30,54,18,44,10,31,10);
+            balloon.AddBezier(54,30,54,26,52.8f,22,50.5f,19);
+            balloon.AddBezier(50.5f,19,51,14,51,8.2f,49,6.8f);
+            balloon.AddBezier(49,6.8f,47,5.4f,42,8,38,10.6f);
+            balloon.AddBezier(38,10.6f,36,10.2f,33.5f,10,31,10);
             balloon.CloseFigure();
             g.FillPath(Brushes.White,balloon);
-            float gutter=n<=24?2:1.45f;
-            float edge=31.5f-gutter;
-            page.AddBezier(17,23,17,21,18,20,20,20.5f);
-            page.AddBezier(20,20.5f,24,21,edge-2,22,edge,24.5f);
-            page.AddLine(edge,24.5f,edge,41);
-            page.AddBezier(edge,41,26,38,22,37.5f,19,37);
-            page.AddBezier(19,37,17,37,17,36,17,34);
-            page.CloseFigure();
-            g.FillPath(ink,page);
-            using(var mirror=new Matrix(-1,0,0,1,63,0)) page.Transform(mirror);
-            g.FillPath(ink,page);
+
+            float radius=n<=24?3.9f:3.1f;
+            g.FillEllipse(face,20.5f-radius,29-radius,2*radius,2*radius);
+            g.FillEllipse(face,42.5f-radius,29-radius,2*radius,2*radius);
+            mouth.AddBezier(25.5f,34,25.5f,38.3f,31.5f,38.3f,31.5f,34);
+            mouth.AddBezier(31.5f,34,31.5f,38.3f,37.5f,38.3f,37.5f,34);
+            g.DrawPath(smile,mouth);
             b.Save(buf, ImageFormat.Png);
             return buf.ToArray();
         }

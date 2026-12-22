@@ -219,6 +219,11 @@
      </Style.Triggers></Style></TextBlock.Style>
     </TextBlock>
    </DockPanel>
+   <DockPanel Margin="0,7,0,-5">
+    <Button x:Name="Update" DockPanel.Dock="Right" Content="检查更新" ToolTip="从 GitHub 检查正式版" FontSize="13" Padding="9,4" Margin="8,0,-5,0"/>
+    <TextBlock x:Name="Version" DockPanel.Dock="Left" VerticalAlignment="Center" Foreground="#745F51" FontSize="12"/>
+    <TextBlock x:Name="UpdateStatus" Foreground="#805132" Margin="10,0,0,0" TextAlignment="Right" VerticalAlignment="Center" FontSize="12" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+   </DockPanel>
    <TextBlock x:Name="Notice" Visibility="Collapsed" TextWrapping="Wrap" FontSize="13" Margin="0,10,0,0"/>
    <Border BorderThickness="0,1,0,0" BorderBrush="#36B67747" Margin="0,15,0,0" Padding="0,14,0,0">
     <DockPanel LastChildFill="False">

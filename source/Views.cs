@@ -386,7 +386,7 @@ namespace QuickGloss
         }
     }
 
-    internal sealed class Preferences
+    internal sealed partial class Preferences
     {
         internal readonly Window Window = UI.Load("Settings.xaml");
         internal Action<D.Point,TranslationMode> Preview;
@@ -549,6 +549,7 @@ namespace QuickGloss
             };
             Window.Closed+=delegate { changing=true; key.Clear(); if (Closed!=null) Closed(); };
             Load(o);
+            InitUpdates();
         }
         bool MatchesAddress(ApiProfile saved) {
             if (service!=saved.Service) return false;

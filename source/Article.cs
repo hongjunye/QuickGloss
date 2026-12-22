@@ -34,7 +34,7 @@ namespace QuickGloss {
     }
 
     internal static partial class WebSource {
-        const string Agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) QuickGloss/1.17";
+        const string Agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) QuickGloss/1.18";
         internal const int MaxImage=10*1024*1024;
         internal static bool ImageAddress(Uri origin,Uri url) {
             if(url==null || !url.IsAbsoluteUri || url.UserInfo.Length!=0 || !url.IsDefaultPort ||

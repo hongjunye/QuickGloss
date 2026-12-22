@@ -13,7 +13,7 @@ using D=System.Drawing;
 
 [assembly: AssemblyTitle("QuickGloss")]
 [assembly: AssemblyDescription("Selection, PDF and web translator")]
-[assembly: AssemblyVersion("1.17.0.0")]
+[assembly: AssemblyVersion("1.18.1.0")]
 // Use the installed framework's URI rules. Legacy 4.0 mode unescapes %2F
 // inside a path segment and breaks publishers' encoded figure identifiers.
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
@@ -24,6 +24,7 @@ namespace QuickGloss
         [STAThread]
         public static int Main(string[] args) {
             if(args.Length==1 && args[0]=="--render-pdf") return PdfPreview.Run();
+            if(args.Length==2 && args[0]=="--after-update" && !UpdateInstall.WaitForPrevious(args[1])) return 1;
             QuickGlossApp.Launch();
             return 0;
         }
@@ -125,6 +126,8 @@ namespace QuickGloss
             tray.MouseClick += (s,x) => { if (x.Button==Forms.MouseButtons.Left) Configure(); };
             if (prefs.Key.Length==0 || !Start()) {
                 Configure(); if (error!=null) settings.Note(error);
+            } else if(e.Args.Length==2 && e.Args[0]=="--after-update") {
+                tray.ShowBalloonTip(3200,"QuickGloss","已更新至 v"+Releases.Current.ToString(3)+"，划词翻译已启用",Forms.ToolTipIcon.Info);
             } else { Ready(); }
             UpdateTray();
         }
@@ -235,6 +238,8 @@ namespace QuickGloss
                 settings=new Preferences(prefs,api);
                 ((System.Windows.Controls.Button)settings.Window.FindName("OpenReader")).Click+=delegate { OpenReader(); };
                 settings.Preview=ShowPreview;
+                settings.ReaderOpen=()=>reader!=null;
+                settings.Restart=Quit;
                 settings.Commit=delegate(Options o) {
                     bool remove=o.Key.Length==0;
                     bool wasStopped=listener==null;
