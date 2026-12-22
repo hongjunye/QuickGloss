@@ -29,7 +29,30 @@ namespace QuickGloss {
                     System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(book.ArticleUrl.AbsoluteUri){ UseShellExecute=true });
                 } catch { Note("无法启动默认浏览器，请复制上方网址打开。"); }
             };
-            Btn("Chapters").Click+=delegate { ShowChapters(); };
+            contents=Find<Border>("ContentsCard");
+            Btn("Chapters").Click+=delegate {
+                if(contents.Visibility==Visibility.Visible) HideChapters();
+                else ShowChapters(!book.Outline.Any(r=>r.Heading));
+            };
+            Btn("HeadingsTab").Click+=delegate { ShowChapters(false); };
+            Btn("FiguresTab").Click+=delegate { ShowChapters(true); };
+            Window.PreviewMouseDown+=delegate {
+                if(!contents.IsMouseOver && !Btn("Chapters").IsMouseOver) HideChapters();
+            };
+            Window.Deactivated+=delegate { HideChapters(); };
+            Window.SizeChanged+=delegate { AlignChapters(); };
+            Window.PreviewKeyDown+=(s,e)=>{
+                if(contents.Visibility!=Visibility.Visible) return;
+                if(e.Key==Key.Escape) { HideChapters(); Btn("Chapters").Focus(); e.Handled=true; }
+                else if(e.Key==Key.Down || e.Key==Key.Up) {
+                    var list=Find<StackPanel>("ContentsList");
+                    if(list.Children.Count==0) return;
+                    int i=list.Children.IndexOf(Keyboard.FocusedElement as UIElement);
+                    int next=(i<0?0:i+(e.Key==Key.Down?1:-1)+list.Children.Count)%list.Children.Count;
+                    list.Children[next].Focus();
+                    e.Handled=true;
+                }
+            };
             Btn("ZoomIn").Click+=delegate { Scale(1.3); };
             Btn("ZoomOut").Click+=delegate { Scale(1/1.3); };
             Btn("CloseZoom").Click+=delegate { CloseFigure(); };
@@ -46,7 +69,8 @@ namespace QuickGloss {
             bool single=web && reading;
             Btn("WebView").Visibility=Visible(web);
             Btn("WebView").Content=single?"双语对照":"原文阅读";
-            Btn("Chapters").Visibility=Visible(web && rows.Any(r=>r.Heading || r.Figure!=null));
+            Btn("Chapters").Visibility=Visible(web && book.Outline.Any());
+            Btn("Chapters").IsEnabled=loading==null;
             Btn("Origin").Visibility=Visible(web && book.ArticleUrl!=null);
             Find<StackPanel>("Pager").Visibility=Visible(book!=null && (!web || book.Count>1));
             Find<DockPanel>("TranslationHeader").Visibility=Visible(book!=null && !single);
@@ -72,6 +96,7 @@ namespace QuickGloss {
                 LoadPicture(fig);
         }
         void EndArticle() {
+            HideChapters();
             EndDrag();
             CloseFigure();
             if(pictures!=null) { pictures.Cancel(); pictures.Dispose(); pictures=null; }
@@ -119,25 +144,76 @@ namespace QuickGloss {
             ApplyColumns();
             ArticleControls();
         }
-        void ShowChapters() {
-            var menu=new ContextMenu { PlacementTarget=Btn("Chapters"),Placement=PlacementMode.Bottom,
-                MaxHeight=Math.Min(560,Window.ActualHeight*.65), FontFamily=Window.FontFamily,FontSize=14 };
-            foreach(var row in rows.Where(r=>r.Heading || r.Figure!=null)) {
-                string title=row.Figure==null?row.Source:row.Figure.Label;
-                if(row.Level==1) title="回到标题";
-                var item=new MenuItem { ToolTip=title,Header=new TextBlock { Text=title,MaxWidth=445,
-                    TextTrimming=TextTrimming.CharacterEllipsis,Margin=new Thickness(row.Level==3 || row.Figure!=null?16:0,4,4,4),
-                    Foreground=row.Figure!=null?Brushes.SaddleBrown:Brushes.Black,
-                    FontWeight=row.Level==2?FontWeights.SemiBold:FontWeights.Normal }};
+        Border contents;
+        void AlignChapters() {
+            if(contents.Visibility!=Visibility.Visible) return;
+            double x=Btn("Chapters").TranslatePoint(new Point(),(UIElement)contents.Parent).X;
+            contents.Margin=new Thickness(Math.Max(0,x),0,0,0);
+        }
+        void HideChapters() {
+            if(contents.Visibility!=Visibility.Visible) return;
+            contents.Visibility=Visibility.Collapsed;
+            Find<StackPanel>("ContentsList").Children.Clear();
+        }
+        void ContentsTab(string name,string label,int count,bool current) {
+            var button=Btn(name);
+            button.Content=label+"  "+count;
+            button.IsEnabled=count>0;
+            button.Foreground=current?Brushes.SaddleBrown:Brushes.DimGray;
+            button.Background=current?Brushes.White:Brushes.Transparent;
+        }
+        void ShowChapters(bool figures) {
+            wheel.Stop();
+            var list=Find<StackPanel>("ContentsList");
+            list.Children.Clear();
+            var outline=book.Outline.ToList();
+            ContentsTab("HeadingsTab","目录",outline.Count(r=>r.Heading),!figures);
+            ContentsTab("FiguresTab","插图",outline.Count(r=>r.HasFigure),figures);
+            var items=outline.Where(r=>figures?r.HasFigure:r.Heading).ToArray();
+            var active=items.LastOrDefault(r=>Container(r)!=null && Container(r).TranslatePoint(new Point(),scroll).Y<=12);
+            Button selected=null;
+            foreach(var row in items) {
+                string title=figures?row.Figure.Label:row.Level==1?"回到标题":row.Source;
+                string detail=figures?row.Source.Split('\n')[0]:"";
+                var line=new DockPanel();
+                if(figures && detail.Length>0) line.Children.Add(new TextBlock {Text=title,Foreground=Brushes.SaddleBrown,
+                    Margin=new Thickness(0,0,12,0),FontWeight=FontWeights.SemiBold});
+                bool nested=row.Level>2;
+                line.Children.Add(new TextBlock {Text=detail.Length>0?detail:title,TextTrimming=TextTrimming.CharacterEllipsis,
+                    Margin=new Thickness(nested?16:0,0,0,0),FontSize=nested || figures?13:14,
+                    FontWeight=nested || figures?FontWeights.Normal:FontWeights.SemiBold});
+                var item=new Button {Content=line, ToolTip=new TextBlock { Text=detail.Length>0?title+"  "+detail:title,
+                    MaxWidth=380,TextWrapping=TextWrapping.Wrap }};
+                System.Windows.Automation.AutomationProperties.SetName(item,title+" "+detail);
+                if(row==active) { item.Tag="active"; selected=item; }
                 item.Click+=delegate {
-                    var target=Container(row);
-                    if(target==null) return;
-                    wheel.Stop();
-                    scroll.ScrollToVerticalOffset(target.TranslatePoint(new Point(),pairs).Y);
+                    HideChapters(); Btn("Chapters").Focus();
+                    int number=book.PageOf(row);
+                    if(number<0 || loading!=null) return;
+                    if(number!=index) {
+                        // Article pages are already in memory. Wait until WPF
+                        // creates the destination containers before positioning.
+                        var source=book;
+                        Go(number);
+                        Window.Dispatcher.BeginInvoke(DispatcherPriority.Loaded,new Action(()=>{
+                            if(source==book && number==index) ScrollToArticleRow(row);
+                        }));
+                    } else ScrollToArticleRow(row);
                 };
-                menu.Items.Add(item);
+                list.Children.Add(item);
             }
-            menu.IsOpen=true;
+            contents.Visibility=Visibility.Visible;
+            AlignChapters();
+            var viewer=Find<ScrollViewer>("ContentsScroll");
+            viewer.UpdateLayout();
+            viewer.ScrollToVerticalOffset(selected==null?0:Math.Max(0,selected.TranslatePoint(new Point(),list).Y-viewer.ViewportHeight*.35));
+        }
+        void ScrollToArticleRow(Passage row) {
+            pairs.UpdateLayout();
+            var target=Container(row);
+            if(target==null) return;
+            wheel.Stop();
+            scroll.ScrollToVerticalOffset(target.TranslatePoint(new Point(),pairs).Y);
         }
         async void InspectFigure(ArticleFigure figure) {
             if(figure.Picture==null) { LoadPicture(figure); return; }

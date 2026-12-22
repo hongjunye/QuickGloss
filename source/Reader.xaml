@@ -104,24 +104,57 @@
     </ControlTemplate.Triggers>
    </ControlTemplate></Setter.Value></Setter>
   </Style>
-  <DataTemplate x:Key="WebPair">
+  <DataTemplate x:Key="WebFigure">
+   <Grid Margin="0,14,0,14">
+    <Grid.ColumnDefinitions><ColumnDefinition Name="ImageColumn" Width="{DynamicResource SourceColumn}"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <Button Name="Photo" Tag="Picture" DataContext="{Binding Figure}" Margin="18,0" Padding="6" Background="White" BorderBrush="#EDE4DA"
+     ToolTip="点击放大图片，加载失败时点击重试" VerticalAlignment="Top" HorizontalAlignment="Center">
+     <Grid MaxWidth="830" MaxHeight="660" MinHeight="64">
+      <TextBlock Name="PendingImage" Text="{Binding Message}" TextAlignment="Center" TextWrapping="Wrap" Height="{Binding Height}"
+       Foreground="#82634C" FontSize="14" Margin="12,12" VerticalAlignment="Center"/>
+      <Image Source="{Binding Picture}" AutomationProperties.Name="{Binding Label}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+     </Grid>
+    </Button>
+    <Thumb Name="FigureDivider" Style="{StaticResource SplitHandle}"/>
+    <Border Name="Legend" Grid.Column="1" Margin="18,0,18,0" Padding="16,13,16,16" CornerRadius="12" Background="#FFFAF4" VerticalAlignment="Top">
+     <StackPanel>
+      <DockPanel Margin="0,0,0,9">
+       <Button Name="CaptionToggle" Tag="Caption" DockPanel.Dock="Right" Content="{Binding CaptionAction}" Background="#FFE8D2"
+        Foreground="#9C3D08" FontSize="13" Padding="10,4">
+        <Button.Style>
+         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+          <Setter Property="IsEnabled" Value="{DynamicResource CanTranslateCaption}"/>
+          <Style.Triggers><DataTrigger Binding="{Binding Done}" Value="True"><Setter Property="IsEnabled" Value="True"/></DataTrigger></Style.Triggers>
+         </Style>
+        </Button.Style>
+       </Button>
+       <TextBlock Text="{Binding Figure.Label}" Foreground="#B64706" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center"/>
+      </DockPanel>
+      <RichTextBox Style="{StaticResource Prose}" FontFamily="Segoe UI,Microsoft YaHei UI" FontSize="{DynamicResource CaptionFont}">
+       <FlowDocument PagePadding="0" TextAlignment="Left">
+        <Paragraph Margin="0" LineHeight="{DynamicResource CaptionLeading}"><Run Text="{Binding CaptionText,Mode=OneWay}"/></Paragraph>
+       </FlowDocument>
+      </RichTextBox>
+      <TextBlock Text="{Binding Error}" Foreground="#AC370C" FontSize="13" TextWrapping="Wrap"/>
+     </StackPanel>
+    </Border>
+   </Grid>
+   <DataTemplate.Triggers>
+    <DataTrigger Binding="{Binding Figure.Message}" Value="{x:Null}"><Setter TargetName="PendingImage" Property="Visibility" Value="Collapsed"/></DataTrigger>
+    <DataTrigger Binding="{Binding Tag,RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="reading">
+     <Setter TargetName="ImageColumn" Property="Width" Value="*"/>
+     <Setter TargetName="FigureDivider" Property="Visibility" Value="Collapsed"/>
+    </DataTrigger>
+    <DataTrigger Binding="{Binding Translatable}" Value="False">
+     <Setter TargetName="Legend" Property="Visibility" Value="Collapsed"/>
+     <Setter TargetName="FigureDivider" Property="Visibility" Value="Collapsed"/>
+     <Setter TargetName="Photo" Property="Grid.ColumnSpan" Value="2"/>
+    </DataTrigger>
+   </DataTemplate.Triggers>
+  </DataTemplate>
+  <DataTemplate x:Key="WebText">
    <Border Name="ArticleRow" Background="Transparent" Padding="0,9">
     <StackPanel>
-     <ContentPresenter Name="FigureSlot" Content="{Binding Figure}">
-      <ContentPresenter.ContentTemplate>
-       <DataTemplate>
-        <StackPanel Margin="24,10,24,6">
-         <Button Tag="Picture" Padding="5" Background="White" BorderBrush="#ECE4DC" ToolTip="点击放大图片，加载失败时点击重试" HorizontalAlignment="Center">
-          <Grid Height="{Binding Height}" MaxWidth="760">
-           <TextBlock Text="{Binding Message}" TextAlignment="Center" TextWrapping="Wrap" LineHeight="23" Foreground="#82634C" FontSize="14" Margin="18,0" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-           <Image Source="{Binding Picture}" AutomationProperties.Name="{Binding Label}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
-          </Grid>
-         </Button>
-         <TextBlock Text="{Binding Label}" HorizontalAlignment="Center" Foreground="#AC470F" FontFamily="Segoe UI" FontSize="14" FontWeight="SemiBold" Margin="0,8,0,0"/>
-        </StackPanel>
-       </DataTemplate>
-      </ContentPresenter.ContentTemplate>
-     </ContentPresenter>
      <Grid Name="TextArea">
       <Grid>
        <Grid.ColumnDefinitions><ColumnDefinition Width="{DynamicResource SourceColumn}"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -152,7 +185,6 @@
     </StackPanel>
    </Border>
    <DataTemplate.Triggers>
-    <DataTrigger Binding="{Binding Figure}" Value="{x:Null}"><Setter TargetName="FigureSlot" Property="Visibility" Value="Collapsed"/></DataTrigger>
     <DataTrigger Binding="{Binding Byline}" Value="{x:Null}"><Setter TargetName="Byline" Property="Visibility" Value="Collapsed"/></DataTrigger>
     <DataTrigger Binding="{Binding Translatable}" Value="False"><Setter TargetName="TextArea" Property="Visibility" Value="Collapsed"/></DataTrigger>
     <DataTrigger Binding="{Binding Heading}" Value="True"><Setter TargetName="ArticleRow" Property="Padding" Value="0,19,0,4"/></DataTrigger>
@@ -178,6 +210,12 @@
      <Setter TargetName="ArticleRow" Property="Background" Value="#FFF4E7"/><Setter TargetName="One" Property="Visibility" Value="Collapsed"/>
     </DataTrigger>
     <DataTrigger Binding="{Binding Done}" Value="True"><Setter TargetName="One" Property="Visibility" Value="Collapsed"/></DataTrigger>
+   </DataTemplate.Triggers>
+  </DataTemplate>
+  <DataTemplate x:Key="WebPair">
+   <ContentPresenter Name="Row" Content="{Binding}" ContentTemplate="{StaticResource WebText}"/>
+   <DataTemplate.Triggers>
+    <DataTrigger Binding="{Binding HasFigure}" Value="True"><Setter TargetName="Row" Property="ContentTemplate" Value="{StaticResource WebFigure}"/></DataTrigger>
    </DataTemplate.Triggers>
   </DataTemplate>
   <Style x:Key="PdfAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -294,7 +332,13 @@
    <TextBlock x:Name="Count" Margin="6,0,2,0" Text="/ 1" Style="{StaticResource Hint}"/>
    <Button x:Name="Next" Content="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="12" Padding="8,4" ToolTip="下一页" AutomationProperties.Name="下一页"/>
    </StackPanel>
-   <Button Name="Chapters" Content="目录与插图  ▾" Visibility="Collapsed" Style="{StaticResource Outline}" Padding="12,4" Margin="0,0,6,0"/>
+   <Button Name="Chapters" Visibility="Collapsed" Style="{StaticResource Outline}" Padding="11,4" Margin="0,0,6,0" AutomationProperties.Name="目录与插图">
+    <StackPanel Orientation="Horizontal">
+     <Path Data="M 0 1 H 2 M 5 1 H 15 M 0 6 H 2 M 5 6 H 15 M 0 11 H 2 M 5 11 H 15" Stroke="#B9571D" StrokeThickness="1.5" VerticalAlignment="Center" Margin="0,0,7,0"/>
+     <TextBlock Text="目录与插图"/>
+     <Path Data="M 0 0 L 4 4 L 8 0" Stroke="#956342" StrokeThickness="1.5" VerticalAlignment="Center" Margin="9,1,0,0"/>
+    </StackPanel>
+   </Button>
    <Button Name="Origin" Content="原网页 ↗" Visibility="Collapsed" Padding="8,4" ToolTip="在默认浏览器中打开原文，包括参考文献和补充资料"/>
    <Button x:Name="Stop" DockPanel.Dock="Right" Content="停止" ToolTip="保留已完成的译文" Style="{StaticResource Accent}" Visibility="Collapsed" Padding="21,5"/>
    <Button x:Name="TranslatePage" DockPanel.Dock="Right" Style="{StaticResource Accent}" Padding="17,5" Content="翻译本页"/>
@@ -370,6 +414,39 @@
    </Grid>
   </Border>
   <TextBlock Grid.Row="3" x:Name="Status" Visibility="Collapsed" Margin="3,9,3,0" Foreground="#765F4D" FontSize="13" TextWrapping="Wrap"/>
+  <Border Name="ContentsCard" Grid.Row="2" Visibility="Collapsed" Width="364" MaxHeight="456" VerticalAlignment="Top" HorizontalAlignment="Left"
+   CornerRadius="14" Background="#FFFEFC" BorderBrush="#EAD8C8" BorderThickness="1" Padding="10" KeyboardNavigation.TabNavigation="Cycle">
+   <Border.Effect><DropShadowEffect BlurRadius="22" ShadowDepth="4" Direction="270" Color="#593414" Opacity=".17"/></Border.Effect>
+   <DockPanel>
+    <Grid DockPanel.Dock="Top" Margin="1,0,1,8">
+     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+     <Border Grid.ColumnSpan="2" Background="#F6EFE8" CornerRadius="10"/>
+     <Button Name="HeadingsTab" Padding="7,5" Margin="2"/>
+     <Button Name="FiguresTab" Grid.Column="1" Padding="7,5" Margin="2"/>
+    </Grid>
+    <ScrollViewer Name="ContentsScroll" Style="{DynamicResource SlimViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+     <StackPanel Name="ContentsList" KeyboardNavigation.DirectionalNavigation="Cycle">
+      <StackPanel.Resources>
+       <Style TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#432F20"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+         <Border Name="Tile" Background="Transparent" CornerRadius="8" Padding="10,8" Margin="0,1">
+          <ContentPresenter VerticalAlignment="Center"/>
+         </Border>
+         <ControlTemplate.Triggers>
+          <Trigger Property="Tag" Value="active">
+           <Setter TargetName="Tile" Property="Background" Value="#FFE8D5"/><Setter Property="Foreground" Value="#AB4206"/>
+          </Trigger>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="Background" Value="#FFF2E5"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Tile" Property="Background" Value="#FFDFC3"/></Trigger>
+         </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+       </Style>
+      </StackPanel.Resources>
+     </StackPanel>
+    </ScrollViewer>
+   </DockPanel>
+  </Border>
   <Border Name="Zoom" Grid.RowSpan="4" Background="#FFF9F5" Visibility="Collapsed" Margin="0,8" BorderThickness="1" BorderBrush="#EADFD4" CornerRadius="13">
    <DockPanel Margin="14">
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">

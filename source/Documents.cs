@@ -42,6 +42,24 @@ namespace QuickGloss {
         public bool Translatable { get { return !String.IsNullOrWhiteSpace(Source); } }
         public string Output { get; private set; }
         public string Display { get { return Output??Source; } }
+        bool showOriginal;
+        public bool HasFigure { get { return Figure!=null; } }
+        public string CaptionText { get { return Done && !showOriginal?Output:Source; } }
+        internal bool ChineseCaption { get { return HasFigure && Regex.IsMatch(Source,@"[\u3400-\u9fff]"); } }
+        public string CaptionAction {
+            get {
+                if(Running) return "翻译中…";
+                if(Error!=null) return "重试";
+                if(Done && showOriginal) return "查看译文";
+                if(Done) return ChineseCaption?"中文原文":"英文原文";
+                return ChineseCaption?"译成英文":"译成中文";
+            }
+        }
+        internal void ToggleCaption() {
+            if(!Done) return;
+            showOriginal=!showOriginal;
+            if(PropertyChanged!=null) PropertyChanged(this,new PropertyChangedEventArgs(""));
+        }
         public bool Done { get; private set; }
         public bool Running { get; private set; }
         public string Error { get; private set; }
@@ -55,6 +73,7 @@ namespace QuickGloss {
             Heading=heading;
         }
         internal void Set(string result=null,bool done=false,string error=null) {
+            showOriginal=false;
             Output=result;
             Done=done;
             Running=result!=null && !done;
@@ -153,6 +172,10 @@ namespace QuickGloss {
                 }
             },token);
         }
+        internal IEnumerable<Passage> Outline {
+            get { return pages.SelectMany(p=>p).Where(r=>r.Heading || r.HasFigure); }
+        }
+        internal int PageOf(Passage row) { return Array.FindIndex(pages,p=>p.Contains(row)); }
         internal void Reset() {
             foreach(var page in pages) if(page!=null) foreach(var row in page) row.Set();
         }

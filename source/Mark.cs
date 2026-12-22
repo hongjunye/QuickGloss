@@ -15,20 +15,39 @@ class Mark {
     static byte[] Render(int n) {
         using(var b=new Bitmap(n,n,PixelFormat.Format32bppArgb))
         using(var g=Graphics.FromImage(b))
-        using(var tile=Round(1,1,62,62,38))
-        using(var orange=new LinearGradientBrush(new Point(0,0),new Point(62,62),Color.FromArgb(255,155,44),Color.FromArgb(235,73,11)))
-        using(var pen=new Pen(Color.White,4.2f))
+        // The white Q doubles as a speech balloon. Two facing pages leave
+        // a narrow white gutter, even at notification-area sizes.
+        using(var tile=Round(1,1,62,62,34))
+        using(var orange=new LinearGradientBrush(new Point(0,0),new Point(64,64),Color.FromArgb(255,156,38),Color.FromArgb(234,69,6)))
+        using(var ink=new LinearGradientBrush(new Point(14,14),new Point(49,49),Color.FromArgb(255,135,11),Color.FromArgb(233,67,6)))
+        using(var balloon=new GraphicsPath())
+        using(var page=new GraphicsPath())
         using(var buf=new MemoryStream()) {
             g.SmoothingMode=SmoothingMode.AntiAlias;
+            g.PixelOffsetMode=PixelOffsetMode.Half;
             g.ScaleTransform(n/64f,n/64f);
             g.FillPath(orange,tile);
-            pen.LineJoin=LineJoin.Round; pen.StartCap=pen.EndCap=LineCap.Round;
-            g.DrawLine(pen,23,11,25,15); g.DrawLine(pen,10,19,38,19);
-            g.DrawBezier(pen,31,20,30,30,21,37,11,40);
-            g.DrawBezier(pen,17,25,20,31,24,35,31,37);
-            pen.Color=Color.FromArgb(255,246,221);
-            g.DrawLines(pen,new Point[]{new Point(30,51),new Point(41,25),new Point(43,25),new Point(54,51)});
-            g.DrawLine(pen,35,43,49,43);
+            balloon.AddBezier(31,10,18,10,9,18,9,30);
+            balloon.AddBezier(9,30,9,43,19,51,31,51);
+            balloon.AddBezier(31,51,34,51,37,50.5f,39,49.5f);
+            balloon.AddBezier(39,49.5f,43,52,49,54.5f,54,54);
+            balloon.AddBezier(54,54,56,54,56,53,55,51.5f);
+            balloon.AddLine(55,51.5f,49,43);
+            balloon.AddBezier(49,43,52,40,54,35,54,30);
+            balloon.AddBezier(54,30,54,18,44,10,31,10);
+            balloon.CloseFigure();
+            g.FillPath(Brushes.White,balloon);
+            float gutter=n<=24?2:1.45f;
+            float edge=31.5f-gutter;
+            page.AddBezier(17,23,17,21,18,20,20,20.5f);
+            page.AddBezier(20,20.5f,24,21,edge-2,22,edge,24.5f);
+            page.AddLine(edge,24.5f,edge,41);
+            page.AddBezier(edge,41,26,38,22,37.5f,19,37);
+            page.AddBezier(19,37,17,37,17,36,17,34);
+            page.CloseFigure();
+            g.FillPath(ink,page);
+            using(var mirror=new Matrix(-1,0,0,1,63,0)) page.Transform(mirror);
+            g.FillPath(ink,page);
             b.Save(buf, ImageFormat.Png);
             return buf.ToArray();
         }
@@ -46,7 +65,7 @@ class Mark {
                 offset+=all[i].Length;
             }
             foreach(byte[] bytes in all) w.Write(bytes);
-            File.WriteAllBytes(args[1],all[8]);
+            File.WriteAllBytes(args[1],all[9]);
         }
     }
 }

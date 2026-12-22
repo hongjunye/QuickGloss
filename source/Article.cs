@@ -34,7 +34,7 @@ namespace QuickGloss {
     }
 
     internal static partial class WebSource {
-        const string Agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) QuickGloss/1.16";
+        const string Agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) QuickGloss/1.17";
         internal const int MaxImage=10*1024*1024;
         internal static bool ImageAddress(Uri origin,Uri url) {
             if(url==null || !url.IsAbsoluteUri || url.UserInfo.Length!=0 || !url.IsDefaultPort ||
@@ -103,7 +103,7 @@ namespace QuickGloss {
             return image;
         }
         static readonly Regex auxiliary=new Regex(@"(?i)(?:^|[\s_-])(?:recommendations?|related-(?:articles|subjects|posts)|social-share|share-tools|article-metrics|article-actions|download-pdf|breadcrumb[s]?|visually-hidden|cookie-banner|advertisement|newsletter|figure-link|author-list)(?:$|[\s_-])");
-        static readonly Regex captionNumber=new Regex(@"(?i)^(?:fig(?:ure)?\.?|图)\s*\d+[a-z]?[.:：]?$");
+        static readonly Regex captionNumber=new Regex(@"(?i)^(?:fig(?:ure)?\.?|图)\s*S?\d+[a-z]?[.:：]?$");
         static readonly Regex minorLink=new Regex(@"(?i)^(?:full size (?:image|table)|view (?:full[- ]size )?(?:image|figure|table)|download (?:pdf|figure|image|citation)|open in (?:a )?new (?:tab|window)|google scholar|pubmed|查看大图|下载\s*PDF)$");
         static readonly Regex tailSection=new Regex(@"(?i)^(?:references|bibliography|acknowledg[e]?ments|author information|ethics declarations|additional information|electronic supplementary material|rights and permissions|about this article|参考文献|版权信息)$");
 
@@ -145,15 +145,25 @@ namespace QuickGloss {
                     references.Remove();
                 }
             }
+            var bodyMatter=main.SelectSingleNode(".//article//section[@id='bodymatter' and @property='articleBody']");
+            if(bodyMatter!=null) {
+                var owner=bodyMatter.Ancestors("article").First();
+                h1=owner.SelectSingleNode(".//h1");
+                core=bodyMatter;
+            }
             bool paper=core!=null || meta["citation_doi"].Any();
             var extractor=new ArticleParser(page,paper,token);
             var baseNode=doc.DocumentNode.SelectSingleNode("//base[@href]");
             Uri basis;
             if(baseNode!=null && Uri.TryCreate(page,baseNode.GetAttributeValue("href",""),out basis) && basis.Host==page.Host)
                 extractor.Base=basis;
-            if(core!=null && core.SelectSingleNode(".//p")!=null) {
+            if(core!=null && (bodyMatter!=null || core.SelectSingleNode(".//p")!=null)) {
                 string headline=h1==null?name:Clean(h1.InnerText);
                 if(headline.Length>0 && !core.Descendants("h1").Any()) extractor.Add(headline,1,null);
+                if(bodyMatter!=null) {
+                    var summary=bodyMatter.Ancestors("article").First().SelectSingleNode(".//*[@id='abstracts']");
+                    if(summary!=null) extractor.Visit(summary);
+                }
                 root=core;
             }
             extractor.Visit(root);
@@ -180,7 +190,10 @@ namespace QuickGloss {
             readonly bool paper;
             readonly CancellationToken token;
             readonly StringBuilder text=new StringBuilder();
-            int level,paragraphDepth,figures;
+            int level,paragraphDepth,figures,numbered;
+            static readonly Regex labelled=new Regex(@"^(?<label>(?:fig(?:ure)?\.?|图)\s*S?\d+[a-z]?)(?:[.:：]|\s+|(?=[\u4e00-\u9fff])|$)",RegexOptions.IgnoreCase);
+            static readonly Regex legendClass=new Regex(@"(?:^|\s)(?:figure-description|figure-legend|figure__caption__text__content)(?:\s|$)");
+            static readonly Regex collapseClass=new Regex(@"(?:^|\s)(?:accordion__content|collapse|caption-content)(?:\s|$)");
             internal ArticleParser(Uri page,bool scientific,CancellationToken stop) {
                 Base=origin=page; paper=scientific; token=stop;
             }
@@ -194,7 +207,7 @@ namespace QuickGloss {
                 string content=String.Join("\n",text.ToString().Split('\u0000').Select(Clean)).Trim();
                 text.Clear();
                 if(content.Length==0 || minorLink.IsMatch(content)) return;
-                if(paper && (content=="Open access" || content=="Article" || content=="Cite this article")) return;
+                if(paper && (content=="•" || content=="Open access" || content=="Article" || content=="Cite this article")) return;
                 Add(content,level,null);
             }
             static bool Invisible(HtmlNode node) {
@@ -207,6 +220,7 @@ namespace QuickGloss {
                 if(node.NodeType==HtmlNodeType.Text) { text.Append(((HtmlTextNode)node).Text); return; }
                 string tag=node.Name;
                 if(node.NodeType==HtmlNodeType.Comment || Invisible(node)) return;
+                if(paper && node.GetClasses().Contains("dropBlock__holder")) return;
                 if(paper && (node.Id=="MagazineFulltextArticleBodySuffix" ||
                     (tag=="section" && tailSection.IsMatch(node.GetAttributeValue("data-title",""))))) return;
                 if(tag=="figure" && Figure(node)) return;
@@ -237,28 +251,60 @@ namespace QuickGloss {
                 if(tag=="p") paragraphDepth--;
                 if(block) { Flush(); level=prior; }
             }
+            // Only text from caption containers is eligible, including publisher
+            // accordions. Never traverse hidden forms, controls or unrelated panels.
+            void Legend(HtmlNode n,HashSet<string> ids,StringBuilder output,bool inCaption) {
+                token.ThrowIfCancellationRequested();
+                if(n.NodeType==HtmlNodeType.Text) { output.Append(((HtmlTextNode)n).Text.Replace('\n',' ')); return; }
+                if(n.NodeType!=HtmlNodeType.Element || skip.Contains(n.Name) ||
+                    n.GetAttributeValue("role","")=="button" || n.GetAttributeValue("role","")=="dialog" ||
+                    n.Attributes["contenteditable"]!=null) return;
+                inCaption|=n.Name=="figcaption";
+                var classes=n.GetAttributeValue("class","");
+                if(Invisible(n) && n.Name!="figcaption" && !ids.Contains(n.Id) && !legendClass.IsMatch(classes) &&
+                    !(inCaption && collapseClass.IsMatch(classes)) && n.GetAttributeValue("data-test","")!="bottom-caption") return;
+                bool line=blocks.Contains(n.Name) || n.Name=="br";
+                if(line) output.Append('\n');
+                if(n.Name=="sup" || n.Name=="sub") {
+                    string plain=Clean(n.InnerText);
+                    const string digits="0123456789+-";
+                    string glyphs=n.Name=="sup"?"⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻":"₀₁₂₃₄₅₆₇₈₉₊₋";
+                    if(!n.HasChildNodes || (n.ChildNodes.All(x=>x.NodeType==HtmlNodeType.Text) && plain.All(c=>digits.Contains(c)))) {
+                        foreach(char c in plain) output.Append(glyphs[digits.IndexOf(c)]);
+                        return;
+                    }
+                }
+                foreach(var child in n.ChildNodes) Legend(child,ids,output,inCaption);
+                if(line) output.Append('\n');
+            }
             bool Figure(HtmlNode figure) {
                 var images=figure.Descendants("img").Where(x=>!Invisible(x)).ToList();
                 if(images.Count==0) return false;
-                var labelNode=figure.SelectSingleNode(".//figcaption");
-                string label=labelNode==null?"":Clean(labelNode.InnerText);
-                string number=captionNumber.IsMatch(label)?label:null;
-                // Some publishers put only the number in figcaption, and the legend below picture.
-                var desc=figure.SelectSingleNode(".//*[@data-test='bottom-caption' or contains(@class,'figure-description')]");
-                if(desc==null) {
-                    string id=images[0].GetAttributeValue("aria-describedby","");
-                    if(id.Length>0) desc=figure.Descendants().FirstOrDefault(n=>n.Id==id);
+                var ids=new HashSet<string>(images.SelectMany(img=>new[]{"aria-describedby","aria-labelledby"}
+                    .SelectMany(attr=>img.GetAttributeValue(attr,"").Split(' '))).Where(id=>id.Length>0));
+                var roots=figure.Descendants().Where(n=>n.NodeType==HtmlNodeType.Element &&
+                    (n.Name=="figcaption" || ids.Contains(n.Id) || legendClass.IsMatch(n.GetAttributeValue("class","")) ||
+                    n.GetAttributeValue("data-test","")=="bottom-caption" || n.Name=="p")).ToList();
+                var candidates=new HashSet<HtmlNode>(roots);
+                var text=new StringBuilder();
+                foreach(var n in roots.Where(n=>!n.Ancestors().Any(candidates.Contains))) {
+                    if(n.Ancestors().TakeWhile(p=>p!=figure).Any(Invisible)) continue;
+                    Legend(n,ids,text,false);
+                    text.Append('\n');
                 }
-                var caption=new List<string>();
-                if(number==null && label.Length>0) caption.Add(label);
-                if(desc!=null && desc!=labelNode) {
-                    var paragraphs=desc.Descendants("p").Select(n=>Clean(n.InnerText)).ToArray();
-                    if(paragraphs.Length==0) caption.Add(Clean(desc.InnerText));
-                    else caption.AddRange(paragraphs);
-                } else if(desc==null) {
-                    caption.AddRange(figure.Descendants("p").Where(p=>!p.Ancestors("figcaption").Any()).Select(p=>Clean(p.InnerText)));
+                var lines=text.ToString().Split('\n').Select(Clean).Where(s=>s.Length!=0 && !minorLink.IsMatch(s)).Distinct().ToList();
+                string number=null;
+                if(lines.Count>0) {
+                    var match=labelled.Match(lines[0]);
+                    if(match.Success) {
+                        number=match.Groups["label"].Value;
+                        lines[0]=lines[0].Substring(match.Length).TrimStart();
+                    }
                 }
-                string legend=String.Join("\n",caption.Where(s=>s.Length>0 && !minorLink.IsMatch(s)).Distinct());
+                if(number==null && (figure.Ancestors().Any(n=>n.Id=="graphical-abstract") ||
+                    images[0].GetAttributeValue("alt","").StartsWith("Graphical abstract",StringComparison.OrdinalIgnoreCase)))
+                    number="图形摘要";
+                string legend=String.Join("\n",lines.Where(l=>l.Length>0));
                 bool added=false;
                 foreach(var img in images) {
                     if(Image(img,added?null:number,added?"":legend)) added=true;
@@ -278,8 +324,9 @@ namespace QuickGloss {
                 if(String.IsNullOrWhiteSpace(src) || !Uri.TryCreate(Base,WebUtility.HtmlDecode(src),out uri) ||
                     !ImageAddress(origin,uri)) return false;
                 Flush(); figures++;
-                if(String.IsNullOrEmpty(number)) number=captionNumber.IsMatch(alt)?alt:"图 "+figures;
-                if(String.IsNullOrWhiteSpace(caption) && alt!=number && !captionNumber.IsMatch(alt)) caption=alt;
+                if(number!="图形摘要") numbered++;
+                if(String.IsNullOrEmpty(number)) number=captionNumber.IsMatch(alt)?alt:"图 "+numbered;
+                if(number!="图形摘要" && String.IsNullOrWhiteSpace(caption) && alt!=number && !captionNumber.IsMatch(alt)) caption=alt;
                 var figure=new ArticleFigure { Url=uri,Label=number,
                     Height=w>0 && h>0?Math.Min(530,Math.Max(100,685.0*h/w)):310 };
                 figure.Set(null,figures<=20?"正在加载图片…":"点击加载图片");

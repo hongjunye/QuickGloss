@@ -45,11 +45,13 @@ namespace QuickGloss {
         }
         sealed class SampleApi : HttpMessageHandler {
             internal readonly List<string> Sent=new List<string>();
+            internal string LastPrompt;
             internal bool Hold;
             internal bool Fail;
             protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req,CancellationToken token) {
                 var body=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(await req.Content.ReadAsStringAsync());
                 string input=(string)body["input"];
+                LastPrompt=(string)body["instructions"];
                 Sent.Add(input);
                 if(Hold) await Task.Delay(10000,token);
                 if(Fail) return new HttpResponseMessage((HttpStatusCode)429){Content=new StringContent("")};
@@ -280,6 +282,24 @@ namespace QuickGloss {
             var journalRows=await journal.Page(0,token);
             Check(journalRows.Count==3 && journalRows[0].Source=="Journal article" && journalRows[2].Figure.Label=="图 1" &&
                 journalRows[2].Figure.Url.AbsolutePath=="/real.png","journal full text omits the cover, animated placeholder and reference list");
+            string folded="<article><h1>Night sky</h1><section id='graphical-abstract'><figure><img alt='Graphical abstract' src='/summary.jpg'></figure></section>"+
+                "<h2>Observations</h2><figure><img src='/sky.png' aria-labelledby='f-title f-content'>"+
+                "<figcaption><div id='f-title'><span>Figure 1</span> Moonrise</div>"+
+                "<button>Show full caption</button><div class='accordion__content' id='f-content' style='display:none'>"+
+                "<div role='paragraph'>(A) View from the hill.</div><div role='paragraph'>(B) H<sub>2</sub>O.</div>"+
+                "<div hidden>Private</div><form>Excluded</form></div></figcaption></figure>"+
+                "<figure><img src='/sun.png'><figcaption hidden>图 2　日出</figcaption></figure><p>End.</p></article>";
+            var pictureBook=WebSource.Parse(folded,"example.test",token);
+            var panels=await pictureBook.Page(0,token);
+            Check(panels.Count==6 && panels[1].Figure.Label=="图形摘要" && !panels[1].Translatable &&
+                panels[3].Figure.Label=="Figure 1" && panels[3].Source=="Moonrise\n(A) View from the hill.\n(B) H₂O.",
+                "full collapsed caption, document labels, formatting and no hidden controls");
+            Check(panels[4].Figure.Label=="图 2" && panels[4].Source=="日出" && panels[4].CaptionAction=="译成英文",
+                "Chinese caption has an in-place English action");
+            foreach(var item in panels.Where(p=>p.HasFigure)) {
+                var demo=new System.Windows.Media.Imaging.WriteableBitmap(220,160,96,96,PixelFormats.Pbgra32,null);
+                item.Figure.Set(demo,null);
+            }
             var multiline=WebSource.Parse("<p>First line<br>Second line</p><p>Next paragraph</p>","example.test",token);
             var multilineRows=await multiline.Page(0,token);
             Check(multilineRows.Count==2 && multilineRows[0].Source=="First line\nSecond line","keep hard breaks inside HTML paragraphs");
@@ -580,6 +600,43 @@ namespace QuickGloss {
                     "web translation preserves exact paragraph count");
                 ClickReader(w,"WebView");
                 Check((string)pairs.Tag=="reading" && multilineRows.All(p=>p.Done),"return to source with translations intact");
+                reader.Load(t=>Task.FromResult(pictureBook),0);
+                await WaitFor(idle);
+                await ArrangeReader(w,1060,700);
+                var figureRow=pairs.ItemContainerGenerator.ContainerFromIndex(3);
+                var toggle=ChildrenOfType<Button>(figureRow).Single(b=>Object.Equals(b.Tag,"Caption"));
+                var legendImage=ChildrenOfType<Button>(figureRow).Single(b=>Object.Equals(b.Tag,"Picture"));
+                Check(toggle.IsEnabled && toggle.TranslatePoint(new Point(),pairs).X>legendImage.TranslatePoint(new Point(),pairs).X+legendImage.ActualWidth-1,
+                    "legend action on the right in original reading mode");
+                backend.Sent.Clear();
+                toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); await WaitFor(idle);
+                Check(panels[3].Done && panels[3].CaptionText=="模拟译文" && (string)pairs.Tag=="reading" &&
+                    backend.Sent.SequenceEqual(new[]{panels[3].Source}),"translate a whole caption in place without switching modes");
+                toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check(panels[3].CaptionText==panels[3].Source && backend.Sent.Count==1,"restore original without an API call");
+                toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check(panels[3].CaptionText=="模拟译文" && backend.Sent.Count==1,"reuse caption translation");
+                var chineseAction=ChildrenOfType<Button>(pairs.ItemContainerGenerator.ContainerFromIndex(4)).Single(b=>Object.Equals(b.Tag,"Caption"));
+                chineseAction.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); await WaitFor(idle);
+                Check(panels[4].Done && backend.LastPrompt.Contains("Translate into English.") && saved.Direction==0,
+                    "one-click English caption leaves the saved direction intact");
+                ClickReader(w,"WebView"); await ArrangeReader(w,900,570);
+                ClickReader(w,"Chapters"); await ArrangeReader(w,900,570);
+                var nav=(StackPanel)w.FindName("ContentsList");
+                Check(nav.Children.Count==2,"chapter navigation lists only headings");
+                ClickReader(w,"FiguresTab"); await ArrangeReader(w,900,570);
+                Check(nav.Children.Count==3,"switch navigation to the three figures");
+                ((Button)nav.Children[1]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check(((Border)w.FindName("ContentsCard")).Visibility==Visibility.Collapsed,"navigation closes on jump");
+                var across=WebSource.Parse("<h1>Start</h1>"+html+html+"<h2>Last chapter</h2><p>End</p>","example.test",token);
+                reader.Load(t=>Task.FromResult(across),0); await WaitFor(idle);
+                await ArrangeReader(w,940,600);
+                ClickReader(w,"Chapters"); await ArrangeReader(w,940,600);
+                Check(nav.Children.Count==2,"contents includes headings on subsequent pages");
+                ((Button)nav.Children[1]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                await WaitFor(idle); await ArrangeReader(w,940,600);
+                Check(pairs.Items.Count==13 && ((Passage)pairs.Items[11]).Source=="Last chapter","jump across article pages");
+                reader.Load(t=>Task.FromResult(multiline),0); await WaitFor(idle);
                 var requested=new Uri("https://example.test/reader");
                 ((TextBox)w.FindName("Url")).Text=requested.AbsoluteUri;
                 reader.Load(t=>WebSource.Load(requested.AbsoluteUri,t,new HttpClient(new Fake{code=403})),0,requested);
@@ -750,6 +807,9 @@ namespace QuickGloss {
                         "<form><input value='ignore'></form><p hidden>Invisible</p><p id='dynamic'></p>"+
                         "<figure style='margin-top:5000px'><img class='content-image lazy lazyLoadInit' src='https://figures.test/preloader.gif' "+
                         "data-src='https://figures.test/1.jpg?a=1&amp;b=2'><figcaption>Timeline</figcaption></figure>"+
+                        "<figure><img src='https://figures.test/moon.jpg' aria-labelledby='m1 m2'><figcaption><div id='m1'>Figure 5 Moonrise</div>"+
+                        "<button>Show full caption</button><div id='m2' class='accordion__content' style='display:none'>"+
+                        "<div role='paragraph'>Folded legend.</div><span hidden>Unrelated</span></div></figcaption></figure>"+
                         "<h2 class='backreferences-title'>References</h2><p>Extra citation.</p></div></div>"+
                         "<script>document.getElementById('dynamic').textContent='Dynamic paragraph.';</script></article></main>";
                     var page=new Uri(request.Request.Uri).AbsolutePath=="/form"?
@@ -771,9 +831,10 @@ namespace QuickGloss {
                 if(test.Result==null) throw new Exception("Import failed");
                 var rows=await test.Result.Page(0,CancellationToken.None);
                 if(!pdf) {
-                    Check(rows.Select(r=>r.Source).SequenceEqual(new[]{"Demo","River walk.","Dynamic paragraph.","Timeline"}),
+                    Check(rows.Select(r=>r.Source).SequenceEqual(new[]{"Demo","River walk.","Dynamic paragraph.","Timeline","Moonrise\nFolded legend."}),
                         "browser imports rendered paragraphs, excluding hidden data and forms");
-                    var figure=rows.Last().Figure;
+                    Check(rows.Last().Figure.Label=="Figure 5","browser preserves labelled accordion legend only");
+                    var figure=rows[3].Figure;
                     Check(figure!=null && figure.Url.Query=="?a=1&b=2" && figure.Picture!=null &&
                         figure.Picture.PixelWidth==150 && figure.Picture.PixelHeight==100,
                         "browser retains a lazy cross-site figure after closing the private window without a second download");

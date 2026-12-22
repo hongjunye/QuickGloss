@@ -70,7 +70,10 @@ namespace QuickGloss {
             scroll.AddHandler(Button.ClickEvent,new RoutedEventHandler((s,e)=>{
                 var button=e.OriginalSource as Button;
                 if(button!=null && button.DataContext is ArticleFigure) { InspectFigure((ArticleFigure)button.DataContext); return; }
-                if(button!=null && button.DataContext is Passage) Translate(false,(Passage)button.DataContext);
+                var row=button==null?null:button.DataContext as Passage;
+                if(row==null) return;
+                if(row.HasFigure && row.Done) { row.ToggleCaption(); return; }
+                Translate(false,row);
             }));
             view.Click+=delegate {
                 SwitchPdfView(!facsimile);
@@ -144,6 +147,7 @@ namespace QuickGloss {
             stop.Visibility=Visible(!idle);
             translate.Content=single?"翻译全文":"翻译本页";
             translate.IsEnabled=idle && pending && !paused;
+            if(IsWeb) pairs.Resources["CanTranslateCaption"]=idle && !paused;
             // A neighbouring page can still have untranslated rows when this page is complete.
             textPages.Tag=idle && !paused;
             all.IsEnabled=idle && has && !paused;
@@ -197,7 +201,7 @@ namespace QuickGloss {
         // Leave the last good document visible if opening a new one fails.
         internal async void Load(Func<CancellationToken,Task<Reading>> open,int number,Uri requested=null) {
             ClearSelection();
-            if(open!=null) { Cancel(); HideAccess(); }
+            if(open!=null) { Cancel(); HideAccess(); HideChapters(); }
             Reading next=null;
             using(var op=new CancellationTokenSource()) {
                 loading=op;
@@ -235,7 +239,7 @@ namespace QuickGloss {
         async void Translate(bool entire,Passage one) {
             if(book==null || translation!=null || loading!=null || paused) return;
             if(options.Key.Length==0) { Note(Hint()); Btn("Settings").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); return; }
-            if(IsWeb && reading) SetReading(false,one);
+            if(IsWeb && reading && (one==null || !one.HasFigure)) SetReading(false,one);
             var source=book;
             int first=entire?0:index;
             if(one!=null && !IsWeb) {
@@ -259,7 +263,12 @@ namespace QuickGloss {
                             working=row; row.Set("正在翻译…");
                             progressText="翻译中  ·  "+(source.Count==1?"":"第 "+(i+1)+" 页  ·  ")+(list.IndexOf(row)+1)+" / "+list.Count+" 段";
                             Label("Name").Text=progressText;
-                            await row.Translate(api,options,op.Token);
+                            var profile=options;
+                            if(one!=null && one.HasFigure) {
+                                profile=options.Select(options.Snapshot());
+                                profile.Direction=one.ChineseCaption?2:1;
+                            }
+                            await row.Translate(api,profile,op.Token);
                             op.Token.ThrowIfCancellationRequested();
                             working=null; done++;
                             if(i==index) Update();

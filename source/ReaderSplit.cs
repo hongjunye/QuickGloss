@@ -113,6 +113,9 @@ namespace QuickGloss {
             double change=dual && width>0?(left-width/2)/Math.Max(1,width/2-60):0;
             SetType("Source",1+change);
             SetType("Target",1-change);
+            double captionSize=Math.Max(12,(double)readingArea.Resources["TargetFont"]-2);
+            SetMetric("CaptionFont",captionSize);
+            SetMetric("CaptionLeading",Math.Round(captionSize*1.55));
         }
         void SetType(string side,double relativeWidth) {
             // Wrapped paragraph height is roughly proportional to font size
