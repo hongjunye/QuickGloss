@@ -1,4 +1,11 @@
-QuickGloss 1.17   |   Windows 10/11   |   English ⇄ 简体中文
+QuickGloss 1.18.1   |   Windows 10/11   |   English ⇄ 简体中文
+
+检查更新
+• 在设置底部点「检查更新」，有新版时点「更新并重启」。下载过程中可以取消。更新前请先保存设置、关闭阅读器。
+• 仅在你点击时访问 GitHub Releases，不发送 API 密钥或选文。校验压缩包的 SHA-256、程序名称和版本后，自动替换 EXE 并重启。
+• 已保存的配置和密钥保留在当前 Windows 账户中。未勾选「加密保存密钥」的密钥只在本次运行中有效。
+• 请将程序放在有写入权限的目录，旧版会留在同目录的 .bak 文件中。要恢复时先从托盘退出，再将备份改名为另一个 .exe 文件运行。
+• v1.17 及更早版本需要先从托盘退出，手动解压运行一次新版，之后就能在设置中更新。
 
 PDF 翻译器和网页对照阅读
 1. 启动 QuickGloss.exe，点设置顶部的「PDF 翻译器 ↗」。如果应用已在托盘中，单击托盘图标或再运行一次 EXE 即可打开设置。
@@ -91,7 +98,15 @@ PDF and web reader
   the reader, change documents or switch the translation settings.
 • Encrypted PDFs and OCR are unsupported. Complex columns and
   tables can affect reading order. PDFs are limited to 160 MB and HTML to 6 MB.
-  Exit older instances and restart 1.17 to update selection in other apps.
+  Exit older instances and restart 1.18.1 to update selection in other apps.
+
+Updates
+Click 检查更新 in Settings to check the latest GitHub release. Save your changes
+and close the reader before choosing 更新并重启. QuickGloss verifies the ZIP
+checksum and the application name and version, then replaces the executable
+and restarts. The old program stays in the same writable folder as a .bak file.
+Saved keys and settings stay under the same Windows account. Session-only keys
+expire on restart. Update requests contain no translation credentials or text.
 
 Selection translation
 
@@ -231,6 +246,7 @@ Compatibility
   source\lib and verifies their SHA-256 hashes. Later builds can reuse those files.
   No extra DLLs are required next to QuickGloss.exe. See ThirdParty.txt for notices.
   Build.cmd test runs offline checks after dependencies are restored.
+  Build.cmd test release downloads and verifies the latest public Windows build without installing it.
   Build.cmd test pdf "path-to-file.pdf" prints local per-page segmentation counts.
   Build.cmd test pdfscroll "path-to-file.pdf" exercises continuous PDF navigation offline.
   Build.cmd test browser checks both import methods with a local fixture and the

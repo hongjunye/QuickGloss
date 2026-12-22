@@ -3,7 +3,7 @@
 <p align="center">Windows 划词翻译 · PDF 与网页双语阅读</p>
 <p align="center">
   <strong><a href="https://github.com/hongjunye/QuickGloss/releases/latest/download/QuickGloss-Windows.zip">直接下载 Windows 版（ZIP）</a></strong>
-  · <a href="https://github.com/hongjunye/QuickGloss/releases/latest">版本说明与校验文件</a>
+  · <a href="https://github.com/hongjunye/QuickGloss/releases/latest">v1.18.1 版本说明与校验文件</a>
   · <a href="README.txt">使用手册 / User guide</a>
 </p>
 
@@ -13,7 +13,7 @@
 
 ## 开始使用
 
-1. 在 Windows 10 / 11 上解压下载的 ZIP，运行 `QuickGloss.exe`。程序需要 .NET Framework 4.8，无需安装，当前版本未签名。更新前请先从托盘退出旧版。
+1. 在 Windows 10 / 11 上解压下载的 ZIP，运行 `QuickGloss.exe`。程序需要 .NET Framework 4.8，无需安装，当前版本未签名。
 2. 点「预览」离线体验直译和意译。实际翻译需要自己的 API 密钥，选好服务商和模型后点「保存并启用」。
 3. 在支持取词的应用里选中文字，点橙色图标。读文档时，从设置页打开「PDF 翻译器」，拖入 PDF、粘贴网址或导入复制的正文。
 
@@ -22,6 +22,14 @@
 | ![直译预览](docs/images/02-literal.png) | ![意译预览](docs/images/03-extended.png) |
 
 在浮窗中切换模式只影响当前选文。下次划词会使用设置里的默认模式。
+
+## 更新 QuickGloss
+
+在设置底部，点版本号右侧的「检查更新」。有新版时点「更新并重启」，程序会从 GitHub 下载对应版本的 Windows 包，校验 SHA-256 和程序版本，替换 EXE 并自动重启。请先保存设置，读完当前文档后关闭阅读器。
+
+- **保留设置和已保存的 API 密钥**。更新不会改写当前 Windows 账户的加密配置。仅本次有效的密钥会在重启时清除。
+- 只在你点击时检查。更新请求不携带密钥、文档或选文。更新需要程序目录可写，旧版会在该目录保留为 `.bak`。
+- **从 v1.17 或更早版本升级**时，请先从托盘退出旧版，解压新版 ZIP 后运行 `QuickGloss.exe`。之后就可以在设置中更新。
 
 ## 读 PDF
 
@@ -72,6 +80,8 @@
 .\source\Build.cmd test browser
 .\source\Build.cmd test gallery "$env:TEMP\QuickGloss-gallery"
 ```
+
+发布正式版时，使用 `v主版本.次版本.修订号` 标签，与程序的前三段版本号一致。上传 `QuickGloss-Windows.zip` 和同名的 `.sha256` 文件。ZIP 根目录应包含 `QuickGloss.exe`。校验文件为一行十六进制 SHA-256、两个空格及文件名 `QuickGloss-Windows.zip`。运行 `.\source\Build.cmd test release` 可联网验证最新正式版的下载和校验，不安装或运行下载的文件。
 
 ## 许可
 
