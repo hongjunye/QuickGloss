@@ -48,16 +48,18 @@ namespace QuickGloss {
             internal string LastPrompt;
             internal bool Hold;
             internal bool Fail;
+            internal int FailAt;
             protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req,CancellationToken token) {
                 var body=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(await req.Content.ReadAsStringAsync());
                 string input=(string)body["input"];
                 LastPrompt=(string)body["instructions"];
                 Sent.Add(input);
                 if(Hold) await Task.Delay(10000,token);
-                if(Fail) return new HttpResponseMessage((HttpStatusCode)429){Content=new StringContent("")};
+                if(Fail || Sent.Count==FailAt) return new HttpResponseMessage((HttpStatusCode)429){Content=new StringContent("")};
                 string reply=input==Heading?"河畔漫步":input==First?"日出时，我们顺流而下，沿着河边一直走到小径向东转弯的地方。":
                     input==Last?"正午时分，我们已经走到了那座古老的石桥。":input=="The river was quiet."?"河面很平静。":
                     input=="At the river"?"河畔":input=="Figure 1. A summer morning."?"图 1　夏日清晨。":"模拟译文";
+                if(LastPrompt.StartsWith("Align selected")) reply=input.Contains("石桥")?"stone bridge":"NONE";
                 return new HttpResponseMessage(HttpStatusCode.OK) { Content=new StringContent(
                     "data: {\"type\":\"response.output_text.delta\",\"delta\":\""+reply+"\"}\n\n"+
                     "data: {\"type\":\"response.completed\"}\n\n",Encoding.UTF8) };
@@ -134,11 +136,11 @@ namespace QuickGloss {
                 for(int i=0;i<items.Items.Count;i++) {
                     var row=(Passage)items.Items[i];
                     var element=items.ItemContainerGenerator.ContainerFromIndex(i);
-                    var boxes=ChildrenOfType<TextBox>(element).ToArray();
+                    var boxes=ChildrenOfType<RichTextBox>(element).ToArray();
                     var a=boxes[0].TranslatePoint(new Point(),root);
                     var b=boxes[1].TranslatePoint(new Point(),root);
                     if(a.Y<last || a.Y!=b.Y || a.X+boxes[0].ActualWidth>b.X || boxes[0].ActualWidth<=0 ||
-                       boxes[0].Text!=row.Source || boxes[1].Text!=row.Output || boxes[1].Visibility!=Visibility.Visible)
+                       ProseText(boxes[0])!=row.Source || ProseText(boxes[1])!=row.Output || boxes[1].Visibility!=Visibility.Visible)
                         throw new Exception("Unaligned row "+row.Number+" at "+width);
                     last=b.Y+Math.Max(boxes[0].ActualHeight,boxes[1].ActualHeight);
                 }
@@ -220,7 +222,62 @@ namespace QuickGloss {
                 boxes[1].FontSize==17 && backend.Sent.Count==requests && passages.All(p=>p.Done),
                 "double-clicking the grip resets widths without retranslating or losing text");
         }
+        static async Task EfficiencyChecks() {
+            var token=CancellationToken.None;
+            var backend=new SampleApi();
+            var api=new TranslationClient(backend);
+            var o=DemoOptions();
+            var doc=new Reading("one",new List<Passage>{new Passage(1,Heading),new Passage(2,Heading)});
+            var list=await doc.Page(0,token);
+            foreach(var row in list) await row.Translate(api,o,token,doc.Memory);
+            Check(backend.Sent.Count==1 && list.All(r=>r.Done && r.Output=="河畔漫步") &&
+                  list[0].Number!=list[1].Number,"one request for identical rows without merging their positions");
+            Check(doc.Memory.Get(o,Heading.ToUpperInvariant())==null,"exact cache match preserves case");
+            o.Direction=1;
+            Check(doc.Memory.Get(o,Heading)==null,"caption direction cannot reuse a different target");
+            o=DemoOptions(); o.DefaultMode=TranslationMode.Extended;
+            Check(doc.Memory.Get(o,Heading)==null,"document cache isolates translation modes");
+            o=DemoOptions(); o.Model="other";
+            Check(doc.Memory.Get(o,Heading)==null,"document cache isolates models");
+            o=DemoOptions(); o.Service=Provider.Custom; o.BaseUrl="https://a.example.com/v1";
+            doc.Memory.Add(o,"phrase","A");
+            o.BaseUrl="https://b.example.com/v1";
+            Check(doc.Memory.Get(o,"phrase")==null,"document cache isolates endpoints");
+            o=DemoOptions();
+            doc.Reset();
+            Check(doc.Memory.Get(o,Heading)==null && list.All(r=>!r.Done),"reset clears both the document index and displayed translations");
+            foreach(string input in new[]{"-23.5%","1,350","https://example.org/figure?a=1","10.1234/test.01"}) {
+                var row=new Passage(1,input);
+                await row.Translate(api,o,token,doc.Memory);
+                Check(row.Done && row.Output==input && backend.Sent.Count==1,"standalone numbers and identifiers stay local");
+            }
+            string[] prose={"10 mg/kg","https://example.org/figure。图示如下","The mean was 12% (95% CI)."};
+            foreach(string input in prose) await new Passage(1,input).Translate(api,o,token,doc.Memory);
+            Check(backend.Sent.Skip(1).SequenceEqual(prose),"quantities and links in prose go through intact");
+            string secret="https://example.org/"+o.Key;
+            bool blocked=false;
+            try { await new Passage(1,secret).Translate(api,o,token,doc.Memory); } catch(Problem) { blocked=true; }
+            Check(blocked,"secret checks precede local shortcuts");
+            var cancelled=new Passage(1,prose[0]);
+            try { await cancelled.Translate(api,o,new CancellationToken(true),doc.Memory); } catch(OperationCanceledException) {}
+            Check(!cancelled.Done && cancelled.Output==null,"cancelled lookup cannot commit a cache hit");
+            backend.Sent.Clear();
+            backend.FailAt=2;
+            string text=new string('a',2200)+". "+new string('b',1200);
+            var longRow=new Passage(1,text);
+            var parts=Passage.Parts(text).ToArray();
+            bool failed=false;
+            try { await longRow.Translate(api,o,token,doc.Memory); } catch(Problem) { failed=true; }
+            Check(failed && !longRow.Done && doc.Memory.Get(o,parts[0])!=null && doc.Memory.Get(o,parts[1])==null,
+                  "save only completed chunks after interrupted long paragraph");
+            await longRow.Translate(api,o,token,doc.Memory);
+            Check(backend.Sent.SequenceEqual(new[]{parts[0],parts[1],parts[1]}) &&
+                longRow.Output=="模拟译文模拟译文" && longRow.Done,"resume at failed chunk with one aligned output");
+            doc.Close();
+            Check(doc.Memory.Get(o,parts[0])==null,"closing a document clears its translation cache");
+        }
         static async Task ReaderChecks() {
+            await EfficiencyChecks();
             var token=CancellationToken.None;
             foreach(int code in new[]{401,403}) {
                 var gate=new Fake{code=code};
@@ -365,7 +422,7 @@ namespace QuickGloss {
                 } finally { sample.Pdf.Dispose(); }
             } finally {File.Delete(mixed);}
             var path=CreatePdf();
-            var reader=new DocumentReader(api,saved,false,delegate {});
+            var reader=new DocumentReader(api,saved,false,delegate {},new FavoriteStore(path+".favorites"));
             var w=reader.Window;
             var pairs=(ItemsControl)w.FindName("Pairs");
             var busy=(Button)w.FindName("Stop");
@@ -410,13 +467,23 @@ namespace QuickGloss {
                 Check(left.Visibility==Visibility.Visible && sync.IsChecked==true && (string)pairs.Tag=="facsimile","PDF opens in synchronized original view");
                 var root=(FrameworkElement)w.Content;
                 var pageSize=new Size(1120,520);
-                rows[1].Set(String.Concat(Enumerable.Repeat("Translated text of a long paragraph.\n",40)),true);
                 Func<Task> layout=async ()=>{
                     for(int pass=0;pass<4;pass++) {
                         root.Measure(pageSize); root.Arrange(new Rect(pageSize)); root.UpdateLayout();
                         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                     }
                 };
+                await layout();
+                var wordBox=ChildrenOfType<RichTextBox>(pairs).ElementAt(1);
+                SelectPhrase(wordBox,3,7);
+                reader.OfferText(wordBox,new Point(50,50)); ClickReader(w,"Marker"); await layout();
+                Check(rows[1].Marks.Single().Left==3 && reader.sheets[0].Overlay.Children.Count==4,
+                    "PDF source mark paints the corresponding glyphs over the original page");
+                var yellow=MarkedRun(wordBox);
+                wordBox.Selection.Select(yellow.ContentStart,yellow.ContentEnd);
+                reader.OfferText(wordBox,new Point(50,50)); ClickReader(w,"Marker"); await layout();
+                Check(rows[1].Marks.Count==0 && reader.sheets[0].Overlay.Children.Count==3,"removing PDF ink also clears the page overlay");
+                rows[1].Set(String.Concat(Enumerable.Repeat("Translated text of a long paragraph.\n",40)),true);
                 await layout();
                 await WaitFor(()=>reader.sheets.ContainsKey(1) && reader.sheets[1].Paper.Source!=null && reader.sheets[1].Lines!=null);
                 await layout();
@@ -501,7 +568,7 @@ namespace QuickGloss {
                 Check(!((Button)w.FindName("TranslatePage")).IsEnabled && ParagraphAction(reader.sheets[1].Items).IsEnabled,
                     "finishing the current page leaves translation available on adjacent pages");
                 DragSplit(handle,180); await layout();
-                var columns=ChildrenOfType<TextBox>(pairs.ItemContainerGenerator.ContainerFromIndex(1)).ToArray();
+                var columns=ChildrenOfType<RichTextBox>(pairs.ItemContainerGenerator.ContainerFromIndex(1)).ToArray();
                 Check(columns[0].ActualWidth>columns[1].ActualWidth && columns[0].FontSize>17 && columns[1].FontSize<17 &&
                     Math.Abs(columns[1].TranslatePoint(new Point(),area).X-column.ActualWidth-43)<2,
                     "paired PDF text uses the same split as its header and scales both sides");
@@ -510,8 +577,8 @@ namespace QuickGloss {
                 DragSplit(handle,-300); await layout();
                 Check(columns[0].FontSize<17 && columns[1].FontSize>17,"reversing the split enlarges the translation");
                 reader.ResetSplit(); await layout();
-                var paired=ChildrenOfType<TextBox>(pairs).First(t=>t.Text==rows[0].Output);
-                paired.Select(0,2);
+                var paired=ChildrenOfType<RichTextBox>(pairs).First(t=>ProseText(t)==rows[0].Output);
+                SelectPhrase(paired,0,2);
                 reader.OfferText(paired,new Point(32,40));
                 var selectionIcon=(Button)w.FindName("TranslateSelection");
                 Check(selectionIcon.Visibility==Visibility.Visible && backend.Sent.Count==3,
@@ -658,13 +725,13 @@ namespace QuickGloss {
                     ((Button)w.FindName("External")).IsEnabled,"allow browser import even when the site returns a partial article with HTTP 200");
                 pageSize=new Size(1120,550);
                 await CheckWebSplit(reader,layout,backend);
-            } finally { w.Close(); File.Delete(path); }
+            } finally { w.Close(); File.Delete(path); if(Directory.Exists(path+".favorites")) Directory.Delete(path+".favorites",true); }
         }
         static void ReaderTests() {
             var frame=new DispatcherFrame();
             Exception error=null;
             Dispatcher.CurrentDispatcher.BeginInvoke(new Action(async delegate {
-                try {await ReaderChecks();}
+                try {await ReaderChecks(); await FavoriteChecks();}
                 catch(Exception ex) {error=ex;}
                 finally {frame.Continue=false;}
             }));
@@ -810,6 +877,8 @@ namespace QuickGloss {
                         "<figure><img src='https://figures.test/moon.jpg' aria-labelledby='m1 m2'><figcaption><div id='m1'>Figure 5 Moonrise</div>"+
                         "<button>Show full caption</button><div id='m2' class='accordion__content' style='display:none'>"+
                         "<div role='paragraph'>Folded legend.</div><span hidden>Unrelated</span></div></figcaption></figure>"+
+                        "<div class='fig-section'><img src='https://figures.test/river.jpg'></div>"+
+                        "<div class='fig-caption' hidden>Figure 6. River<p>Bank.</p><span hidden>Ignore</span></div>"+
                         "<h2 class='backreferences-title'>References</h2><p>Extra citation.</p></div></div>"+
                         "<script>document.getElementById('dynamic').textContent='Dynamic paragraph.';</script></article></main>";
                     var page=new Uri(request.Request.Uri).AbsolutePath=="/form"?
@@ -831,9 +900,10 @@ namespace QuickGloss {
                 if(test.Result==null) throw new Exception("Import failed");
                 var rows=await test.Result.Page(0,CancellationToken.None);
                 if(!pdf) {
-                    Check(rows.Select(r=>r.Source).SequenceEqual(new[]{"Demo","River walk.","Dynamic paragraph.","Timeline","Moonrise\nFolded legend."}),
+                    Check(rows.Select(r=>r.Source).SequenceEqual(new[]{"Demo","River walk.","Dynamic paragraph.","Timeline","Moonrise\nFolded legend.","River\nBank."}),
                         "browser imports rendered paragraphs, excluding hidden data and forms");
-                    Check(rows.Last().Figure.Label=="Figure 5","browser preserves labelled accordion legend only");
+                    Check(rows[4].Figure.Label=="Figure 5","browser preserves labelled accordion legend only");
+                    Check(rows[5].Figure.Label=="Figure 6","browser keeps folded sibling caption with the image");
                     var figure=rows[3].Figure;
                     Check(figure!=null && figure.Url.Query=="?a=1&b=2" && figure.Picture!=null &&
                         figure.Picture.PixelWidth==150 && figure.Picture.PixelHeight==100,

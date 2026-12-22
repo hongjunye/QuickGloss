@@ -105,6 +105,7 @@ namespace QuickGloss {
                         if(!row.Continuation.IsEmpty) AddMark(row,row.Continuation);
                     }
                     PositionMarks();
+                    PaintMarks();
                 } catch(Exception) {
                     if(removed) return;
                     Lines=new List<Passage>();

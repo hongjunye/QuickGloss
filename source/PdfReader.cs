@@ -95,6 +95,7 @@ namespace QuickGloss {
 
     internal sealed partial class PdfSource : IDisposable {
         readonly byte[] data;
+        internal byte[] OriginalBytes { get {return data;} }
         readonly PdfDocument pdf;
         internal int Count { get { return pdf.NumberOfPages; } }
         PdfSource(byte[] input) {

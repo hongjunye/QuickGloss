@@ -1,4 +1,5 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:q="clr-namespace:QuickGloss;assembly=QuickGloss"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="QuickGloss  •  PDF 翻译器" WindowStartupLocation="CenterScreen" Width="1140" Height="790"
  MinWidth="800" MinHeight="480" Background="#FBF8F4" FontFamily="Segoe UI,Microsoft YaHei UI"
@@ -41,16 +42,6 @@
    <Setter Property="Padding" Value="0"/><Setter Property="BorderThickness" Value="0"/>
    <Setter Property="SelectionBrush" Value="#F99645"/><Setter Property="Background" Value="Transparent"/>
    <Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Foreground" Value="#392F27"/>
-  </Style>
-  <Style x:Key="Body" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
-   <Setter Property="IsReadOnly" Value="True"/><Setter Property="TextWrapping" Value="Wrap"/>
-   <Setter Property="VerticalAlignment" Value="Top"/><Setter Property="IsUndoEnabled" Value="False"/>
-   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
-    <ScrollViewer Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled"/>
-   </ControlTemplate></Setter.Value></Setter>
-   <Style.Triggers><DataTrigger Binding="{Binding Heading}" Value="True">
-    <Setter Property="FontWeight" Value="SemiBold"/>
-   </DataTrigger></Style.Triggers>
   </Style>
   <Style x:Key="Prose" TargetType="RichTextBox">
    <Setter Property="IsReadOnly" Value="True"/><Setter Property="IsUndoEnabled" Value="False"/>
@@ -132,7 +123,7 @@
       </DockPanel>
       <RichTextBox Style="{StaticResource Prose}" FontFamily="Segoe UI,Microsoft YaHei UI" FontSize="{DynamicResource CaptionFont}">
        <FlowDocument PagePadding="0" TextAlignment="Left">
-        <Paragraph Margin="0" LineHeight="{DynamicResource CaptionLeading}"><Run Text="{Binding CaptionText,Mode=OneWay}"/></Paragraph>
+        <Paragraph Margin="0" LineHeight="{DynamicResource CaptionLeading}" q:Ink.Content="{Binding CaptionInk,Mode=OneWay}"/>
        </FlowDocument>
       </RichTextBox>
       <TextBlock Text="{Binding Error}" Foreground="#AC370C" FontSize="13" TextWrapping="Wrap"/>
@@ -161,7 +152,7 @@
        <Grid Name="SourceArea" Margin="25,0,25,0">
         <RichTextBox Style="{StaticResource SourceProse}">
          <FlowDocument PagePadding="0" TextAlignment="Left">
-          <Paragraph Margin="0" LineHeight="{DynamicResource SourceLeading}"><Run Text="{Binding Source,Mode=OneWay}"/></Paragraph>
+          <Paragraph Margin="0" LineHeight="{DynamicResource SourceLeading}" q:Ink.Content="{Binding SourceInk,Mode=OneWay}"/>
          </FlowDocument>
         </RichTextBox>
        </Grid>
@@ -169,7 +160,7 @@
         <StackPanel>
          <RichTextBox Name="Output" Style="{StaticResource Prose}" FontFamily="Segoe UI,Microsoft YaHei UI">
           <FlowDocument PagePadding="0" TextAlignment="Left">
-           <Paragraph Margin="0" LineHeight="{DynamicResource TargetLeading}"><Run Text="{Binding Output,Mode=OneWay}"/></Paragraph>
+           <Paragraph Margin="0" LineHeight="{DynamicResource TargetLeading}" q:Ink.Content="{Binding TargetInk,Mode=OneWay}"/>
           </FlowDocument>
          </RichTextBox>
          <TextBlock Name="Failure" Text="{Binding Error}" Foreground="#AC370C" FontSize="13" TextWrapping="Wrap"/>
@@ -258,7 +249,7 @@
      <StackPanel Grid.Column="1">
       <RichTextBox Name="ParagraphText" Style="{StaticResource Prose}" FontFamily="Segoe UI,Microsoft YaHei UI">
        <FlowDocument PagePadding="0" TextAlignment="Left">
-        <Paragraph Margin="0" LineHeight="{DynamicResource TargetLeading}"><Run Text="{Binding Display,Mode=OneWay}"/></Paragraph>
+        <Paragraph Margin="0" LineHeight="{DynamicResource TargetLeading}" q:Ink.Content="{Binding DisplayInk,Mode=OneWay}"/>
        </FlowDocument>
       </RichTextBox>
       <TextBlock Name="Error" Text="{Binding Error}" Foreground="#AC370C" FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0"/>
@@ -284,12 +275,16 @@
    <Border Style="{StaticResource PdfParagraph}">
     <Grid>
      <Grid.ColumnDefinitions><ColumnDefinition Width="{DynamicResource SourceColumn}"/><ColumnDefinition/></Grid.ColumnDefinitions>
-     <TextBox FontSize="{DynamicResource SourceFont}" Margin="25,0,22,0" Text="{Binding Source,Mode=OneWay}" Style="{StaticResource Body}"/>
+     <RichTextBox FontSize="{DynamicResource SourceFont}" Margin="25,0,22,0" Style="{StaticResource Prose}" FontFamily="Segoe UI,Microsoft YaHei UI">
+      <FlowDocument PagePadding="0" TextAlignment="Left"><Paragraph Margin="0" q:Ink.Content="{Binding SourceInk,Mode=OneWay}"/></FlowDocument>
+     </RichTextBox>
      <Grid Grid.Column="1" Margin="9,0,23,0">
       <Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition/></Grid.ColumnDefinitions>
       <Button Name="Action" Style="{StaticResource PdfAction}"/>
       <StackPanel Grid.Column="1">
-       <TextBox Name="Output" FontSize="{DynamicResource TargetFont}" Text="{Binding Output,Mode=OneWay}" Style="{StaticResource Body}"/>
+       <RichTextBox Name="Output" FontSize="{DynamicResource TargetFont}" Style="{StaticResource Prose}" FontFamily="Segoe UI,Microsoft YaHei UI">
+        <FlowDocument PagePadding="0" TextAlignment="Left"><Paragraph Margin="0" q:Ink.Content="{Binding TargetInk,Mode=OneWay}"/></FlowDocument>
+       </RichTextBox>
        <TextBlock Name="Error" Text="{Binding Error}" Foreground="#AC370C" FontSize="13" TextWrapping="Wrap"/>
       </StackPanel>
      </Grid>
@@ -312,15 +307,24 @@
   <DockPanel VerticalAlignment="Center">
    <Image x:Name="Logo" Width="28" Height="28"/>
    <TextBlock Text="PDF 翻译器" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Margin="9,0,20,0"/>
-   <Button x:Name="Local" Style="{StaticResource Outline}" Padding="14,7" Content="打开 PDF" ToolTip="从电脑选择 PDF，或将文件拖到窗口中 (Ctrl+O)"/>
+   <Button x:Name="Local" Style="{StaticResource Outline}" Padding="14,7" Content="打开文件" ToolTip="打开或拖入 PDF、QuickGloss 文件 (Ctrl+O)"/>
    <Button x:Name="Settings" DockPanel.Dock="Right" Margin="6,0,0,0" Padding="9,7" Content="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="16" AutomationProperties.Name="翻译设置" ToolTip="翻译设置"/>
+   <Button Name="Library" DockPanel.Dock="Right" Margin="6,0,0,0" Padding="8,7" AutomationProperties.Name="网页收藏夹" ToolTip="网页收藏夹  Ctrl+Shift+O">
+    <Path Data="M 2,1 L 14,1 Q 15,1 15,2 L 15,17 8.5,13 2,17 Z M 5.5,5.5 L 11.5,5.5" Stroke="#73442A" StrokeLineJoin="Round" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+   </Button>
+   <Button Name="Export" DockPanel.Dock="Right" Margin="4,0,0,0" Padding="8,7" Visibility="Collapsed" ToolTip="导出 PDF 或 QuickGloss 文件  Ctrl+E" AutomationProperties.Name="导出文档">
+    <Path Data="M 8,1 V 12 M 3,7 L 8,12 13,7 M 1,12 L 1,16 15,16 15,12" Stroke="#73442A" StrokeLineJoin="Round" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+   </Button>
    <Button x:Name="Browser" DockPanel.Dock="Right" Margin="7,0,0,0" Style="{StaticResource Outline}" Content="浏览器导入" ToolTip="在网站上完成验证或登录后导入，也可以直接粘贴复制的正文"/>
    <Button x:Name="Online" DockPanel.Dock="Right" Background="#FFE2C9" Foreground="#963803" Content="打开网页" Padding="14,7"/>
    <Border Style="{StaticResource Field}" Margin="12,0,7,0">
-    <Grid Margin="10,0">
+    <DockPanel Margin="10,0,3,0">
+     <Button Name="Bookmark" DockPanel.Dock="Right" Padding="6,4" Foreground="#CB5504" FontFamily="Segoe MDL2 Assets" FontSize="16" AutomationProperties.Name="收藏或编辑网页"/>
+     <Grid>
      <TextBox x:Name="Url" MaxLength="8192" AutomationProperties.Name="网页地址"/>
      <TextBlock x:Name="Placeholder" Text="粘贴网页地址" IsHitTestVisible="False" Style="{StaticResource Hint}"/>
-    </Grid>
+     </Grid>
+    </DockPanel>
    </Border>
   </DockPanel>
   <DockPanel Name="DocumentActions" Grid.Row="1" VerticalAlignment="Top" Height="33" Margin="0,0,0,11" Visibility="Collapsed">
@@ -343,8 +347,10 @@
    <Button x:Name="Stop" DockPanel.Dock="Right" Content="停止" ToolTip="保留已完成的译文" Style="{StaticResource Accent}" Visibility="Collapsed" Padding="21,5"/>
    <Button x:Name="TranslatePage" DockPanel.Dock="Right" Style="{StaticResource Accent}" Padding="17,5" Content="翻译本页"/>
    <Button x:Name="TranslateAll" DockPanel.Dock="Right" Margin="0,0,8,0" Style="{StaticResource Outline}" Content="翻译全文" ToolTip="将所有未翻译的段落逐段发送给已保存的服务商，可能产生 API 费用"/>
+   <Button Name="RefreshTranslations" DockPanel.Dock="Right" Content="&#xE72C;" FontFamily="Segoe MDL2 Assets" Margin="0,0,4,0" FontSize="15" Padding="8,4" Visibility="Collapsed" AutomationProperties.Name="更新网页译文" ToolTip="重新翻译全文中已有译文的段落，可能产生 API 费用"/>
    <Button x:Name="View" DockPanel.Dock="Right" Content="查看原版" Margin="0,0,9,0" Padding="9,4" Foreground="#A94209" Visibility="Collapsed" ToolTip="在原版视图中，点击 PDF 段落可定位对应的译文"/>
    <Button Name="WebView" DockPanel.Dock="Right" Content="双语对照" Visibility="Collapsed" Margin="3,0,9,0" Background="#FFEAD7" Foreground="#9E3E08" Padding="11,4"/>
+   <CheckBox Name="AutoMatch" DockPanel.Dock="Right" Content="智能匹配" Margin="6,0,10,0" FontSize="13" VerticalAlignment="Center" Foreground="#69422C" Cursor="Hand" ToolTip="勾选后同步两侧标记，优先本地匹配"/>
    <Button x:Name="Larger" DockPanel.Dock="Right" Content="A+" FontSize="15" Padding="7,4" ToolTip="放大文字"/>
    <Button x:Name="Smaller" DockPanel.Dock="Right" Content="A−" FontSize="13" Padding="7,4" ToolTip="缩小文字"/>
    <TextBlock x:Name="Name" Margin="12,0,12,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
@@ -382,14 +388,23 @@
       <Path Data="M 46,10 V 19 Q 46,23 50,23 H 59" Stroke="#E78B4C" StrokeThickness="1.8"/>
       <Path Data="M 39,29 V 48 M 31,40 L 39,48 L 47,40" Stroke="#CA5009" StrokeThickness="2.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
      </Grid>
-     <TextBlock Text="拖入 PDF 文件" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,16,0,18"/>
+     <TextBlock Text="拖入 PDF 或 QuickGloss 文件" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,16,0,18"/>
      <StackPanel Orientation="Horizontal">
-      <Button x:Name="Pick" Content="选择文件" Style="{StaticResource Accent}" Padding="18,8" ToolTip="打开 PDF  (Ctrl+O)"/>
+      <Button x:Name="Pick" Content="选择文件" Style="{StaticResource Accent}" Padding="18,8" ToolTip="打开 PDF 或 QuickGloss 文件  (Ctrl+O)"/>
       <Button x:Name="PasteWelcome" Content="粘贴正文" Style="{StaticResource Outline}" Margin="10,0,0,0" Padding="18,8" ToolTip="从剪贴板导入纯文字"/>
      </StackPanel>
     </StackPanel>
     <TextBlock x:Name="Empty" Grid.Column="1" Grid.Row="1" Foreground="#806C5C" Margin="38" VerticalAlignment="Center" TextWrapping="Wrap" Visibility="Collapsed"/>
     <Canvas Name="SelectionLayer" Grid.Row="1" Grid.ColumnSpan="2" ClipToBounds="True">
+     <Button Name="Marker" Visibility="Collapsed" Focusable="False" Background="#FFF3AD" Foreground="#80500F" BorderBrush="#E5BB50" Padding="2" Width="29" Height="29"
+       AutomationProperties.Name="标记选中文字" ToolTip="标记选中文字">
+      <Grid Width="17" Height="17">
+       <Path Name="PenShape" Stroke="#775310" StrokeLineJoin="Round" StrokeThickness="1.5" Data="M 2,13 L 3,10 L 12,1 L 16,5 L 7,14 L 4,15 Z M 4,9 L 8,13 M 1,16 L 5,16"/>
+       <Path Name="EraseShape" Visibility="Collapsed" Stroke="#775310" StrokeLineJoin="Round" StrokeThickness="1.5" Data="M 1,11 L 10,2 L 16,8 L 8,16 L 6,16 Z M 5,7 L 11,13 M 7,16 H 16"/>
+      </Grid>
+     </Button>
+     <Button Name="LinkMark" Visibility="Collapsed" Focusable="False" Background="#FFF9D9" BorderBrush="#EAC569" Padding="2" Width="29" Height="29"
+       FontFamily="Segoe MDL2 Assets" FontSize="14" Content="&#xE71B;" AutomationProperties.Name="与对侧标记配对" ToolTip="与对侧标记配对"/>
      <Button Name="TranslateSelection" Visibility="Collapsed" Focusable="False" Background="White" BorderBrush="#F6C2A0" Padding="2" Width="29" Height="29"
        AutomationProperties.Name="翻译选中文字" ToolTip="翻译选中文字">
       <Image Name="SelectionLogo" IsHitTestVisible="False"/>
@@ -414,6 +429,13 @@
    </Grid>
   </Border>
   <TextBlock Grid.Row="3" x:Name="Status" Visibility="Collapsed" Margin="3,9,3,0" Foreground="#765F4D" FontSize="13" TextWrapping="Wrap"/>
+  <Border Grid.Row="2" Name="MatchTip" Background="#FFF6D3" BorderBrush="#EAD8AC" BorderThickness="1" Padding="10,4" CornerRadius="9" Visibility="Collapsed"
+   HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,6,0">
+   <DockPanel>
+    <Button Name="CloseMatch" DockPanel.Dock="Right" Content="&#xE711;" Padding="7" FontFamily="Segoe MDL2 Assets" FontSize="12" ToolTip="关闭" AutomationProperties.Name="关闭智能匹配提示"/>
+    <TextBlock Foreground="#704915" FontSize="13" VerticalAlignment="Center" Text="本地无法匹配时，会发送该段原文和译文，可能额外消耗 Token。"/>
+   </DockPanel>
+  </Border>
   <Border Name="ContentsCard" Grid.Row="2" Visibility="Collapsed" Width="364" MaxHeight="456" VerticalAlignment="Top" HorizontalAlignment="Left"
    CornerRadius="14" Background="#FFFEFC" BorderBrush="#EAD8C8" BorderThickness="1" Padding="10" KeyboardNavigation.TabNavigation="Cycle">
    <Border.Effect><DropShadowEffect BlurRadius="22" ShadowDepth="4" Direction="270" Color="#593414" Opacity=".17"/></Border.Effect>
@@ -446,6 +468,88 @@
      </StackPanel>
     </ScrollViewer>
    </DockPanel>
+  </Border>
+  <Border Name="LibraryCard" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed" Width="396" MaxHeight="510" VerticalAlignment="Top" HorizontalAlignment="Right"
+   CornerRadius="14" Background="#FFFEFC" BorderBrush="#EAD8C8" BorderThickness="1" Padding="16,12" KeyboardNavigation.TabNavigation="Cycle">
+   <Border.Effect><DropShadowEffect BlurRadius="22" ShadowDepth="4" Direction="270" Color="#593414" Opacity=".17"/></Border.Effect>
+   <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+     <Button Name="CloseShelf" DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" FontSize="12" Content="&#xE711;" Padding="8" ToolTip="关闭" AutomationProperties.Name="关闭收藏夹"/>
+     <Button Name="SwitchShelf" DockPanel.Dock="Right" Margin="0,0,6,0" Foreground="#B94703" Background="#FFEAD7" Padding="10,5" FontSize="13" Content="最近访问"/>
+     <TextBlock Name="ShelfHeading" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+    </DockPanel>
+    <TextBlock Name="ShelfWarning" DockPanel.Dock="Bottom" Foreground="#AC370C" FontSize="13" TextWrapping="Wrap"/>
+    <DockPanel Name="EditActions" DockPanel.Dock="Bottom" Margin="0,12,0,0">
+     <Button Name="SaveFavorite" DockPanel.Dock="Right" Style="{StaticResource Accent}" Content="保存" Padding="22,6"/>
+     <Button Name="CancelFavorite" DockPanel.Dock="Right" Content="取消" Margin="0,0,6,0"/>
+     <Button Name="DeleteFavorite" HorizontalAlignment="Left" Content="移除收藏" Foreground="#A7441B" ToolTip="移除收藏及本地缓存的译文和标记"/>
+    </DockPanel>
+    <Grid>
+     <ScrollViewer Name="ShelfEdit" Style="{DynamicResource SlimViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel>
+       <TextBlock Text="标题" Style="{StaticResource Hint}"/>
+       <Border Style="{StaticResource Field}" Padding="9,7" Margin="0,4,0,10"><TextBox Name="SavedTitle" TextWrapping="Wrap" MaxHeight="84" VerticalScrollBarVisibility="Auto" MaxLength="600" AutomationProperties.Name="收藏标题"/></Border>
+       <TextBlock Text="分类" Style="{StaticResource Hint}"/>
+       <Border Style="{StaticResource Field}" Padding="9,7" Margin="0,4,0,5"><TextBox Name="SavedFolder" MaxLength="48" AutomationProperties.Name="分类" ToolTip="直接输入新分类，或选择已有分类"/></Border>
+       <WrapPanel Name="FolderChoices"/>
+       <TextBlock Text="关键词" Style="{StaticResource Hint}" Margin="0,5,0,0"/>
+       <Border Style="{StaticResource Field}" Padding="9,7" Margin="0,4,0,2"><TextBox Name="SavedTags" TextWrapping="Wrap" MaxLength="500" MaxHeight="72" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="关键词"/></Border>
+      </StackPanel>
+     </ScrollViewer>
+     <DockPanel Name="RecentView" Visibility="Collapsed">
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+       <Button Name="EraseHistory" DockPanel.Dock="Right" Content="清空记录" Padding="8,4" FontSize="13"/>
+       <TextBlock Style="{StaticResource Hint}" Text="保留最近"/>
+       <Border Style="{StaticResource Field}" Margin="7,0" Width="50" Padding="5,4">
+        <TextBox Name="HistoryLimit" TextAlignment="Center" MaxLength="3" ToolTip="0 到 100，输入 0 关闭记录" AutomationProperties.Name="最近访问数量"/>
+       </Border>
+       <TextBlock Text="条  ·  最多 100 条" Style="{StaticResource Hint}"/>
+      </DockPanel>
+      <ScrollViewer Style="{DynamicResource SlimViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+       <StackPanel Name="RecentLinks"/>
+      </ScrollViewer>
+     </DockPanel>
+     <DockPanel Name="ShelfList">
+      <Border DockPanel.Dock="Top" Style="{StaticResource Field}" Padding="9,7" Margin="0,0,0,8">
+       <DockPanel>
+        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE721;" Foreground="#89694E" Margin="0,0,9,0" VerticalAlignment="Center"/>
+        <Grid>
+         <TextBox Name="ShelfQuery" AutomationProperties.Name="搜索收藏"/>
+         <TextBlock Name="ShelfPlaceholder" IsHitTestVisible="False" Text="搜索标题、关键词或网址" Style="{StaticResource Hint}"/>
+        </Grid>
+       </DockPanel>
+      </Border>
+      <ScrollViewer Style="{DynamicResource SlimViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+       <StackPanel>
+        <WrapPanel Name="ShelfFolders" Margin="0,0,0,4"/>
+        <StackPanel Name="ShelfResults"/>
+       </StackPanel>
+      </ScrollViewer>
+     </DockPanel>
+    </Grid>
+   </DockPanel>
+  </Border>
+  <Border Name="ExportCard" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed" Width="342" VerticalAlignment="Top" HorizontalAlignment="Right"
+   CornerRadius="14" Background="#FFFEFC" BorderBrush="#EAD8C8" BorderThickness="1" Padding="16,12,16,16" KeyboardNavigation.TabNavigation="Cycle">
+   <Border.Effect><DropShadowEffect BlurRadius="22" ShadowDepth="4" Direction="270" Color="#593414" Opacity=".17"/></Border.Effect>
+   <StackPanel>
+    <DockPanel Margin="0,0,0,12">
+     <Button Name="CloseExport" DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" FontSize="12" Content="&#xE711;" Padding="8" ToolTip="关闭" AutomationProperties.Name="关闭导出"/>
+     <TextBlock Text="导出文档" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+    </DockPanel>
+    <Grid>
+     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+     <Border Grid.ColumnSpan="2" Background="#F6EFE8" CornerRadius="10"/>
+     <Button Name="AsPdf" Content="PDF" Padding="7,6" Margin="2"/>
+     <Button Name="AsGloss" Grid.Column="1" Content="QuickGloss" Padding="7,6" Margin="2"/>
+    </Grid>
+    <UniformGrid Columns="2" Margin="8,16,0,10">
+     <RadioButton Name="BothSides" Content="双语对照" IsChecked="True" Cursor="Hand"/>
+     <RadioButton Name="SourceOnly" Content="仅原文" Cursor="Hand"/>
+    </UniformGrid>
+    <TextBlock Name="ExportHint" TextWrapping="Wrap" Foreground="#806C5C" FontSize="13" Margin="3,3,0,13"/>
+    <Button Name="SaveExport" Style="{StaticResource Accent}" Content="导出"/>
+   </StackPanel>
   </Border>
   <Border Name="Zoom" Grid.RowSpan="4" Background="#FFF9F5" Visibility="Collapsed" Margin="0,8" BorderThickness="1" BorderBrush="#EADFD4" CornerRadius="13">
    <DockPanel Margin="14">

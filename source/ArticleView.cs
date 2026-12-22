@@ -82,10 +82,10 @@ namespace QuickGloss {
             string info=rows.Count(r=>r.Done)+" / "+rows.Count(r=>r.Translatable)+" 段已译";
             if(count!=0) info+="   ·   "+count+" 张插图";
             Label("Info").Text=info;
-            Label("Name").Text=book.ArticleUrl==null?book.Title:book.ArticleUrl.Host;
+            Label("Name").Text=book.Bookmark!=null?book.Bookmark.Title:book.ArticleUrl==null?book.Title:book.ArticleUrl.Host;
         }
         void StartArticle(bool fresh) {
-            if(IsWeb && fresh) reading=true;
+            if(IsWeb && fresh) reading=(!book.Shared && book.Bookmark==null) || !book.AllRows.Any(r=>r.Done && !r.HasFigure);
             ApplyColumns();
             if(!IsWeb) { pairs.MaxWidth=Double.PositiveInfinity; return; }
             pairs.Tag=reading?"reading":"bilingual";
@@ -102,7 +102,7 @@ namespace QuickGloss {
             if(pictures!=null) { pictures.Cancel(); pictures.Dispose(); pictures=null; }
         }
         async void LoadPicture(ArticleFigure fig) {
-            if(fig.Loading || fig.Picture!=null || pictures==null) return;
+            if(fig.Url==null || fig.Loading || fig.Picture!=null || pictures==null) return;
             var token=pictures.Token;
             fig.Loading=true;
             fig.Set(null,"正在加载图片…");

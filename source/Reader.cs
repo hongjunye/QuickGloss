@@ -29,7 +29,9 @@ namespace QuickGloss {
         TextBlock Label(string name) { return Find<TextBlock>(name); }
         static Visibility Visible(bool show) { return show?Visibility.Visible:Visibility.Collapsed; }
 
-        internal DocumentReader(TranslationClient client,Options saved,bool isPaused,Action settings) {
+        internal DocumentReader(TranslationClient client,Options saved,bool isPaused,Action settings,FavoriteStore store=null) {
+            favorites=store??new FavoriteStore();
+            history=ReadingHistory.Load(favorites.PreferencesPath);
             api=client;
             Window.Width=Math.Min(Window.Width,SystemParameters.WorkArea.Width-30);
             Window.Height=Math.Min(Window.Height,SystemParameters.WorkArea.Height-36);
@@ -42,12 +44,14 @@ namespace QuickGloss {
             InitPdfSync();
             InitSelection(settings);
             InitSplit();
+            InitFavorites(); InitHistory(); InitExport();
             Btn("Settings").Click+=delegate { settings(); };
             Btn("Local").Click+=delegate { Pick(); };
             Btn("Pick").Click+=delegate { Pick(); };
             Btn("Online").Click+=delegate { Web(); };
             url.TextChanged+=delegate {
                 Label("Placeholder").Visibility=Visible(url.Text.Length==0);
+                Btn("Bookmark").Visibility=Visible(CanBookmark);
                 if(access.Visibility==Visibility.Visible) { HideAccess(); Note(Hint()); }
             };
             url.KeyDown+=(s,e)=>{ if(e.Key==Key.Enter) { e.Handled=true; Web(); } };
@@ -92,10 +96,10 @@ namespace QuickGloss {
                 if(!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
                 e.Handled=true;
                 string path=DragPath(e);
-                if(path!=null) OpenPdf(path);
+                if(path!=null) OpenFile(path);
             };
             Window.Closed+=delegate {
-                Cancel(); EndPdf(); EndArticle(); wheel.Stop(); pdfWheel.Stop();
+                StopExport(); Cancel(); EndMatching(); FlushFavorite(); EndPdf(); EndArticle(); wheel.Stop(); pdfWheel.Stop();
                 if(book!=null) book.Close();
             };
             SetOptions(saved,isPaused);
@@ -104,12 +108,18 @@ namespace QuickGloss {
             if(Window.WindowState==WindowState.Minimized) Window.WindowState=WindowState.Normal;
             Window.Show(); Window.Activate();
         }
+        internal void ClearTranslationCache() {
+            if(book!=null) book.Memory.Clear();
+        }
         internal void SetOptions(Options next,bool isPaused) {
             ClearSelection();
             bool changed=options!=null && (options.Service!=next.Service || options.Model!=next.Model ||
                 options.BaseUrl!=next.BaseUrl || options.Direction!=next.Direction || options.DefaultMode!=next.DefaultMode);
-            if(changed || isPaused || (options!=null && options.Key!=next.Key)) CancelTranslation();
-            if(changed && book!=null) book.Reset();
+            if(changed || isPaused || (options!=null && options.Key!=next.Key)) {
+                CancelTranslation(); EndMatching();
+                if(changed && book!=null && !book.Shared && book.Bookmark==null) book.Reset();
+                else ClearTranslationCache();
+            }
             options=next; paused=isPaused;
             string profile=(next.Service==Provider.Custom && next.Key.Length>0?new Uri(next.Root).Host:next.Name)
                 +"  ·  "+next.Model+"  ·  "+(next.Direction==0?"中英互译":next.Direction==1?"译成中文":"译成英文")
@@ -118,7 +128,7 @@ namespace QuickGloss {
             provider.Text=paused?"已暂停":next.Key.Length==0?"尚未设置密钥":profile;
             provider.ToolTip=provider.Text;
             Update();
-            Note(changed && book!=null?"已切换翻译设置，请重新翻译。":Hint());
+            Note(changed && book!=null && !book.Shared && book.Bookmark==null?"已切换翻译设置，请重新翻译。":Hint());
         }
         string Hint() {
             if(book==null) return null;
@@ -166,22 +176,33 @@ namespace QuickGloss {
             Label("Info").Text=!has?"":PdfPending?"读取中…":rows.Count(p=>p.Done)+" / "+rows.Count+" 段已译";
             translate.ToolTip=(pdf && !single?"翻译第 "+(index+1)+" 页":"翻译全文")+"，可能产生 API 费用";
             ArticleControls();
+            FavoriteControls();
+            Find<CheckBox>("AutoMatch").Visibility=Visible(has);
+            Btn("Export").Visibility=Visible(has);
+            Btn("Export").IsEnabled=idle && exportJob==null;
             if(translation!=null && working!=null) Label("Name").Text=progressText;
         }
         static string DragPath(DragEventArgs e) {
             var files=e.Data.GetData(DataFormats.FileDrop) as string[];
-            return files!=null && files.Length==1 && String.Equals(Path.GetExtension(files[0]),".pdf",StringComparison.OrdinalIgnoreCase)?files[0]:null;
+            if(files==null || files.Length!=1) return null;
+            string ext=Path.GetExtension(files[0]);
+            return String.Equals(ext,".pdf",StringComparison.OrdinalIgnoreCase) || String.Equals(ext,".qgloss",StringComparison.OrdinalIgnoreCase)?files[0]:null;
         }
         void Pick() {
-            var dialog=new Microsoft.Win32.OpenFileDialog {Title="选择本地 PDF",Filter="PDF 文件 (*.pdf)|*.pdf",CheckFileExists=true};
-            if(dialog.ShowDialog(Window)==true) OpenPdf(dialog.FileName);
+            var dialog=new Microsoft.Win32.OpenFileDialog {Title="打开文档",Filter="支持的文档 (*.pdf, *.qgloss)|*.pdf;*.qgloss|PDF (*.pdf)|*.pdf|QuickGloss (*.qgloss)|*.qgloss",CheckFileExists=true};
+            if(dialog.ShowDialog(Window)==true) OpenFile(dialog.FileName);
+        }
+        internal void OpenFile(string path) {
+            if(String.Equals(Path.GetExtension(path),".qgloss",StringComparison.OrdinalIgnoreCase))
+                Load(token=>Task.Run(()=>ReadingFile.Open(path,token),token),0);
+            else OpenPdf(path);
         }
         void Web() {
             string input=url.Text.Trim();
             try {
                 Uri address=WebSource.Address(input);
                 TextRules.CheckSecrets(input,options);
-                Load(token=>WebSource.Load(input,token),0,address);
+                if(!OpenFavorite(address)) Load(token=>WebSource.Load(input,token),0,address);
             } catch(Problem ex) { Note(ex.Message); url.Focus(); }
         }
         internal void OpenPdf(string path) { Load(token=>Task.Run(()=>PdfSource.Open(path,token),token),0); }
@@ -201,7 +222,7 @@ namespace QuickGloss {
         // Leave the last good document visible if opening a new one fails.
         internal async void Load(Func<CancellationToken,Task<Reading>> open,int number,Uri requested=null) {
             ClearSelection();
-            if(open!=null) { Cancel(); HideAccess(); HideChapters(); }
+            if(open!=null) { StopExport(); HideExport(); Cancel(); HideAccess(); HideChapters(); HideShelf(); EndMatching(); }
             Reading next=null;
             using(var op=new CancellationTokenSource()) {
                 loading=op;
@@ -212,17 +233,25 @@ namespace QuickGloss {
                     op.Token.ThrowIfCancellationRequested();
                     var items=await next.Page(number,op.Token);
                     op.Token.ThrowIfCancellationRequested();
+                    if(open!=null) {
+                        FlushFavorite();
+                        if(dirty) throw new Problem("无法保存当前收藏，请检查存储空间后重试。");
+                        RestoreMatchingRows(next);
+                    }
                     EndPdf();
                     if(open!=null && book!=null) book.Close();
                     EndArticle();
                     book=next; index=number; rows=items;
+                    if(open!=null) RepairMarks();
                     pairs.Visibility=Visible(IsWeb);
                     pairs.ItemsSource=IsWeb?rows:null;
                     wheel.Stop(); pdfWheel.Stop(); scroll.ScrollToHome(); original.ScrollToHome();
                     if(!IsWeb) StartPdf();
                     StartArticle(open!=null);
-                    if(open!=null && book.Pdf!=null) url.Clear();
+                    if(open!=null && (book.Shared || book.Pdf!=null)) url.Clear();
+                    if(open!=null && book.ArticleUrl!=null) url.Text=book.ArticleUrl.AbsoluteUri;
                     Note(Hint());
+                    if(open!=null) RememberPage();
                 } catch(Exception ex) {
                     if(!op.IsCancellationRequested && requested!=null && ex is WebAccess)
                         ShowAccess(requested,ex.Message);
@@ -236,11 +265,12 @@ namespace QuickGloss {
             }
         }
         string progressText;
-        async void Translate(bool entire,Passage one) {
+        async void Translate(bool entire,Passage one,bool refreshDone=false) {
             if(book==null || translation!=null || loading!=null || paused) return;
             if(options.Key.Length==0) { Note(Hint()); Btn("Settings").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); return; }
             if(IsWeb && reading && (one==null || !one.HasFigure)) SetReading(false,one);
             var source=book;
+            if(refreshDone) source.Memory.Clear();
             int first=entire?0:index;
             if(one!=null && !IsWeb) {
                 var sheet=sheets.Values.FirstOrDefault(s=>s.Lines!=null && s.Lines.Contains(one));
@@ -258,20 +288,39 @@ namespace QuickGloss {
                         var list=await source.Page(i,op.Token);
                         op.Token.ThrowIfCancellationRequested();
                         if(list.Count==0) empty++;
-                        foreach(var row in list) {
-                            if(!row.Translatable || row.Done || (one!=null && one!=row)) continue;
-                            working=row; row.Set("正在翻译…");
-                            progressText="翻译中  ·  "+(source.Count==1?"":"第 "+(i+1)+" 页  ·  ")+(list.IndexOf(row)+1)+" / "+list.Count+" 段";
+                        var refresh=System.Diagnostics.Stopwatch.StartNew();
+                        for(int j=0;j<list.Count;j++) {
+                            var row=list[j];
+                            if(!row.Translatable || row.Done!=refreshDone || (one!=null && one!=row)) continue;
+                            // Refresh in isolation so cancellation, partial streams and errors
+                            // never overwrite a completed translation.
+                            working=refreshDone?new Passage(j+1,row.Source):row;
+                            if(!refreshDone) row.Set("正在翻译…");
+                            progressText="翻译中  ·  "+(source.Count==1?"":"第 "+(i+1)+" 页  ·  ")+(j+1)+" / "+list.Count+" 段";
                             Label("Name").Text=progressText;
                             var profile=options;
-                            if(one!=null && one.HasFigure) {
+                            if(one!=null && row.HasFigure) {
                                 profile=options.Select(options.Snapshot());
-                                profile.Direction=one.ChineseCaption?2:1;
+                                profile.Direction=row.ChineseCaption?2:1;
                             }
-                            await row.Translate(api,profile,op.Token);
+                            var request=working.Translate(api,profile,op.Token,source.Memory);
+                            bool waited=!request.IsCompleted;
+                            await request;
                             op.Token.ThrowIfCancellationRequested();
+                            if(refreshDone) row.Set(working.Output,true);
                             working=null; done++;
-                            if(i==index) Update();
+                            ScheduleSave();
+                            MatchAfterTranslation(row);
+                            // A run of local matches can finish synchronously. Keep Stop
+                            // and scrolling responsive without redrawing for every hit.
+                            if(waited || refresh.ElapsedMilliseconds>=40) {
+                                if(i==index) Update();
+                                if(!waited) {
+                                    await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
+                                    op.Token.ThrowIfCancellationRequested();
+                                }
+                                refresh.Restart();
+                            }
                         }
                     }
                     Note(empty>0?"已跳过 "+empty+" 页无文字内容。":done==0?"没有待翻译的段落。":null);
@@ -281,7 +330,7 @@ namespace QuickGloss {
                     if(working!=null) working.Set(null,false,error);
                     Note("翻译在第 "+currentPage+" 页"+(working==null?"":"第 "+working.Number+" 段")+"中断，已保留完成的段落。"+error);
                 } finally {
-                    if(translation==op) { working=null; translation=null; Update(); }
+                    if(translation==op) { working=null; translation=null; FlushFavorite(); Update(); }
                 }
             }
         }

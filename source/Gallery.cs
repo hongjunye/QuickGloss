@@ -19,7 +19,8 @@ namespace QuickGloss {
             int exit=1;
             app.Dispatcher.BeginInvoke(new Action(async delegate {
                 var backend=new SampleApi();
-                var reader=new DocumentReader(new TranslationClient(backend),DemoOptions(),false,delegate {});
+                string storage=Path.Combine(Path.GetTempPath(),"QuickGloss-gallery-"+Guid.NewGuid().ToString("N"));
+                var reader=new DocumentReader(new TranslationClient(backend),DemoOptions(),false,delegate {},new FavoriteStore(storage));
                 try {
                     var popup=new ResultView();
                     popup.SetSource(TextRules.Sample);
@@ -37,7 +38,7 @@ namespace QuickGloss {
                     Check(backend.Sent.Count==0,"no requests while capturing the gallery");
                     exit=0;
                 } catch(Exception ex) { Console.Error.WriteLine(ex); }
-                finally {reader.Window.Close(); app.Shutdown();}
+                finally {reader.Window.Close(); if(Directory.Exists(storage)) Directory.Delete(storage,true); app.Shutdown();}
             }));
             app.Run();
             return exit;
@@ -80,11 +81,23 @@ namespace QuickGloss {
             var paragraphs=await article.Page(0,CancellationToken.None);
             Check(paragraphs.Count==translations.Length,"article text extracted in order");
             for(int i=0;i<translations.Length;i++) paragraphs[i].Set(translations[i],true);
+            var row=paragraphs[3];
+            row.Marks=new System.Collections.Generic.List<TextMark>{new TextMark {
+                Left=row.Source.IndexOf("stone bridge",StringComparison.Ordinal),LeftLength=12,
+                Right=row.Output.IndexOf("石桥",StringComparison.Ordinal),RightLength=2}};
+            row.NotifyMarks();
+            ((CheckBox)w.FindName("AutoMatch")).IsChecked=true;
+            ClickReader(w,"CloseMatch");
             ClickReader(w,"WebView");
             await ArrangeReader(w,1120,706);
             DragSplit(divider,145);
             await ArrangeReader(w,1120,706);
             ReaderLayout(w,"01-bilingual",1120,706,2);
+
+            ClickReader(w,"Export");
+            await ArrangeReader(w,1120,706);
+            ReaderLayout(w,"10-export",1120,706,2);
+            ClickReader(w,"CloseExport");
 
             string path=CreatePdf(DawnPage);
             Reading pdf;

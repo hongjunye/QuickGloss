@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Documents;
 using System.Windows.Media;
 
 namespace QuickGloss {
@@ -86,6 +87,7 @@ namespace QuickGloss {
         string selected;
         PdfSheet selectedSheet;
         void InitSelection(Action settings) {
+            InitMarks();
             selectionIcon=Btn("TranslateSelection");
             selectionLayer=Find<Canvas>("SelectionLayer");
             Find<Image>("SelectionLogo").Source=UI.Mark;
@@ -98,7 +100,7 @@ namespace QuickGloss {
                 if(TranslateSelection!=null)
                     TranslateSelection(source,new System.Drawing.Point((int)point.X,(int)point.Y));
             };
-            Window.PreviewMouseDown+=delegate { if(!selectionIcon.IsMouseOver) ClearSelection(); };
+            Window.PreviewMouseDown+=delegate { if(!selectionIcon.IsMouseOver && !Btn("Marker").IsMouseOver && !Btn("LinkMark").IsMouseOver) ClearSelection(); };
             Window.Deactivated+=delegate { ClearSelection(); };
             Window.PreviewKeyDown+=(s,e)=>{
                 if(e.Key==Key.Escape || e.Key==Key.Tab || e.Key==Key.Left || e.Key==Key.Right ||
@@ -129,9 +131,17 @@ namespace QuickGloss {
             if(box==null || !box.IsReadOnly || !(box.DataContext is Passage) || !scroll.IsAncestorOf(box)) return;
             var plain=box as TextBox;
             var rich=box as RichTextBox;
-            OfferSelection(plain!=null?plain.SelectedText:rich!=null?rich.Selection.Text:null,point);
+            var row=(Passage)box.DataContext;
+            string value=plain!=null?plain.SelectedText:rich!=null?rich.Selection.Text:null;
+            OfferSelection(value,point);
+            if(selected==null) return;
+            bool right=box.Name=="Output" || (box.Name=="ParagraphText" && row.Done) || (row.HasFigure && row.ShowingCaptionTranslation);
+            int offset=plain!=null?plain.SelectionStart:new TextRange(rich.Document.ContentStart,rich.Selection.Start).Text.Replace("\r\n","\n").Length;
+            OfferMark(row,right,offset,value.Replace("\r\n","\n"));
         }
         void OfferSelection(string value,Point point) {
+            choice=null; selected=null;
+            Btn("Marker").Visibility=Btn("LinkMark").Visibility=selectionIcon.Visibility=Visibility.Collapsed;
             if(paused || loading!=null || String.IsNullOrWhiteSpace(value)) return;
             try { selected=TextRules.Validate(value.Trim(),options); }
             catch(Problem ex) { ClearSelection(); Note(ex.Message); return; }
@@ -141,7 +151,8 @@ namespace QuickGloss {
             selectionIcon.Visibility=Visibility.Visible;
         }
         void ClearSelection() {
-            selected=null;
+            selected=null; choice=null;
+            Btn("Marker").Visibility=Btn("LinkMark").Visibility=Visibility.Collapsed;
             selectionIcon.Visibility=Visibility.Collapsed;
             if(selectedSheet!=null) selectedSheet.ClearRange();
             selectedSheet=null;
@@ -205,7 +216,9 @@ namespace QuickGloss {
                     if(!select) return; // A single click still locates the paired paragraph.
                     e.Handled=true;
                     reader.selectedSheet=this;
-                    reader.OfferSelection(DrawRange(end),e.GetPosition(reader.selectionLayer));
+                    var value=DrawRange(end);
+                    reader.OfferSelection(value,e.GetPosition(reader.selectionLayer));
+                    OfferPdfMark(value);
                 };
             }
         }

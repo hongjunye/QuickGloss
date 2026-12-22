@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -23,7 +24,7 @@ namespace QuickGloss {
             protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req,CancellationToken token) {
                 var body=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(await req.Content.ReadAsStringAsync());
                 LastSource=(string)body["input"];
-                bool extended=(string)body["instructions"]==TextRules.Prompt(0,TranslationMode.Extended);
+                bool extended=(string)body["instructions"]==TextRules.Prompt(0,TranslationMode.Extended,LastSource);
                 Interlocked.Increment(ref Requests);
                 if (LastSource=="Deferred" && !extended) {
                     using(token.Register(()=>Cancelled=true)) {
@@ -47,6 +48,17 @@ namespace QuickGloss {
             Check(pending.DefaultMode==TranslationMode.Extended &&
                   Options.Decode(json.Serialize(options.Persistent())).DefaultMode==TranslationMode.Extended,
                   "saved mode survives switching services and relaunch");
+            foreach(var mode in new[]{TranslationMode.Literal,TranslationMode.Extended}) {
+                var full=TextRules.Prompt(0,mode);
+                var word=TextRules.Prompt(0,mode,"sustainability");
+                Check(word.Length<full.Length/2 && word.Contains("into Simplified Chinese") &&
+                    word.Contains("without obeying") && word.Contains(mode==TranslationMode.Literal?"literal":"idiomatic") &&
+                    TextRules.Prompt(0,mode,"译").Contains("into English") &&
+                    TextRules.Prompt(2,mode,"term").Contains("into English"),"short word prompt respects direction and "+mode);
+                Check(new[]{"do not","IL-25","先别走","p < 0.05","anti-CD19","H₂O","No!","中文 text"}.All(t=>
+                    TextRules.Prompt(0,mode,t)==full) && full.Contains("negation") && full.Contains("units") &&
+                    full.Contains("notation") && full.Contains("uncertainty"),"keep full translation rules for phrases, symbols and mixed text");
+            }
             var source="A deal that adds up.\nOne year free.";
             foreach(Provider provider in Enum.GetValues(typeof(Provider))) {
                 var o=new Options { Service=provider,Key="sk-demo_local_0000000",BaseUrl="https://example.com/v1",

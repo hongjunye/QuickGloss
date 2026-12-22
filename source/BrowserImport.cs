@@ -186,7 +186,7 @@ namespace QuickGloss {
         }
         static bool configured;
         static readonly string root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"QuickGloss");
-        static void PrepareLoader() {
+        internal static void PrepareLoader() {
             if(configured) return;
             string arch=!Environment.Is64BitProcess?"x86":
                 String.Equals(Environment.GetEnvironmentVariable("PROCESSOR_ARCHITECTURE"),"ARM64",StringComparison.OrdinalIgnoreCase)?"arm64":"x64";

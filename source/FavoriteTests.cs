@@ -1,0 +1,225 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+
+namespace QuickGloss {
+    internal static partial class Tests {
+        static string ProseText(RichTextBox box) {
+            return new TextRange(box.Document.ContentStart,box.Document.ContentEnd).Text.TrimEnd('\r','\n');
+        }
+        static void SelectPhrase(RichTextBox box,int start,int count) {
+            var run=(Run)((Paragraph)box.Document.Blocks.FirstBlock).Inlines.FirstInline;
+            box.Selection.Select(run.ContentStart.GetPositionAtOffset(start),run.ContentStart.GetPositionAtOffset(start+count));
+        }
+        static Run MarkedRun(RichTextBox box) {
+            return ((Paragraph)box.Document.Blocks.FirstBlock).Inlines.Cast<Run>().First(r=>r.ReadLocalValue(Run.BackgroundProperty)!=DependencyProperty.UnsetValue);
+        }
+        static void PhraseChecks() {
+            const string source="Terms (TCEs) and T lymphocytes. We counted 10 TCEs, then another 2 TCEs.";
+            const string target="术语（TCE）和 T 淋巴细胞。先统计了 10 种 TCE，随后又统计了 2 种 TCE。";
+            foreach(var words in new[]{new[]{"TCEs","TCE"},new[]{"T lymphocytes","T 淋巴细胞"},new[]{"10 TCEs","10 种 TCE"}}) {
+                foreach(bool reverse in new[]{false,true}) {
+                    var mark=new TextMark();
+                    string a=reverse?target:source,b=reverse?source:target;
+                    string selection=words[reverse?1:0],expected=words[reverse?0:1];
+                    mark.Put(reverse,a.IndexOf(selection,StringComparison.Ordinal),selection.Length);
+                    mark.Match(source,target);
+                    Check(mark.Complete && mark.Start(!reverse)==b.IndexOf(expected,StringComparison.Ordinal) &&
+                        mark.Length(!reverse)==expected.Length,"contextual matching: "+selection+" -> "+expected);
+                }
+            }
+            var ai=new TextMark {Left=0,LeftLength=4};
+            ai.AlignAnswer("test","测量 T 细胞数量。",false,"“T细胞”");
+            Check(ai.Right==3 && ai.RightLength==4,"provider quote and spacing variants preserve destination offsets");
+            const string repeated="The PDF opened. The PDF closed.";
+            var second=new TextMark {Left=repeated.LastIndexOf("PDF",StringComparison.Ordinal),LeftLength=3};
+            second.Match(repeated,"打开 PDF。关闭 PDF。");
+            Check(second.Right==10 && second.RightLength==3,"resolve repeated terms in aligned sentences");
+            var phrase=new TextMark {Left=14,LeftLength=4};
+            phrase.AlignAnswer("Find home. Go home.","找到家。回家。",false,"家");
+            Check(phrase.Right==5,"locate repeated provider answer in the corresponding sentence");
+            var ambiguous=new TextMark {Left=0,LeftLength=4};
+            ambiguous.Match("TCEs recur.","TCE 和 TCE");
+            Check(!ambiguous.Complete,"do not guess when a repeated acronym has no distinguishing context");
+        }
+        static async Task FavoriteChecks() {
+            PhraseChecks();
+            var folder=Path.Combine(Path.GetTempPath(),"QuickGloss-favorites-"+Guid.NewGuid().ToString("N"));
+            var store=new FavoriteStore(folder);
+            var uri=new Uri("https://example.org/trail");
+            var doc=WebSource.Parse("<html><head><title>Travel</title><meta name='keywords' content='river; hiking; river'></head>"+
+                "<body><article><h1>"+Heading+"</h1><p>"+First+"</p><p>"+Last+"</p>"+
+                "<p>The PDF includes a detailed map of the river valley.</p></article></body></html>",uri,CancellationToken.None,uri);
+            var rows=doc.AllRows.ToList();
+            Check(rows.Count==4 && Favorite.Suggest(doc).Keywords=="river，hiking","keyword suggestions use article metadata and remove duplicates");
+            doc.MetaKeywords=null;
+            Check(Favorite.Suggest(doc).Keywords.Contains("river"),"suggest keywords offline when metadata is missing");
+            rows[0].Set("河畔漫步",true);
+            rows[1].Set("日出时，我们沿着河岸向下游走，直到小径转向东方。",true);
+            rows[2].Set("正午时分，我们已经走到了那座古老的石桥。",true);
+            rows[3].Set("这份 PDF 包含一幅详细的河谷地图。",true);
+            var api=new SampleApi();
+            var client=new TranslationClient(api);
+            var reader=new DocumentReader(client,DemoOptions(),false,delegate {},store);
+            var w=reader.Window;
+            Func<Task> layout=()=>ArrangeReader(w,1080,625);
+            Func<string,TextBox> field=name=>(TextBox)w.FindName(name);
+            Func<string,Button> button=name=>(Button)w.FindName(name);
+            Func<bool> idle=()=>button("Stop").Visibility==Visibility.Collapsed;
+            Func<int,RichTextBox[]> boxes=i=>ChildrenOfType<RichTextBox>(((ItemsControl)w.FindName("Pairs")).ItemContainerGenerator.ContainerFromIndex(i)).ToArray();
+            Action<RichTextBox,string> select=(box,phrase)=>{
+                SelectPhrase(box,ProseText(box).IndexOf(phrase,StringComparison.Ordinal),phrase.Length);
+                reader.OfferText(box,new Point(250,90));
+            };
+            try {
+                reader.Load(t=>Task.FromResult(doc),0); await layout();
+                ClickReader(w,"WebView"); await layout();
+                Check(!store.Exists(uri) && button("Bookmark").Visibility==Visibility.Visible,"a visit alone never writes a favorite");
+                ClickReader(w,"Bookmark"); await layout();
+                Check(field("SavedTitle").Text==Heading && field("SavedTags").Text.Length>0,"star prefills title and editable keywords");
+                field("SavedTitle").Text="河畔漫步 · 阅读笔记"; field("SavedTags").Text="徒步，河谷，旅行"; field("SavedFolder").Text="英文精读";
+                ReaderLayout(w,"edit-favorite",1080,625);
+                ClickReader(w,"SaveFavorite");
+                var saved=store.Read(uri);
+                var write=store.Snapshot(saved.Bookmark,saved);
+                var overlap=Task.Run(()=>{for(int n=0;n<16;n++) write();});
+                for(int n=0;n<30;n++) if(store.Read(uri).AllRows.Count()!=rows.Count) throw new InvalidDataException();
+                await overlap;
+                Check(true,"concurrent reads observe a complete snapshot during background replacement");
+                Check(saved.Bookmark.Folder=="英文精读" && saved.AllRows.Count(p=>p.Done)==4 && saved.Title=="河畔漫步 · 阅读笔记","favorite stores the edited fields and completed translations");
+                Check(Encoding.UTF8.GetString(File.ReadAllBytes(Directory.GetFiles(folder,"*.qgf").Single())).Contains("example.org"),"favorites are stored without account encryption");
+                var toggle=(CheckBox)w.FindName("AutoMatch");
+                Check(toggle.IsChecked==false && ((Border)w.FindName("MatchTip")).Visibility==Visibility.Collapsed,"matching is initially off");
+                select(boxes(3)[0],"PDF"); ClickReader(w,"Marker"); await layout();
+                Check(!rows[3].Marks.Single().Complete && api.Sent.Count==0,"off means single-side marking even for identical text");
+                var ink=MarkedRun(boxes(3)[0]);
+                boxes(3)[0].Selection.Select(ink.ContentStart,ink.ContentEnd);
+                reader.OfferText(boxes(3)[0],new Point(120,90)); ClickReader(w,"Marker"); await layout();
+                toggle.IsChecked=true; await layout();
+                Check(((Border)w.FindName("MatchTip")).Visibility==Visibility.Visible,"enabling matching shows cost notice");
+                ReaderLayout(w,"smart",1080,625); ClickReader(w,"CloseMatch");
+                select(boxes(3)[0],"PDF"); ClickReader(w,"Marker"); await layout();
+                Check(MarkedRun(boxes(3)[0]).Text=="PDF" && MarkedRun(boxes(3)[1]).Text=="PDF" && api.Sent.Count==0,
+                    "unique shared terms highlight both sides without a network request");
+                select(boxes(1)[0],"sunrise"); ClickReader(w,"Marker"); await layout();
+                Check(rows[1].Marks.Single().Right<0 && api.Sent.Count==1 && ((Border)w.FindName("MatchTip")).Visibility==Visibility.Collapsed,"uncertain match does not guess or flash a reminder");
+                select(boxes(1)[1],"日出");
+                Check(button("LinkMark").Visibility==Visibility.Visible,"opposite side offers manual pairing");
+                ReaderLayout(w,"matching",1080,625);
+                ClickReader(w,"LinkMark"); await layout();
+                Check(MarkedRun(boxes(1)[1]).Text=="日出" && ProseText(boxes(1)[0])==First,"manual alignment preserves copyable full text");
+                select(boxes(2)[1],"石桥"); ClickReader(w,"Marker"); await layout();
+                await WaitFor(()=>rows[2].Marks.Single().Complete); await layout();
+
+                Check(api.Sent.Count==2 && MarkedRun(boxes(2)[0]).Text=="stone bridge","automatic matching maps a Chinese phrase back to English");
+                await WaitFor(()=>store.Read(uri).AllRows.ElementAt(2).Marks!=null);
+                Check(store.Read(uri).AllRows.ElementAt(2).Marks.Single().Complete,"background save persists paired offsets without closing the reader");
+                ReaderLayout(w,"paired-marks",1080,625);
+                var extraRows=Enumerable.Range(1,241).Select(i=>new Passage(i,"The morning walk.")).ToList();
+                extraRows[0]=new Passage(1,"The evening walk."){Level=1};
+                extraRows[1].Set("未完成");
+                extraRows[240].Set("清晨漫步。",true);
+                var extra=new Reading("Another walk",extraRows){ArticleUrl=new Uri("https://example.org/other")};
+                var another=Favorite.Suggest(extra); another.Folder="旅行"; store.Write(another,extra);
+                var more=store.Read(extra.ArticleUrl);
+                Check(more.Count==2 && more.AllRows.Last().Done && more.AllRows.ElementAt(1).Output==null,
+                    "save every article page and exclude partial streams");
+                ClickReader(w,"Library"); await layout();
+                var results=(StackPanel)w.FindName("ShelfResults");
+                Check(results.Children.Count==2 && ((WrapPanel)w.FindName("ShelfFolders")).Children.Count==3,"library lists saved articles grouped by category");
+                ReaderLayout(w,"favorites",1080,625);
+                ClickReader(w,"SwitchShelf"); await layout();
+                Check(((StackPanel)w.FindName("RecentLinks")).Children.Count==1 && field("HistoryLimit").Text=="5","recent links default to five and only visited articles appear");
+                ReaderLayout(w,"recent",1080,625);
+                field("HistoryLimit").Text="300"; ClickReader(w,"SwitchShelf");
+                Check(ReadingHistory.Load(store.PreferencesPath).Limit==100,"history limit applied when leaving the recent list");
+                field("ShelfQuery").Text="河谷";
+                Check(results.Children.Count==1 && store.Read(uri).AllRows.Last().Marks.Single().Complete,"keyword search filters results and paired marks persist");
+                var entry=(DockPanel)results.Children[0];
+                ((Button)entry.Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                field("SavedFolder").Text="户外读物"; ClickReader(w,"SaveFavorite");
+                Check(store.Read(uri).Bookmark.Folder=="户外读物","edit an existing category without discarding notes");
+                ClickReader(w,"CloseShelf");
+                reader.SetOptions(new Options {Model="another-model",Key=DemoOptions().Key},false);
+                Check(rows.All(r=>r.Done),"switching models preserves the saved translation");
+                w.Close();
+                reader=new DocumentReader(client,DemoOptions(),false,delegate {},store); w=reader.Window;
+                field("Url").Text=uri.AbsoluteUri; ClickReader(w,"Online"); await WaitFor(idle); await layout();
+                Check(((CheckBox)w.FindName("AutoMatch")).IsChecked==true && ((Border)w.FindName("MatchTip")).Visibility==Visibility.Collapsed,
+                    "restore smart setting silently on next launch");
+                var restored=((ItemsControl)w.FindName("Pairs")).Items.Cast<Passage>().ToArray();
+                ReaderLayout(w,"compact",800,480);
+                Check(restored.Length==4 && restored.All(r=>r.Done) && MarkedRun(boxes(1)[1]).Text=="日出" && api.Sent.Count==2,
+                    "reopen by address in another reader restores offline text, translations and highlights");
+                ClickReader(w,"TranslatePage"); await WaitFor(idle);
+                Check(api.Sent.Count==2,"normal translation skips all saved paragraphs");
+                api.Fail=true;
+                ClickReader(w,"RefreshTranslations"); await WaitFor(idle);
+                Check(api.Sent.Count==3 && restored[0].Output=="河畔漫步" && restored[0].Done,"failed refresh keeps previous output");
+                api.Fail=false; api.Hold=true;
+                ClickReader(w,"RefreshTranslations"); await WaitFor(()=>api.Sent.Count==4); ClickReader(w,"Stop");
+                Check(restored[0].Done && restored[0].Output=="河畔漫步","cancelled refresh keeps previous output");
+                ((CheckBox)w.FindName("AutoMatch")).IsChecked=false;
+                api.Hold=false;
+                ClickReader(w,"RefreshTranslations"); await WaitFor(idle); await layout();
+                Check(api.Sent.Count==8 && store.Read(uri).AllRows.Last().Output=="模拟译文" && restored[3].Marks.Single().Right<0,
+                    "icon refresh replaces and persists completed output without retaining obsolete offsets");
+                ClickReader(w,"Bookmark"); ClickReader(w,"DeleteFavorite");
+                Check(store.Exists(uri),"deleting saved notes requires confirmation");
+                ClickReader(w,"DeleteFavorite");
+                Check(!store.Exists(uri) && store.Exists(extra.ArticleUrl),"remove deletes just one saved snapshot");
+                ClickReader(w,"Library"); await layout();
+                var first=(DockPanel)((StackPanel)w.FindName("ShelfResults")).Children[0];
+                ((Button)first.Children[1]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                await WaitFor(idle); await layout();
+                Check(field("Url").Text==extra.ArticleUrl.AbsoluteUri && api.Sent.Count==8,"open a multi-page favorite from its listing without translation");
+                ReaderLayout(w,"long-compact",800,480);
+                field("Url").Text="https://example.org/a-new-page";
+                Check(button("Bookmark").Visibility==Visibility.Collapsed,"an unvisited address cannot accidentally edit the last favorite");
+                var twice=new Passage(1,"A river, another river.");
+                var anotherRow=new Passage(2,"We walked beside the river.");
+                var sample=new Reading("Water",new System.Collections.Generic.List<Passage>{twice,anotherRow}) {ArticleUrl=uri};
+                twice.Set("一条河，又一条河。",true); anotherRow.Set("我们在河边散步。",true);
+                reader.Load(t=>Task.FromResult(sample),0); await layout();
+                ClickReader(w,"WebView"); await layout();
+                ((CheckBox)w.FindName("AutoMatch")).IsChecked=true;
+                SelectPhrase(boxes(0)[1],7,1); reader.OfferText(boxes(0)[1],new Point(200,100)); ClickReader(w,"Marker"); await layout();
+                SelectPhrase(boxes(0)[0],17,5); reader.OfferText(boxes(0)[0],new Point(100,100)); ClickReader(w,"LinkMark"); await layout();
+                Check(twice.Marks.Single().Left==17 && twice.Marks.Single().Right==7 && MarkedRun(boxes(0)[0]).Text=="river",
+                    "manual pairing attaches only to the selected occurrences");
+                select(boxes(1)[0],"river"); ClickReader(w,"Marker"); await layout();
+                Check(MarkedRun(boxes(1)[1]).Text=="河" && api.Sent.Count==9,"reuse an unambiguous paired phrase locally in this article");
+                ClickReader(w,"Bookmark"); ClickReader(w,"SaveFavorite");
+                var changed=new Passage(2,"A different paragraph entirely.");
+                var imported=new Reading("Water",new System.Collections.Generic.List<Passage>{new Passage(1,twice.Source),changed}){ArticleUrl=uri};
+                reader.Load(t=>Task.FromResult(imported),0); await layout();
+                Check(imported.AllRows.First().Done && imported.AllRows.First().Marks.Single().Complete && !changed.Done && changed.Marks==null,
+                    "browser re-import restores only identical paragraphs");
+                ClickReader(w,"TranslatePage"); await WaitFor(idle);
+                Check(api.Sent.Count==10 && api.Sent.Last()==changed.Source && store.Read(uri).AllRows.All(r=>r.Done),
+                    "normal translation requests only missing text and saves the result");
+                var unresolved=new Passage(1,"Terms (TCEs) and T lymphocytes. We counted 10 TCEs.");
+                unresolved.Set("术语（TCE）和 T 淋巴细胞。统计了 10 种 TCE。",true);
+                unresolved.Marks=new System.Collections.Generic.List<TextMark>();
+                foreach(string term in new[]{"TCEs","T lymphocytes","10 TCEs"})
+                    unresolved.Marks.Add(new TextMark {Left=unresolved.Source.IndexOf(term),LeftLength=term.Length});
+                var reopened=new Reading("Terms",new System.Collections.Generic.List<Passage>{unresolved}) {Shared=true};
+                int before=api.Sent.Count;
+                reader.Load(t=>Task.FromResult(reopened),0); await layout();
+                Check(unresolved.Marks.All(m=>m.Complete) && MarkedRun(boxes(0)[1]).Text=="TCE" && api.Sent.Count==before,
+                    "repair old unresolved selections on open without a translation request");
+                ReaderLayout(w,"terms",1050,480);
+                Check(TextMark.Locate("cat cat","cat")==-1 && TextMark.Locate("cats","cat")==-1,"ambiguous words and partial matches are not guessed");
+            } finally {
+                w.Close();
+                if(Directory.Exists(folder)) Directory.Delete(folder,true);
+            }
+        }
+    }
+}

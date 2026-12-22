@@ -17,7 +17,7 @@ namespace QuickGloss {
         internal Uri Url;
         internal Uri FullSize {
             get {
-                if(Url.Host!="media.springernature.com" || !Url.AbsolutePath.StartsWith("/lw685/springer-static/image/",StringComparison.Ordinal)) return null;
+                if(Url==null || Url.Host!="media.springernature.com" || !Url.AbsolutePath.StartsWith("/lw685/springer-static/image/",StringComparison.Ordinal)) return null;
                 return new Uri(Url.AbsoluteUri.Replace("/lw685/springer-static/image/","/full/springer-static/image/"));
             }
         }
@@ -83,8 +83,8 @@ namespace QuickGloss {
                 }
             } finally { downloads.Release(); }
         }
-        internal static BitmapSource DecodeImage(MemoryStream bytes) {
-            if(bytes.Length==0 || bytes.Length>MaxImage) throw new InvalidDataException();
+        internal static BitmapSource DecodeImage(MemoryStream bytes,int limit=MaxImage) {
+            if(bytes.Length==0 || bytes.Length>limit) throw new InvalidDataException();
             bytes.Position=0;
             var decoder=BitmapDecoder.Create(bytes,BitmapCreateOptions.DelayCreation|BitmapCreateOptions.IgnoreColorProfile,BitmapCacheOption.None);
             var frame=decoder.Frames[0];
@@ -180,7 +180,10 @@ namespace QuickGloss {
                 string info=String.Join("    /    ",fields.Where(x=>!String.IsNullOrWhiteSpace(x)));
                 if(info.Length>0) rows[0].Byline=info;
             }
-            return new Reading(name.Length>0?name:page.Host,rows){ArticleUrl=requested??page};
+            return new Reading(name.Length>0?name:page.Host,rows){
+                ArticleUrl=requested??page,
+                MetaKeywords=String.Join(",",meta["keywords"].Concat(meta["citation_keywords"]).Concat(meta["dc.subject"]))
+            };
         }
 
         sealed class ArticleParser {
@@ -192,7 +195,19 @@ namespace QuickGloss {
             readonly StringBuilder text=new StringBuilder();
             int level,paragraphDepth,figures,numbered;
             static readonly Regex labelled=new Regex(@"^(?<label>(?:fig(?:ure)?\.?|图)\s*S?\d+[a-z]?)(?:[.:：]|\s+|(?=[\u4e00-\u9fff])|$)",RegexOptions.IgnoreCase);
-            static readonly Regex legendClass=new Regex(@"(?:^|\s)(?:figure-description|figure-legend|figure__caption__text__content)(?:\s|$)");
+            static readonly Regex containerClass=new Regex(@"(?:^|\s)(?:fig-section|fig|figure|figure-wrap|fig-wrapper|article-figure|fig-container)(?:\s|$)",RegexOptions.IgnoreCase);
+            static readonly Regex legendClass=new Regex(@"(?:^|\s)(?:fig(?:ure)?-(?:description|legend|caption|caption-content|caption-title)|figcaption|figure__caption(?:__text__content)?|caption)(?:\s|$)",RegexOptions.IgnoreCase);
+            readonly HashSet<HtmlNode> consumed=new HashSet<HtmlNode>();
+            static bool CaptionNode(HtmlNode n) {
+                return n.Name=="figcaption" || legendClass.IsMatch(n.GetAttributeValue("class","")) ||
+                    n.GetAttributeValue("data-test","")=="bottom-caption";
+            }
+            static HtmlNode FollowingCaption(HtmlNode node) {
+                var next=node.NextSibling;
+                while(next!=null && (next.NodeType==HtmlNodeType.Comment ||
+                    (next.NodeType==HtmlNodeType.Text && String.IsNullOrWhiteSpace(next.InnerText)))) next=next.NextSibling;
+                return next!=null && next.NodeType==HtmlNodeType.Element && CaptionNode(next) && !next.Descendants("img").Any()?next:null;
+            }
             static readonly Regex collapseClass=new Regex(@"(?:^|\s)(?:accordion__content|collapse|caption-content)(?:\s|$)");
             internal ArticleParser(Uri page,bool scientific,CancellationToken stop) {
                 Base=origin=page; paper=scientific; token=stop;
@@ -219,11 +234,13 @@ namespace QuickGloss {
                 token.ThrowIfCancellationRequested();
                 if(node.NodeType==HtmlNodeType.Text) { text.Append(((HtmlTextNode)node).Text); return; }
                 string tag=node.Name;
-                if(node.NodeType==HtmlNodeType.Comment || Invisible(node)) return;
+                if(node.NodeType==HtmlNodeType.Comment || consumed.Contains(node) || Invisible(node)) return;
                 if(paper && node.GetClasses().Contains("dropBlock__holder")) return;
                 if(paper && (node.Id=="MagazineFulltextArticleBodySuffix" ||
                     (tag=="section" && tailSection.IsMatch(node.GetAttributeValue("data-title",""))))) return;
-                if(tag=="figure" && Figure(node)) return;
+                if((tag=="figure" || ((tag=="div" || tag=="section") &&
+                    (node.GetAttributeValue("role","")=="figure" || containerClass.IsMatch(node.GetAttributeValue("class",""))) &&
+                    node.Descendants("figure").Count()<2)) && Figure(node)) return;
                 if(tag=="img") { Image(node,null,null); return; }
                 if(tag=="br") { if(paragraphDepth>0) text.Append('\0'); else Flush(); return; }
                 if(tag=="sup" && node.SelectSingleNode(".//a[@data-test='citation-ref' or contains(@href,'#ref-')]")!=null) {
@@ -259,7 +276,7 @@ namespace QuickGloss {
                 if(n.NodeType!=HtmlNodeType.Element || skip.Contains(n.Name) ||
                     n.GetAttributeValue("role","")=="button" || n.GetAttributeValue("role","")=="dialog" ||
                     n.Attributes["contenteditable"]!=null) return;
-                inCaption|=n.Name=="figcaption";
+                inCaption|=CaptionNode(n);
                 var classes=n.GetAttributeValue("class","");
                 if(Invisible(n) && n.Name!="figcaption" && !ids.Contains(n.Id) && !legendClass.IsMatch(classes) &&
                     !(inCaption && collapseClass.IsMatch(classes)) && n.GetAttributeValue("data-test","")!="bottom-caption") return;
@@ -278,17 +295,19 @@ namespace QuickGloss {
                 if(line) output.Append('\n');
             }
             bool Figure(HtmlNode figure) {
-                var images=figure.Descendants("img").Where(x=>!Invisible(x)).ToList();
+                var images=figure.Descendants("img").Where(x=>!Invisible(x) && !x.Ancestors().TakeWhile(a=>a!=figure).Any(Invisible)).ToList();
                 if(images.Count==0) return false;
                 var ids=new HashSet<string>(images.SelectMany(img=>new[]{"aria-describedby","aria-labelledby"}
                     .SelectMany(attr=>img.GetAttributeValue(attr,"").Split(' '))).Where(id=>id.Length>0));
                 var roots=figure.Descendants().Where(n=>n.NodeType==HtmlNodeType.Element &&
-                    (n.Name=="figcaption" || ids.Contains(n.Id) || legendClass.IsMatch(n.GetAttributeValue("class","")) ||
-                    n.GetAttributeValue("data-test","")=="bottom-caption" || n.Name=="p")).ToList();
+                    (CaptionNode(n) || ids.Contains(n.Id) || (figure.Name=="figure" && n.Name=="p"))).ToList();
+                var sibling=FollowingCaption(figure);
+                if(sibling!=null) roots.Add(sibling);
+                if(figure.Name!="figure" && roots.Count==0) return false;
                 var candidates=new HashSet<HtmlNode>(roots);
                 var text=new StringBuilder();
                 foreach(var n in roots.Where(n=>!n.Ancestors().Any(candidates.Contains))) {
-                    if(n.Ancestors().TakeWhile(p=>p!=figure).Any(Invisible)) continue;
+                    if(n!=sibling && n.Ancestors().TakeWhile(p=>p!=figure).Any(Invisible)) continue;
                     Legend(n,ids,text,false);
                     text.Append('\n');
                 }
@@ -309,6 +328,7 @@ namespace QuickGloss {
                 foreach(var img in images) {
                     if(Image(img,added?null:number,added?"":legend)) added=true;
                 }
+                if(added && sibling!=null) consumed.Add(sibling);
                 return added;
             }
             bool Image(HtmlNode img,string number,string caption) {

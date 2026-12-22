@@ -1,4 +1,4 @@
-QuickGloss 1.18.1   |   Windows 10/11   |   English ⇄ 简体中文
+QuickGloss 1.20.1   |   Windows 10/11   |   English ⇄ 简体中文
 
 检查更新
 • 在设置底部点「检查更新」，有新版时点「更新并重启」。下载过程中可以取消。更新前请先保存设置、关闭阅读器。
@@ -12,7 +12,7 @@ PDF 翻译器和网页对照阅读
    如果旧版正在运行，新版阅读器内仍可划词。要更新其他应用的划词功能，请先从托盘退出旧版，再启动新版。
    在网页正文、图注、PDF 原页和右侧译文中拖选文字，点选区旁的橙色图标即可翻译。划词不会改动整段译文或剪贴板。
    PDF 原页还可以双击英文单词。单击仍定位段落。请在一页内选择有文字层的内容，扫描图片需要先做 OCR。
-2. 点击「打开 PDF」或拖入 PDF。打开网页时，粘贴网址并按回车。已复制文章时，点首页的「粘贴正文」。
+2. 点击「打开文件」或拖入 PDF、QuickGloss 文件。打开网页时，粘贴网址并按回车。已复制文章时，点首页的「粘贴正文」。
    网页默认单栏阅读。鼠标移到段落上可翻译该段，开始翻译会自动切到双栏。用「双语对照」和「原文阅读」切换，已有译文会保留。
    「目录与插图」可分别按章节、图号跳转，支持跨页定位。单击图片放大，Ctrl + 滚轮缩放，Esc 返回。
    配图右侧显示图注。英文图注点「译成中文」，中文图注点「译成英文」。再次点击可切回原文，已翻译的内容可反复查看。
@@ -47,9 +47,24 @@ PDF 翻译器和网页对照阅读
    双栏阅读时，向右拖动中线可放大原文、缩小译文，向左拖动则相反。PDF 原页和图片随栏宽等比缩放。
    双击中线恢复等宽。也可以按 Tab 选中分隔条，用左右键微调，按回车复位。同一阅读窗口会记住栏宽比例。
 5. 点击「停止」后再点本页或全文翻译会跳过已完成的段落。失败的段落可以单独重试。
-   文档译文只保留在当前窗口内存中，切换文档、关闭窗口或改变服务商、模型、语言方向或翻译模式会清除旧译文。
+   同一文档中，翻译设置相同且原文完全一致的段落或长段分片可复用已完成的译文，最多缓存 1,024 条。失败或停止后重试时可以接着翻译。
+   独立的纯数字、网址和 DOI 可直接原样显示。句子中的数字、单位、网址和引文随正文一起翻译。
+   PDF 和未收藏网页的译文只保留在当前窗口内存中，切换文档、关闭窗口或改变服务商、模型、语言方向或翻译模式会清除旧译文。
 6. 支持不超过 160 MB 的未加密 PDF 和不超过 6 MB 的静态 HTML。复杂排版、跨页段落和表格的阅读顺序可能有偏差。
    纯扫描件请先进行 OCR。内置浏览器需要 Microsoft Edge WebView2 运行时，无法启动时仍可通过常用浏览器粘贴正文或打开本地 PDF。
+
+收藏、最近访问和记号笔
+• 点星标（Ctrl+D）收藏网页，可编辑标题、关键词和分类。点书签图标（Ctrl+Shift+O）按分类浏览、搜索或编辑。移除收藏时会删除本机保存的该篇译文和标记。
+• 在收藏夹点「最近访问」。默认保留最近成功打开的 5 个网址，只记链接，重复打开移到最前面。输入 0 到 100，按回车或离开输入框生效。0 清空并停用记录。可逐条移除或全部清空。
+• 收藏和历史记录保存在 %LOCALAPPDATA%\QuickGloss\Favorites，不加密。网址可能带有查询参数。旧版加密收藏仍可在原账户下读取，下次保存时使用新格式。已保存的 API 密钥仍单独使用 Windows 账户加密。
+• 重开收藏会恢复正文、译文和标记，插图需联网加载。「翻译全文」只补缺段。点击 ↻ 会按当前设置重译已有译文的段落，可能计费。每段成功后才替换旧译文。
+• 选词后点黄色记号笔。默认只标记选中侧。在字号旁勾选「智能匹配」后才同步标记，设置自动保存。相同术语和已配对词组优先本地匹配。其他情况可能会发送本段原文和译文给服务商，额外消耗 Token。选中已有标记可擦除。
+• 智能匹配可识别缩写单复数和中文量词，如 10 TCEs 和 10 种 TCE。重开收藏时会在本机尝试补配先前未匹配的标记。仍有歧义时，选中未配对标记，点链接图标，再在同段另一侧选词并点链接图标。
+
+导出与分享
+• 点顶部导出按钮或按 Ctrl+E，选择 PDF 或 QuickGloss，再选择双语对照或仅原文。只导出当前已有结果，未翻译的段落不会发起请求。网页插图仅导出已加载部分。两种格式均保留已读取的图号和图注。旧收藏缺少图注时，请先展开图注再重新导入。仅原文会去掉 QuickGloss 译文和译文侧标记。
+• PDF 使用 WebView2 在本地重新排版，保留选中文字和高亮。本地 PDF 按提取出的正文排版，不含原页图像。
+• QuickGloss 分享文件（.qgloss）可在 1.20.0 或更高版本中通过「打开文件」或拖放打开。原文为 PDF 时，分享文件包含完整原 PDF 及其元数据。请只分享有权提供的内容，文件未加密。在分享文件上继续修改后，请重新导出保存。
 
 PDF and web reader
 • Click PDF 翻译器 in Settings. Drop a local PDF or paste an HTTP(S) address.
@@ -94,11 +109,36 @@ PDF and web reader
   reading position. 翻译本页 translates the page selected when you click it.
   Nearby pages load locally. Scrolling never starts translation.
   Clear 同步滚动 to scroll independently, or click 分段对照 for paired text.
-  Stop and resume to skip completed rows. Reader results stay in memory until you close
-  the reader, change documents or switch the translation settings.
+  Stop and resume to skip completed rows. The reader reuses up to 1,024 completed
+  text segments within the same document and translation settings. Standalone
+  numbers, URLs and DOIs can pass through locally. Text within sentences stays intact.
+  Unsaved results stay in memory until you close the reader, change documents
+  or switch the translation settings.
+• Star a web page (Ctrl+D) to edit its suggested title, folder and keywords.
+  Open the bookmark library with Ctrl+Shift+O to filter, search, edit or remove it.
+  Open 最近访问 to see recent links. Keep 0 to 100 URLs (default 5). A zero
+  limit clears and disables history. History never caches translations.
+  Favorites, marks and URLs are stored locally without encryption. Previously
+  encrypted favorites can still be read and convert on the next save. Saved
+  API keys remain separately protected by Windows. Images reload from their site.
+  Regular translation fills gaps. The refresh icon retranslates completed
+  paragraphs, replacing each previous result only after a successful response.
+• Select words and click the yellow pen. Enable 智能匹配 beside the font controls
+  to pair new highlights across columns. The switch persists. When local matching
+  fails the app may send that paragraph and its translation to your provider,
+  which can incur fees. Select the counterpart and click the link to pair manually.
+  Local matching handles plural acronyms and Chinese counters. To pair an older
+  highlight, select it and click the link before picking the counterpart.
+• Press Ctrl+E to export bilingual or original text. PDF uses WebView2 to reflow
+  selectable paragraphs and highlights. QuickGloss files (.qgloss) can be opened
+  or dropped into version 1.20.0 or later. They carry loaded web images or the
+  entire original PDF including its metadata. Shared files are unencrypted.
+  Both formats retain extracted figure captions. Expand captions and reimport
+  older pages if the text is missing. Original-only mode omits translated text
+  and its marks. Export does not translate.
 • Encrypted PDFs and OCR are unsupported. Complex columns and
   tables can affect reading order. PDFs are limited to 160 MB and HTML to 6 MB.
-  Exit older instances and restart 1.18.1 to update selection in other apps.
+  Exit older instances and restart 1.20.1 to update selection in other apps.
 
 Updates
 Click 检查更新 in Settings to check the latest GitHub release. Save your changes
@@ -220,7 +260,7 @@ What happens to your text
 • Your selection and translation instructions go to the provider you saved.
   OpenAI uses the Responses API with store=false. DeepSeek and Custom use
   streaming Chat Completions. Provider retention policies apply. Send only text
-  you have permission to share with that service. Up to 64 results are cached
+  you have permission to share with that service. Up to 64 selection results are cached
   in memory for 10 minutes. Saving a change, pausing, clearing the cache or
   exiting clears the entries.
 • Remember key encrypts the saved profiles for the current Windows user in
@@ -247,6 +287,7 @@ Compatibility
   No extra DLLs are required next to QuickGloss.exe. See ThirdParty.txt for notices.
   Build.cmd test runs offline checks after dependencies are restored.
   Build.cmd test release downloads and verifies the latest public Windows build without installing it.
+  Build.cmd test library runs offline reader, favorites and API fixture checks without showing windows.
   Build.cmd test pdf "path-to-file.pdf" prints local per-page segmentation counts.
   Build.cmd test pdfscroll "path-to-file.pdf" exercises continuous PDF navigation offline.
   Build.cmd test browser checks both import methods with a local fixture and the

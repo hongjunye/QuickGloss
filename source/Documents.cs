@@ -11,6 +11,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using HtmlAgilityPack;
+using SegmentKey=System.Tuple<QuickGloss.Provider,string,string,int,QuickGloss.TranslationMode,string>;
 
 namespace QuickGloss {
     internal static class ReaderLibraries {
@@ -31,8 +32,32 @@ namespace QuickGloss {
         }
     }
 
+    // One in-memory index per open document. It only contains completed
+    // requests. The reader clears it when credentials change or it is paused.
+    internal sealed class PassageMemory {
+        const int Limit=1024;
+        readonly Dictionary<SegmentKey,string> results=new Dictionary<SegmentKey,string>();
+        readonly Queue<SegmentKey> order=new Queue<SegmentKey>();
+        static SegmentKey Key(Options o,string part) {
+            return Tuple.Create(o.Service,o.BaseUrl,o.Model,o.Direction,o.DefaultMode,part);
+        }
+        internal string Get(Options o,string part) {
+            string value;
+            return results.TryGetValue(Key(o,part),out value)?value:null;
+        }
+        internal void Add(Options o,string part,string value) {
+            var key=Key(o,part);
+            if(!results.ContainsKey(key)) {
+                if(order.Count>=Limit) results.Remove(order.Dequeue());
+                order.Enqueue(key);
+            }
+            results[key]=value;
+        }
+        internal void Clear() { order.Clear(); results.Clear(); }
+    }
+
     // One displayed row is always one source paragraph, even when several API calls are needed.
-    internal sealed class Passage : INotifyPropertyChanged {
+    internal sealed partial class Passage : INotifyPropertyChanged {
         public string Number { get; private set; }
         public string Source { get; private set; }
         public bool Heading { get; private set; }
@@ -73,6 +98,7 @@ namespace QuickGloss {
             Heading=heading;
         }
         internal void Set(string result=null,bool done=false,string error=null) {
+            ReconcileMarks(result,done);
             showOriginal=false;
             Output=result;
             Done=done;
@@ -102,13 +128,22 @@ namespace QuickGloss {
             string last=text.Substring(start).Trim();
             if(last.Length>0) yield return last;
         }
-        internal async Task Translate(TranslationClient api,Options options,CancellationToken token) {
+        // Only pass through entire non-prose rows. In particular, never strip
+        // numbers or citations from text that the translator needs to see.
+        static readonly Regex Verbatim=new Regex(
+            @"\A(?:[+\-−]?[0-9][0-9.,%+\-−–/ :]*|https?://[\x21-\x7e]+|(?:doi:\s*)?10\.[0-9]{4,9}/[\x21-\x7e]+)\z",
+            RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        internal async Task Translate(TranslationClient api,Options options,CancellationToken token,PassageMemory memory=null) {
+            token.ThrowIfCancellationRequested();
             TextRules.CheckSecrets(Source,options);
+            if(Verbatim.IsMatch(Source.Trim())) { Set(Source,true); return; }
             string complete="";
             foreach(string part in Parts(Source)) {
                 token.ThrowIfCancellationRequested();
                 string prefix=complete;
                 if(prefix.Length>0 && prefix[prefix.Length-1]<128) prefix+=" ";
+                string cached=memory==null?null:memory.Get(options,part);
+                if(cached!=null) { complete=prefix+cached; continue; }
                 using(var timeout=CancellationTokenSource.CreateLinkedTokenSource(token)) {
                     timeout.CancelAfter(TimeSpan.FromSeconds(90));
                     var watch=System.Diagnostics.Stopwatch.StartNew();
@@ -123,11 +158,13 @@ namespace QuickGloss {
                             ((IProgress<string>)progress).Report(s);
                         },timeout.Token);
                         timeout.Token.ThrowIfCancellationRequested();
+                        if(memory!=null) memory.Add(options,part,answer);
                         complete=prefix+answer;
                         Set(complete);
                     } finally { accepting=false; }
                 }
             }
+            token.ThrowIfCancellationRequested();
             Set(complete,true);
         }
     }
@@ -136,7 +173,13 @@ namespace QuickGloss {
         internal readonly string Title;
         internal readonly PdfSource Pdf;
         internal Uri ArticleUrl;
+        internal bool Shared;
+        internal List<List<SavedParagraph>> SharedPdf;
+        internal string MetaKeywords;
+        internal Favorite Bookmark;
+        internal IEnumerable<Passage> AllRows { get { return pages.Where(p=>p!=null).SelectMany(p=>p); } }
         internal readonly int Count;
+        internal readonly PassageMemory Memory=new PassageMemory();
         readonly List<Passage>[] pages;
         List<PdfRun> firstLayer;
         internal Reading(string title,PdfSource pdf) {
@@ -162,7 +205,18 @@ namespace QuickGloss {
                     // on return to a page without replacing translated passages.
                     if(pages[index]==null) {
                         var positions=index==0 && layer==null?new List<PdfRun>():layer;
-                        pages[index]=Pdf.Extract(index,token,positions);
+                        var extracted=Pdf.Extract(index,token,positions);
+                        if(SharedPdf!=null && SharedPdf[index]!=null) {
+                            var saved=SharedPdf[index];
+                            for(int j=0;j<Math.Min(saved.Count,extracted.Count);j++) {
+                                var row=extracted[j];
+                                if(row.Source!=saved[j].Source) continue;
+                                if(saved[j].Output!=null) row.Set(saved[j].Output,true);
+                                row.Marks=saved[j].Marks;
+                            }
+                            SharedPdf[index]=null;
+                        }
+                        pages[index]=extracted;
                         if(positions!=layer) firstLayer=positions;
                     } else if(layer!=null && index==0 && firstLayer!=null) {
                         layer.AddRange(firstLayer); firstLayer=null;
@@ -177,9 +231,11 @@ namespace QuickGloss {
         }
         internal int PageOf(Passage row) { return Array.FindIndex(pages,p=>p.Contains(row)); }
         internal void Reset() {
+            Memory.Clear();
             foreach(var page in pages) if(page!=null) foreach(var row in page) row.Set();
         }
         internal void Close() {
+            Memory.Clear();
             if(Pdf!=null) Task.Run(()=>{lock(pages) Pdf.Dispose();});
         }
     }

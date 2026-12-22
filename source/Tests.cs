@@ -201,6 +201,18 @@ namespace QuickGloss {
             try {
                 if(args.Length==1 && args[0]=="--render-pdf") return PdfPreview.Run();
                 ReaderLibraries.Register();
+                if(args.Length==2 && args[0]=="exports") return ExportTests(args[1]);
+                if(args.Length>0 && args[0]=="library") {
+                    UpdateTests().GetAwaiter().GetResult();
+                    ApiTest().GetAwaiter().GetResult();
+                    ProviderTests().GetAwaiter().GetResult();
+                    var hidden=new Application {ShutdownMode=ShutdownMode.OnExplicitShutdown};
+                    UI.LoadStyles(hidden);
+                    if(args.Length>1) readerImages=args[1];
+                    ReaderTests();
+                    Console.WriteLine("Passed "+count+" offline checks.");
+                    return 0;
+                }
                 if(args.Length==2 && args[0]=="gallery") return Gallery(args[1]);
                 if(args.Length>0 && args[0]=="browser") return BrowserChecks();
                 if(args.Length==2 && args[0]=="pdf") return PdfCheck(args[1]);

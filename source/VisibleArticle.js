@@ -41,10 +41,11 @@
     // A publisher can collapse a legend without removing it from the article.
     // Admit the specific caption containers only, never a whole hidden subtree.
     const isLegend = node => {
-        const figure = node.closest("figure");
+        const scope = "figure,[role=figure],.fig-section,.fig,.figure,.figure-wrap,.fig-wrapper,.article-figure,.fig-container";
+        const figure = node.closest(scope) || (node.previousElementSibling?.matches(scope) ? node.previousElementSibling : null);
         if (!figure) return false;
-        if (node.matches("figcaption,.figure-description,.figure-legend,[data-test=bottom-caption],.figure__caption__text__content")) return true;
-        if (node.matches(".accordion__content,.collapse,.caption-content") && node.closest("figcaption")) return true;
+        if (node.matches("figcaption,.figcaption,.caption,.fig-caption,.fig-caption-title,.fig-caption-content,.fig-description,.fig-legend,.figure-caption,.figure-caption-content,.figure-caption-title,.figure-description,.figure-legend,[data-test=bottom-caption],.figure__caption,.figure__caption__text__content")) return true;
+        if (node.matches(".accordion__content,.collapse,.caption-content") && node.closest("figcaption,.fig-caption,.figure-caption,.caption")) return true;
         if (!node.id) return false;
         return [...figure.querySelectorAll("img")].some(img =>
             ["aria-describedby","aria-labelledby"].some(attr =>
@@ -83,7 +84,7 @@
         for (const child of node.childNodes) copy(child,dest,legend);
     }
     for (const meta of document.querySelectorAll("meta[name]")) {
-        if (!/^(citation_(title|doi|journal_title|publication_date|author)|dc\.date)$/i.test(meta.name)) continue;
+        if (!/^(keywords|citation_(title|doi|journal_title|publication_date|author|keywords)|dc\.(date|subject))$/i.test(meta.name)) continue;
         const tag=inert.createElement("meta");
         tag.name=meta.name;
         tag.content=meta.content.slice(0,500);

@@ -13,7 +13,7 @@ using D=System.Drawing;
 
 [assembly: AssemblyTitle("QuickGloss")]
 [assembly: AssemblyDescription("Selection, PDF and web translator")]
-[assembly: AssemblyVersion("1.18.1.0")]
+[assembly: AssemblyVersion("1.20.1.0")]
 // Use the installed framework's URI rules. Legacy 4.0 mode unescapes %2F
 // inside a path segment and breaks publishers' encoded figure identifiers.
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
@@ -118,7 +118,10 @@ namespace QuickGloss
                 UpdateTray();
             };
             menu.Items.Add(pause);
-            menu.Items.Add("清空翻译缓存",null,delegate { recent.Clear(); Cancel(); });
+            menu.Items.Add("清空翻译缓存",null,delegate {
+                recent.Clear(); Cancel();
+                if(reader!=null) reader.ClearTranslationCache();
+            });
             menu.Items.Add(new Forms.ToolStripSeparator());
             menu.Items.Add("退出 QuickGloss",null,delegate { Quit(); });
             tray = new Forms.NotifyIcon { Icon=D.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location),

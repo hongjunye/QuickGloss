@@ -13,3 +13,11 @@
 .env.*
 Thumbs.db
 Desktop.ini
+
+# Local reader data and user documents
+Favorites/
+BrowserData/
+reader.json
+*.qgf
+*.qgloss
+*.pdf
