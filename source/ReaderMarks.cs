@@ -95,6 +95,7 @@ namespace QuickGloss {
                 if(pendingRow!=row || pendingMark==null || pendingMark.Start(c.Right)>=0) return;
                 pendingMark.Put(c.Right,c.Start,c.Length);
                 pendingMark.LocalOnly=false;
+                pendingMark.Manual=true;
                 DismissMatch();
             } else if(c.Existing!=null) {
                 if(!history.Smart && c.Existing.Complete) {
@@ -141,10 +142,7 @@ namespace QuickGloss {
             if(!history.Smart || book==null) return;
             foreach(var row in book.AllRows.Where(p=>p.Done && p.Marks!=null)) {
                 bool changed=false;
-                foreach(var mark in row.Marks.Where(m=>!m.LocalOnly && !m.Complete)) {
-                    mark.Match(row.Source,row.Output);
-                    changed|=mark.Complete;
-                }
+                foreach(var mark in row.Marks) changed|=mark.Repair(row.Source,row.Output);
                 if(changed) MarkChanged(row);
             }
         }

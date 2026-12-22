@@ -14,11 +14,26 @@ namespace QuickGloss {
             return new TextRange(box.Document.ContentStart,box.Document.ContentEnd).Text.TrimEnd('\r','\n');
         }
         static void SelectPhrase(RichTextBox box,int start,int count) {
-            var run=(Run)((Paragraph)box.Document.Blocks.FirstBlock).Inlines.FirstInline;
-            box.Selection.Select(run.ContentStart.GetPositionAtOffset(start),run.ContentStart.GetPositionAtOffset(start+count));
+            // Existing highlights split a paragraph into multiple WPF runs.
+            // UI offsets include run boundaries, while saved offsets do not.
+            foreach(var run in ((Paragraph)box.Document.Blocks.FirstBlock).Inlines.Cast<Run>()) {
+                if(start+count<=run.Text.Length) {
+                    box.Selection.Select(run.ContentStart.GetPositionAtOffset(start),run.ContentStart.GetPositionAtOffset(start+count));
+                    return;
+                }
+                start-=run.Text.Length;
+            }
+            throw new Exception("Test phrase not in one run");
         }
         static Run MarkedRun(RichTextBox box) {
             return ((Paragraph)box.Document.Blocks.FirstBlock).Inlines.Cast<Run>().First(r=>r.ReadLocalValue(Run.BackgroundProperty)!=DependencyProperty.UnsetValue);
+        }
+        const string CountSource="We counted 10 TCEs. Over 150 TCEs are being investigated in clinical trials. We discuss the 12 approved TCEs.";
+        const string CountTarget="共统计了 10 种 TCE。目前有 150 多种 TCE 正在临床试验中进行研究。这里讨论 12 种已获批 TCE。";
+        static bool Pairs(string a,string b,string from,string to) {
+            var mark=new TextMark {Left=a.IndexOf(from,StringComparison.Ordinal),LeftLength=from.Length};
+            mark.Match(a,b);
+            return mark.Complete && mark.Right==b.IndexOf(to,StringComparison.Ordinal) && mark.RightLength==to.Length;
         }
         static void PhraseChecks() {
             const string source="Terms (TCEs) and T lymphocytes. We counted 10 TCEs, then another 2 TCEs.";
@@ -34,6 +49,30 @@ namespace QuickGloss {
                         mark.Length(!reverse)==expected.Length,"contextual matching: "+selection+" -> "+expected);
                 }
             }
+            foreach(var pair in new[]{new[]{"10 TCEs","10 种 TCE"},new[]{"150 TCEs","150 多种 TCE"},new[]{"12 approved TCEs","12 种已获批 TCE"}}) {
+                Check(Pairs(CountSource,CountTarget,pair[0],pair[1]),"bound the exact counted phrase: "+pair[0]);
+                Check(Pairs(CountTarget,CountSource,pair[1],pair[0]),"reverse counted phrase: "+pair[1]);
+            }
+            Check(Pairs("View 24 newly added PDFs.","查看 24 份新增的 PDF。","24 newly added PDFs","24 份新增的 PDF"),
+                "other acronyms with multiple modifier words");
+            Check(Pairs("Read 45 PDFs.","共 45余份PDF 可供下载。","45 PDFs","45余份PDF"),"approximations without spaces");
+            Check(Pairs("Read 12 approved PDFs.","12 份 PDF 中有 12 份已批准的 PDF。","12 approved PDFs","12 份已批准的 PDF"),
+                "a classifier alone is not a modifier");
+            var bounded=new TextMark {Left=CountSource.IndexOf("150"),LeftLength="150 TCEs".Length};
+            bounded.AlignAnswer(CountSource,CountTarget,false,"150 多种 TCE 正在临床试验中进行研究");
+            Check(bounded.Complete && CountTarget.Substring(bounded.Right,bounded.RightLength)=="150 多种 TCE",
+                "limit an overlong provider answer to the number and acronym");
+            var none=new TextMark {Left=0,LeftLength="150 TCEs".Length};
+            none.Match("150 TCEs were studied.","1150 种 TCE、1,150 种 TCE、150 种 TCER、150 种药物，随后研究 TCE。");
+            Check(!none.Complete,"do not match a partial number, longer acronym or intervening clause");
+            none.Match("150 TCEs were studied.","两次都包括 150 多种 TCE 和 150 多种 TCE。");
+            Check(!none.Complete,"do not arbitrarily pick a repeated counted phrase");
+            var deliberate=new TextMark {Left=bounded.Left,LeftLength=bounded.LeftLength,Right=bounded.Right,
+                RightLength="150 多种 TCE 正在临床试验中进行研究".Length,Manual=true};
+            Check(!deliberate.Repair(CountSource,CountTarget) && deliberate.RightLength>bounded.RightLength,
+                "preserve deliberately broad manual links");
+            var single=new TextMark {Left=bounded.Left,LeftLength=bounded.LeftLength,LocalOnly=true};
+            Check(!single.Repair(CountSource,CountTarget) && !single.Complete,"never pair a deliberately one-sided mark");
             var ai=new TextMark {Left=0,LeftLength=4};
             ai.AlignAnswer("test","测量 T 细胞数量。",false,"“T细胞”");
             Check(ai.Right==3 && ai.RightLength==4,"provider quote and spacing variants preserve destination offsets");
@@ -191,7 +230,7 @@ namespace QuickGloss {
                 ((CheckBox)w.FindName("AutoMatch")).IsChecked=true;
                 SelectPhrase(boxes(0)[1],7,1); reader.OfferText(boxes(0)[1],new Point(200,100)); ClickReader(w,"Marker"); await layout();
                 SelectPhrase(boxes(0)[0],17,5); reader.OfferText(boxes(0)[0],new Point(100,100)); ClickReader(w,"LinkMark"); await layout();
-                Check(twice.Marks.Single().Left==17 && twice.Marks.Single().Right==7 && MarkedRun(boxes(0)[0]).Text=="river",
+                Check(twice.Marks.Single().Manual && twice.Marks.Single().Left==17 && twice.Marks.Single().Right==7 && MarkedRun(boxes(0)[0]).Text=="river",
                     "manual pairing attaches only to the selected occurrences");
                 select(boxes(1)[0],"river"); ClickReader(w,"Marker"); await layout();
                 Check(MarkedRun(boxes(1)[1]).Text=="河" && api.Sent.Count==9,"reuse an unambiguous paired phrase locally in this article");
@@ -215,6 +254,37 @@ namespace QuickGloss {
                 Check(unresolved.Marks.All(m=>m.Complete) && MarkedRun(boxes(0)[1]).Text=="TCE" && api.Sent.Count==before,
                     "repair old unresolved selections on open without a translation request");
                 ReaderLayout(w,"terms",1050,480);
+                var counts=new Passage(1,CountSource);
+                counts.Set(CountTarget,true);
+                var countsUri=new Uri("https://example.org/counts");
+                var example=new Reading("Counted phrases",new System.Collections.Generic.List<Passage>{counts}){ArticleUrl=countsUri};
+                reader.Load(t=>Task.FromResult(example),0); await layout();
+                ClickReader(w,"WebView"); await layout();
+                foreach(string phrase in new[]{"10 TCEs","150 TCEs","12 approved TCEs"}) {
+                    select(boxes(0)[0],phrase); ClickReader(w,"Marker"); await layout();
+                }
+                Func<string[]> highlighted=()=>((Paragraph)boxes(0)[1].Document.Blocks.FirstBlock).Inlines.Cast<Run>()
+                    .Where(r=>r.ReadLocalValue(Run.BackgroundProperty)!=DependencyProperty.UnsetValue).Select(r=>r.Text).ToArray();
+                var expected=new[]{"10 种 TCE","150 多种 TCE","12 种已获批 TCE"};
+                Check(highlighted().SequenceEqual(expected) && api.Sent.Count==before,
+                    "three successive selections render exactly three matched terms without provider requests");
+                ReaderLayout(w,"counts",1080,475);
+                counts.Marks[1].RightLength="150 多种 TCE 正在临床试验中进行研究".Length;
+                counts.Marks[2].Put(true,-1,0);
+                store.Write(Favorite.Suggest(example),example);
+                var old=store.Read(countsUri);
+                var smart=(CheckBox)w.FindName("AutoMatch");
+                smart.IsChecked=false;
+                reader.Load(t=>Task.FromResult(old),0); await layout();
+                Check(highlighted().Length==2 && highlighted()[1].EndsWith("研究"),"leave old marks as saved while smart matching is disabled");
+                smart.IsChecked=true; await layout();
+                Check(highlighted().SequenceEqual(expected) && api.Sent.Count==before,
+                    "enabling smart matching narrows oversized and repairs missing highlights locally");
+                await WaitFor(()=>store.Read(countsUri).AllRows.Single().Marks[2].Complete);
+                var repaired=store.Read(countsUri);
+                reader.Load(t=>Task.FromResult(repaired),0); await layout();
+                Check(highlighted().SequenceEqual(expected) && api.Sent.Count==before,
+                    "a repaired favorite reopens with precise saved offsets and no extra requests");
                 Check(TextMark.Locate("cat cat","cat")==-1 && TextMark.Locate("cats","cat")==-1,"ambiguous words and partial matches are not guessed");
             } finally {
                 w.Close();

@@ -13,7 +13,7 @@ using D=System.Drawing;
 
 [assembly: AssemblyTitle("QuickGloss")]
 [assembly: AssemblyDescription("Selection, PDF and web translator")]
-[assembly: AssemblyVersion("1.20.1.0")]
+[assembly: AssemblyVersion("1.20.2.0")]
 // Use the installed framework's URI rules. Legacy 4.0 mode unescapes %2F
 // inside a path segment and breaks publishers' encoded figure identifiers.
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]

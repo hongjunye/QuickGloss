@@ -21,6 +21,7 @@ namespace QuickGloss {
                 return new Uri(Url.AbsoluteUri.Replace("/lw685/springer-static/image/","/full/springer-static/image/"));
             }
         }
+        public bool Embedded { get { return Url==null; } }
         public string Label { get; internal set; }
         public BitmapSource Picture { get; private set; }
         public string Message { get; private set; }

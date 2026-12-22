@@ -147,6 +147,8 @@ namespace QuickGloss {
                 var pairs=(ItemsControl)w.FindName("Pairs");
                 Check(((Passage)pairs.Items[1]).Done && MarkedRun(ChildrenOfType<RichTextBox>(pairs.ItemContainerGenerator.ContainerFromIndex(1)).Last()).Text=="日出" && handler.Sent.Count==0,
                     "reopening a shared document loads highlights in paired view without the API");
+                var legend=ChildrenOfType<Border>(pairs.ItemContainerGenerator.ContainerFromIndex(3)).Single(x=>x.Name=="Legend");
+                Check(((SolidColorBrush)legend.Background).Color==Color.FromRgb(242,243,245),"shared figure uses a gray legend panel");
                 string only=Path.Combine(directory,"original.qgloss");
                 await DocumentReader.ExportTo(file,only,true,false,token);
                 var left=ReadingFile.Open(only,token);
@@ -172,8 +174,19 @@ namespace QuickGloss {
                 var longRow=new Passage(7,String.Concat(Enumerable.Repeat("We kept walking until the town came into view. ",75))+"Closing words.");
                 longRow.Set(String.Concat(Enumerable.Repeat("我们沿着小径继续前行，直到远处的小镇映入眼帘。",70))+"旅途结束。",true);
                 var print=new Reading(Heading,rows.Concat(new[]{longRow}).ToList());
+                var numbered=new ReadingFile {Title="Reflow",OriginalPdf=true,Pages=new List<List<SavedParagraph>>{
+                    new List<SavedParagraph>{new SavedParagraph{Source="Figure 1. Details."},new SavedParagraph{Source="(A) Morning."},
+                        new SavedParagraph{Source="(B) Evening."},new SavedParagraph{Source="Each dot represents one observation."},
+                        new SavedParagraph{Source="Figure 1 shows the results."}}}};
+                string html=PdfExport.Html(numbered);
+                Check(html.Contains("<section class='legend'>") && html.IndexOf("Each dot represents")<html.IndexOf("</section>") &&
+                    html.IndexOf("</section>")<html.IndexOf("Figure 1 shows"),"shade numbered PDF panels without shading the following paragraph");
                 foreach(bool both in new[]{true,false}) {
                     string outFile=Path.Combine(directory,both?"paired.pdf":"original.pdf");
+                    string markup=PdfExport.Html(await ReadingFile.Capture(print,both,token));
+                    Check(markup.Contains("background:#f2f3f5") && markup.Contains("</div><figcaption class='legend'><div class='label'>") &&
+                        markup.IndexOf("Figure 1. The valley")<markup.IndexOf("</figcaption>") &&
+                        markup.IndexOf("</figcaption>")<markup.IndexOf("The way home"),"one gray panel for figure number and entire caption, bilingual="+both);
                     await DocumentReader.ExportTo(print,outFile,false,both,token,Path.Combine(directory,"print-profile"));
                     using(var result=UglyToad.PdfPig.PdfDocument.Open(outFile)) {
                         string text=String.Concat(result.GetPages().Select(p=>p.Text));
@@ -183,6 +196,16 @@ namespace QuickGloss {
                         Check(result.NumberOfPages>1 && text.Contains("sunrise") && text.Contains("Closing") &&
                             text.Contains("日出")==both && text.Contains("旅途结束")==both,"selectable PDF and long paragraph pagination, bilingual="+both);
                     }
+                }
+                var legendRow=new Passage(1,"Opening caption. "+longRow.Source) {Figure=rows[3].Figure};
+                legendRow.Set(longRow.Output,true);
+                var expanded=new Reading(Heading,new List<Passage>{legendRow,rows[4]});
+                string legendPath=Path.Combine(directory,"long-legend.pdf");
+                await DocumentReader.ExportTo(expanded,legendPath,false,true,token,Path.Combine(directory,"print-profile"));
+                using(var result=UglyToad.PdfPig.PdfDocument.Open(legendPath)) {
+                    string content=String.Concat(result.GetPages().Select(p=>p.Text));
+                    Check(result.NumberOfPages>1 && result.GetPage(1).Text.Contains("Opening") && content.Contains("Closing") &&
+                        content.Contains("旅途结束") && content.Contains("home"),"long bilingual legend spans pages without dropping text");
                 }
             } finally {w.Close();}
         }

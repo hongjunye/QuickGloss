@@ -1,4 +1,4 @@
-QuickGloss 1.20.1   |   Windows 10/11   |   English ⇄ 简体中文
+QuickGloss 1.20.2   |   Windows 10/11   |   English ⇄ 简体中文
 
 检查更新
 • 在设置底部点「检查更新」，有新版时点「更新并重启」。下载过程中可以取消。更新前请先保存设置、关闭阅读器。
@@ -59,10 +59,11 @@ PDF 翻译器和网页对照阅读
 • 收藏和历史记录保存在 %LOCALAPPDATA%\QuickGloss\Favorites，不加密。网址可能带有查询参数。旧版加密收藏仍可在原账户下读取，下次保存时使用新格式。已保存的 API 密钥仍单独使用 Windows 账户加密。
 • 重开收藏会恢复正文、译文和标记，插图需联网加载。「翻译全文」只补缺段。点击 ↻ 会按当前设置重译已有译文的段落，可能计费。每段成功后才替换旧译文。
 • 选词后点黄色记号笔。默认只标记选中侧。在字号旁勾选「智能匹配」后才同步标记，设置自动保存。相同术语和已配对词组优先本地匹配。其他情况可能会发送本段原文和译文给服务商，额外消耗 Token。选中已有标记可擦除。
-• 智能匹配可识别缩写单复数和中文量词，如 10 TCEs 和 10 种 TCE。重开收藏时会在本机尝试补配先前未匹配的标记。仍有歧义时，选中未配对标记，点链接图标，再在同段另一侧选词并点链接图标。
+• 智能匹配支持数量、修饰语和缩写，例如 150 多种 TCE 和 12 种已获批 TCE。开启后重开收藏，可在本机补配缺失的标记，收窄能确认边界的过长标记。仍有歧义时，选中未配对标记，点链接图标，再在同段另一侧选词并点链接图标。
 
 导出与分享
 • 点顶部导出按钮或按 Ctrl+E，选择 PDF 或 QuickGloss，再选择双语对照或仅原文。只导出当前已有结果，未翻译的段落不会发起请求。网页插图仅导出已加载部分。两种格式均保留已读取的图号和图注。旧收藏缺少图注时，请先展开图注再重新导入。仅原文会去掉 QuickGloss 译文和译文侧标记。
+• PDF 导出的图号和图注统一使用浅灰底。用本版打开网页导出的 .qgloss，图片旁的图注也显示为浅灰底。
 • PDF 使用 WebView2 在本地重新排版，保留选中文字和高亮。本地 PDF 按提取出的正文排版，不含原页图像。
 • QuickGloss 分享文件（.qgloss）可在 1.20.0 或更高版本中通过「打开文件」或拖放打开。原文为 PDF 时，分享文件包含完整原 PDF 及其元数据。请只分享有权提供的内容，文件未加密。在分享文件上继续修改后，请重新导出保存。
 
@@ -127,18 +128,19 @@ PDF and web reader
   to pair new highlights across columns. The switch persists. When local matching
   fails the app may send that paragraph and its translation to your provider,
   which can incur fees. Select the counterpart and click the link to pair manually.
-  Local matching handles plural acronyms and Chinese counters. To pair an older
+  Local matching handles plural acronyms, counters and short modifiers. To pair an older
   highlight, select it and click the link before picking the counterpart.
 • Press Ctrl+E to export bilingual or original text. PDF uses WebView2 to reflow
   selectable paragraphs and highlights. QuickGloss files (.qgloss) can be opened
   or dropped into version 1.20.0 or later. They carry loaded web images or the
   entire original PDF including its metadata. Shared files are unencrypted.
+  Exported PDFs and shared web documents use light gray figure captions.
   Both formats retain extracted figure captions. Expand captions and reimport
   older pages if the text is missing. Original-only mode omits translated text
   and its marks. Export does not translate.
 • Encrypted PDFs and OCR are unsupported. Complex columns and
   tables can affect reading order. PDFs are limited to 160 MB and HTML to 6 MB.
-  Exit older instances and restart 1.20.1 to update selection in other apps.
+  Exit older instances and restart 1.20.2 to update selection in other apps.
 
 Updates
 Click 检查更新 in Settings to check the latest GitHub release. Save your changes

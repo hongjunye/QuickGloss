@@ -131,6 +131,9 @@
     </Border>
    </Grid>
    <DataTemplate.Triggers>
+    <DataTrigger Binding="{Binding Figure.Embedded}" Value="True">
+     <Setter TargetName="Legend" Property="Background" Value="#F2F3F5"/>
+    </DataTrigger>
     <DataTrigger Binding="{Binding Figure.Message}" Value="{x:Null}"><Setter TargetName="PendingImage" Property="Visibility" Value="Collapsed"/></DataTrigger>
     <DataTrigger Binding="{Binding Tag,RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="reading">
      <Setter TargetName="ImageColumn" Property="Width" Value="*"/>

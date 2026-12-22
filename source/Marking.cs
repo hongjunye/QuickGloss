@@ -11,7 +11,7 @@ namespace QuickGloss {
     // Offsets are UTF-16 positions in the two original strings. A missing end
     // is allowed, e.g. while the user reads an untranslated page.
     internal sealed class TextMark {
-        public bool LocalOnly;
+        public bool LocalOnly,Manual;
         public int Left=-1,LeftLength=0,Right=-1,RightLength=0;
         internal TextMark Copy() {return (TextMark)MemberwiseClone();}
         internal int Start(bool right) { return right?Right:Left; }
@@ -36,7 +36,21 @@ namespace QuickGloss {
         }
         // Keep offsets in the original strings. A normalized match may have
         // a different length (e.g. plural suffixes, counters, CJK spacing).
-        static readonly Regex Abbreviation=new Regex(@"^(?:(?<count>\d{1,8})\s*(?:种|个|项|例|名|款|组|次)?\s*)?(?<term>[A-Z][A-Z0-9-]{1,18})s?$");
+        const string Acronym=@"(?<term>[A-Z][A-Z0-9-]{1,18})s?";
+        static readonly Regex Abbreviation=new Regex(@"\A"+Acronym+@"\z");
+        // Keep both anchors. Only the short space between a count and its
+        // acronym can vary. A plain count must not swallow a verb or clause.
+        const string Counter=@"(?>(?:[多余餘]\s*)?(?:[种種个個项項例名款组組次类類篇份套台件家]\s*)?)";
+        const string Qualifier=@"(?:(?:[a-z][a-z-]{0,23}\s+){1,3}|(?:[\u3400-\u9fff]\s*){1,8})";
+        static readonly Regex Counted=new Regex(@"\A(?<count>[0-9]{1,8})\s*"+Counter+@"(?<modifier>"+Qualifier+@")?"+Acronym+@"\z");
+        static string CountPattern(string part) {
+            if(part.Length>160 || part.Length==0 || !Char.IsDigit(part[0])) return null;
+            var match=Counted.Match(part);
+            if(!match.Success) return null;
+            string gap=match.Groups["modifier"].Success?Qualifier:"";
+            return @"(?<![0-9][.,])"+match.Groups["count"].Value+@"\s*"+Counter+gap+
+                Regex.Escape(match.Groups["term"].Value)+"s?";
+        }
         static readonly Regex Lymphocyte=new Regex(@"^([TB])(?:[-\s]+lymphocytes?|\s*淋巴细胞)$",RegexOptions.IgnoreCase);
         static bool InBrackets(string text,int start,int end) {
             while(start>0 && Char.IsWhiteSpace(text[start-1])) start--;
@@ -46,10 +60,12 @@ namespace QuickGloss {
         // Resolve a repeated phrase only if both paragraphs have the same
         // sentence boundaries by count and the aligned sentence has one hit.
         static readonly Regex SentenceBreak=new Regex(@"(?:[。！？!?]+|\.(?=\s)|\r?\n)\s*(?=\S)");
-        bool FindCandidate(bool right,string a,string b,string expression) {
+        bool FindCandidate(bool right,string a,string b,string expression,int fromAnswer=-1,int answerLength=0) {
             var candidates=Regex.Matches(b,expression,RegexOptions.CultureInvariant,TimeSpan.FromMilliseconds(200)).Cast<Match>()
                 .Where(m=>(m.Index==0 || !Latin(m.Value[0]) || !Latin(b[m.Index-1])) &&
                     (m.Index+m.Length==b.Length || !Latin(m.Value[m.Length-1]) || !Latin(b[m.Index+m.Length]))).ToList();
+            if(fromAnswer>=0)
+                candidates=candidates.Where(m=>m.Index>=fromAnswer && m.Index+m.Length<=fromAnswer+answerLength).ToList();
             if(candidates.Count>1 && InBrackets(a,Start(right),Start(right)+Length(right)))
                 candidates=candidates.Where(m=>InBrackets(b,m.Index,m.Index+m.Length)).ToList();
             if(candidates.Count>1) {
@@ -65,16 +81,52 @@ namespace QuickGloss {
             Put(!right,candidates[0].Index,candidates[0].Length);
             return true;
         }
+        // Old snapshots may contain an entire predicate after a matched
+        // noun phrase. Only shorten a span with the same start and a unique
+        // matching count/term. Leave deliberate manual links untouched.
+        internal bool Repair(string source,string target) {
+            if(LocalOnly) return false;
+            if(!Complete) { Match(source,target); return Complete; }
+            if(Manual) return false;
+            return TrimExcess(source,target,false) || TrimExcess(target,source,true);
+        }
+        bool TrimExcess(string a,string b,bool right) {
+            int start=Start(right),length=Length(right);
+            if(length>160 || !Char.IsDigit(a[start])) return false;
+            string pattern=CountPattern(a.Substring(start,length));
+            if(pattern==null || !Char.IsDigit(b[Start(!right)])) return false;
+            var probe=Copy();
+            try {
+                if(!probe.FindCandidate(right,a,b,pattern) || probe.Start(!right)!=Start(!right) ||
+                    probe.Length(!right)>=Length(!right)) return false;
+            } catch(RegexMatchTimeoutException) { return false; }
+            Put(!right,probe.Start(!right),probe.Length(!right));
+            return true;
+        }
         internal void AlignAnswer(string a,string b,bool right,string result) {
             string phrase=result.Trim().Trim('"','“','”','「','」','\u0060').Trim();
             if(phrase.Length==0 || phrase=="NONE") return;
+            // A provider can return a whole clause even when asked for the
+            // shortest phrase. Require the actual count and term in this case.
             int pos=Locate(b,phrase);
+            string counted=CountPattern(a.Substring(Start(right),Length(right)));
+            if(counted!=null && pos>=0) {
+                try { FindCandidate(right,a,b,counted,pos,phrase.Length); } catch(RegexMatchTimeoutException) { }
+                return;
+            }
             if(pos>=0) { Put(!right,pos,phrase.Length); return; }
             if(phrase.Length>160) return;
             // The provider may omit a space between Latin and CJK letters.
             string pattern=Regex.Replace(phrase,@"(?<=[A-Za-z0-9])\s*(?=[\u3400-\u9fff])|(?<=[\u3400-\u9fff])\s*(?=[A-Za-z0-9])"," ");
             pattern=String.Join(@"\s*",Regex.Split(pattern,@"\s+").Select(Regex.Escape));
-            try { FindCandidate(right,a,b,pattern); } catch(RegexMatchTimeoutException) { }
+            try {
+                if(counted==null) FindCandidate(right,a,b,pattern);
+                else {
+                    var answer=Copy();
+                    if(answer.FindCandidate(right,a,b,pattern))
+                        FindCandidate(right,a,b,counted,answer.Start(!right),answer.Length(!right));
+                }
+            } catch(RegexMatchTimeoutException) { }
         }
         internal void Match(string source,string target) {
             if(Complete || String.IsNullOrEmpty(target) || (Left<0 && Right<0)) return;
@@ -84,6 +136,11 @@ namespace QuickGloss {
             if(start<0 || length<=0 || length>a.Length-start) return;
             if(a==b) { Put(!right,start,length); return; }
             string part=a.Substring(start,length);
+            string counted=CountPattern(part);
+            if(counted!=null) {
+                try { FindCandidate(right,a,b,counted); } catch(RegexMatchTimeoutException) { }
+                return;
+            }
             if(part==a.Trim()) {Put(!right,0,b.Length);return;}
             int found=Locate(b,part);
             if(found>=0) {Put(!right,found,length); return;}
@@ -92,9 +149,7 @@ namespace QuickGloss {
             var cells=Lymphocyte.Match(part);
             try {
                 if(acronym.Success) {
-                    string number=acronym.Groups["count"].Value;
-                    string prefix=number.Length==0?"":number+@"\s*(?:种|个|项|例|名|款|组|次)?\s*";
-                    FindCandidate(right,a,b,prefix+Regex.Escape(acronym.Groups["term"].Value)+"s?");
+                    FindCandidate(right,a,b,Regex.Escape(acronym.Groups["term"].Value)+"s?");
                 } else if(cells.Success) {
                     FindCandidate(right,a,b,cells.Groups[1].Value.ToUpperInvariant()+
                         (part.Contains("淋巴")?@"[-\s]+(?i:lymphocytes?)":@"\s*淋巴细胞"));
