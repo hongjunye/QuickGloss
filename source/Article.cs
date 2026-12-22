@@ -1,0 +1,291 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Media.Imaging;
+using HtmlAgilityPack;
+
+namespace QuickGloss {
+    internal sealed class ArticleFigure : INotifyPropertyChanged {
+        internal Uri Url;
+        internal Uri FullSize {
+            get {
+                if(Url.Host!="media.springernature.com" || !Url.AbsolutePath.StartsWith("/lw685/springer-static/image/",StringComparison.Ordinal)) return null;
+                return new Uri(Url.AbsoluteUri.Replace("/lw685/springer-static/image/","/full/springer-static/image/"));
+            }
+        }
+        public string Label { get; internal set; }
+        public BitmapSource Picture { get; private set; }
+        public string Message { get; private set; }
+        public double Height { get; internal set; }
+        public event PropertyChangedEventHandler PropertyChanged;
+        internal bool Loading;
+        internal void Set(BitmapSource picture,string message) {
+            Picture=picture; Message=message;
+            if(PropertyChanged!=null) PropertyChanged(this,new PropertyChangedEventArgs(""));
+        }
+    }
+
+    internal static partial class WebSource {
+        const string Agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) QuickGloss/1.16";
+        internal const int MaxImage=10*1024*1024;
+        internal static bool ImageAddress(Uri origin,Uri url) {
+            if(url==null || !url.IsAbsoluteUri || url.UserInfo.Length!=0 || !url.IsDefaultPort ||
+               url.IsLoopback || url.HostNameType!=UriHostNameType.Dns || !url.Host.Contains(".") ||
+               url.Host.EndsWith(".local",StringComparison.OrdinalIgnoreCase)) return false;
+            return url.Scheme=="https" || (origin.Scheme=="http" && url.Scheme=="http" && origin.Host==url.Host);
+        }
+        static readonly SemaphoreSlim downloads=new SemaphoreSlim(3);
+        internal static async Task<BitmapSource> LoadImage(Uri address,CancellationToken token,HttpClient http=null) {
+            const int limit=MaxImage;
+            await downloads.WaitAsync(token).ConfigureAwait(false);
+            try {
+                using(var timeout=CancellationTokenSource.CreateLinkedTokenSource(token)) {
+                    timeout.CancelAfter(TimeSpan.FromSeconds(22));
+                    var stop=timeout.Token;
+                    var uri=address;
+                    for(int n=0;n<5 && ImageAddress(address,uri);n++) {
+                        using(var request=new HttpRequestMessage(HttpMethod.Get,uri)) {
+                            request.Headers.UserAgent.ParseAdd(Agent);
+                            request.Headers.Accept.ParseAdd("image/png, image/jpeg, image/gif");
+                            using(var res=await (http??client).SendAsync(request,HttpCompletionOption.ResponseHeadersRead,stop).ConfigureAwait(false))
+                            using(stop.Register(()=>res.Dispose())) {
+                                int code=(int)res.StatusCode;
+                                if(code>=300 && code<400 && res.Headers.Location!=null) {
+                                    uri=new Uri(uri,res.Headers.Location);
+                                    continue;
+                                }
+                                var type=res.Content.Headers.ContentType;
+                                if(!res.IsSuccessStatusCode || type==null || !type.MediaType.StartsWith("image/",StringComparison.OrdinalIgnoreCase) ||
+                                    res.Content.Headers.ContentLength>limit) throw new InvalidDataException("Image response "+code+" "+type);
+                                using(var bytes=new MemoryStream())
+                                using(var stream=await res.Content.ReadAsStreamAsync().ConfigureAwait(false)) {
+                                    var buffer=new byte[32768];
+                                    int read;
+                                    while((read=await stream.ReadAsync(buffer,0,buffer.Length,stop).ConfigureAwait(false))>0) {
+                                        if(bytes.Length+read>limit) throw new InvalidDataException();
+                                        bytes.Write(buffer,0,read);
+                                    }
+                                    stop.ThrowIfCancellationRequested();
+                                    return DecodeImage(bytes);
+                                }
+                            }
+                        }
+                    }
+                    throw new InvalidDataException("Invalid image address or redirect.");
+                }
+            } finally { downloads.Release(); }
+        }
+        internal static BitmapSource DecodeImage(MemoryStream bytes) {
+            if(bytes.Length==0 || bytes.Length>MaxImage) throw new InvalidDataException();
+            bytes.Position=0;
+            var decoder=BitmapDecoder.Create(bytes,BitmapCreateOptions.DelayCreation|BitmapCreateOptions.IgnoreColorProfile,BitmapCacheOption.None);
+            var frame=decoder.Frames[0];
+            if(frame.PixelWidth<16 || frame.PixelHeight<16 || (long)frame.PixelWidth*frame.PixelHeight>32000000)
+                throw new InvalidDataException("Image dimensions exceed limits.");
+            bytes.Position=0;
+            var image=new BitmapImage();
+            image.BeginInit();
+            image.StreamSource=bytes;
+            image.CacheOption=BitmapCacheOption.OnLoad;
+            image.CreateOptions=BitmapCreateOptions.IgnoreColorProfile;
+            if(frame.PixelWidth>=frame.PixelHeight) image.DecodePixelWidth=Math.Min(2400,frame.PixelWidth);
+            else image.DecodePixelHeight=Math.Min(2400,frame.PixelHeight);
+            image.EndInit();
+            image.Freeze();
+            return image;
+        }
+        static readonly Regex auxiliary=new Regex(@"(?i)(?:^|[\s_-])(?:recommendations?|related-(?:articles|subjects|posts)|social-share|share-tools|article-metrics|article-actions|download-pdf|breadcrumb[s]?|visually-hidden|cookie-banner|advertisement|newsletter|figure-link|author-list)(?:$|[\s_-])");
+        static readonly Regex captionNumber=new Regex(@"(?i)^(?:fig(?:ure)?\.?|图)\s*\d+[a-z]?[.:：]?$");
+        static readonly Regex minorLink=new Regex(@"(?i)^(?:full size (?:image|table)|view (?:full[- ]size )?(?:image|figure|table)|download (?:pdf|figure|image|citation)|open in (?:a )?new (?:tab|window)|google scholar|pubmed|查看大图|下载\s*PDF)$");
+        static readonly Regex tailSection=new Regex(@"(?i)^(?:references|bibliography|acknowledg[e]?ments|author information|ethics declarations|additional information|electronic supplementary material|rights and permissions|about this article|参考文献|版权信息)$");
+
+        internal static Reading Parse(string html,string host,CancellationToken token) {
+            return Parse(html,new Uri("https://"+host+"/"),token,null);
+        }
+        internal static Reading Parse(string html,Uri page,CancellationToken token,Uri requested) {
+            token.ThrowIfCancellationRequested();
+            var doc=new HtmlDocument { OptionReadEncoding=false,OptionFixNestedTags=true,OptionMaxNestedChildNodes=250 };
+            doc.LoadHtml(html);
+            var body=doc.DocumentNode.SelectSingleNode("//body")??doc.DocumentNode;
+            var main=body.SelectSingleNode(".//main|.//*[@role='main']")??body;
+            // Ignore small nested recommendation cards when choosing the primary article.
+            var articles=main.SelectNodes(".//article[not(ancestor::article)]");
+            var root=main;
+            if(articles!=null && articles.Count>0) {
+                var best=articles.OrderByDescending(a=>a.InnerText.Length).First();
+                if(articles.Count==1 || best.InnerText.Length>main.InnerText.Length*.5) root=best;
+            }
+            var meta=doc.DocumentNode.Descendants("meta").ToLookup(m=>m.GetAttributeValue("name",""),
+                m=>Clean(m.GetAttributeValue("content","")),StringComparer.OrdinalIgnoreCase);
+            var title=doc.DocumentNode.SelectSingleNode("//title");
+            if(IsAccessPage(title==null?"":Clean(title.InnerText)) ||
+                (body.SelectSingleNode(".//input[translate(@type,'PASSWORD','password')='password']|.//*[@id='challenge-form']")!=null &&
+                 body.SelectSingleNode(".//article//p")==null))
+                throw new WebAccess("网站返回了验证或登录页面。");
+            string name=meta["citation_title"].FirstOrDefault()??(title==null?"":Clean(title.InnerText));
+            var h1=root.SelectSingleNode(".//h1");
+            var core=root.SelectSingleNode(".//*[contains(concat(' ',normalize-space(@class),' '),' c-article-body ')]");
+            var journal=root.SelectSingleNode(".//*[contains(concat(' ',normalize-space(@class),' '),' article-body ')][.//*[contains(concat(' ',normalize-space(@class),' '),' widget-ArticleFulltext ')]]");
+            if(journal!=null && journal.SelectSingleNode(".//p")!=null) {
+                core=journal;
+                h1=root.SelectSingleNode(".//h1[contains(@class,'wi-article-title')]")??h1;
+                var references=journal.SelectSingleNode(".//*[contains(@class,'backreferences-title')]");
+                // Traverse only up to the bibliography within this article.
+                if(references!=null) {
+                    for(var n=references;n!=journal;n=n.ParentNode)
+                        while(n.NextSibling!=null) n.NextSibling.Remove();
+                    references.Remove();
+                }
+            }
+            bool paper=core!=null || meta["citation_doi"].Any();
+            var extractor=new ArticleParser(page,paper,token);
+            var baseNode=doc.DocumentNode.SelectSingleNode("//base[@href]");
+            Uri basis;
+            if(baseNode!=null && Uri.TryCreate(page,baseNode.GetAttributeValue("href",""),out basis) && basis.Host==page.Host)
+                extractor.Base=basis;
+            if(core!=null && core.SelectSingleNode(".//p")!=null) {
+                string headline=h1==null?name:Clean(h1.InnerText);
+                if(headline.Length>0 && !core.Descendants("h1").Any()) extractor.Add(headline,1,null);
+                root=core;
+            }
+            extractor.Visit(root);
+            extractor.Flush();
+            var rows=extractor.Rows;
+            if(rows.Count==0) throw new WebAccess("未找到正文，网页可能需要浏览器加载。");
+            if(rows[0].Level==1) {
+                if(String.IsNullOrWhiteSpace(name)) name=rows[0].Source;
+                var authors=meta["citation_author"].Distinct().ToList();
+                string by=String.Join("  ·  ",authors.Take(4));
+                if(authors.Count>4) by+=" 等 "+authors.Count+" 位作者";
+                var fields=new[]{meta["citation_journal_title"].FirstOrDefault(),
+                    meta["citation_publication_date"].FirstOrDefault()??meta["dc.date"].FirstOrDefault(),by};
+                string info=String.Join("    /    ",fields.Where(x=>!String.IsNullOrWhiteSpace(x)));
+                if(info.Length>0) rows[0].Byline=info;
+            }
+            return new Reading(name.Length>0?name:page.Host,rows){ArticleUrl=requested??page};
+        }
+
+        sealed class ArticleParser {
+            internal readonly List<Passage> Rows=new List<Passage>();
+            internal Uri Base;
+            readonly Uri origin;
+            readonly bool paper;
+            readonly CancellationToken token;
+            readonly StringBuilder text=new StringBuilder();
+            int level,paragraphDepth,figures;
+            internal ArticleParser(Uri page,bool scientific,CancellationToken stop) {
+                Base=origin=page; paper=scientific; token=stop;
+            }
+            internal void Add(string content,int style,ArticleFigure figure) {
+                if(content.Length==0 && figure==null) return;
+                if(Rows.Count>=15000) throw new Problem("网页段落太多，请打开单篇文章。");
+                Rows.Add(new Passage(Rows.Count+1,content,style>0) { Level=style,Figure=figure });
+            }
+            internal void Flush() {
+                if(text.Length==0) return;
+                string content=String.Join("\n",text.ToString().Split('\u0000').Select(Clean)).Trim();
+                text.Clear();
+                if(content.Length==0 || minorLink.IsMatch(content)) return;
+                if(paper && (content=="Open access" || content=="Article" || content=="Cite this article")) return;
+                Add(content,level,null);
+            }
+            static bool Invisible(HtmlNode node) {
+                return skip.Contains(node.Name) || node.Attributes["hidden"]!=null ||
+                    node.GetAttributeValue("aria-hidden","")=="true" || hidden.IsMatch(node.GetAttributeValue("style","")) ||
+                    auxiliary.IsMatch(node.GetAttributeValue("class","")) || node.GetAttributeValue("role","")=="navigation";
+            }
+            internal void Visit(HtmlNode node) {
+                token.ThrowIfCancellationRequested();
+                if(node.NodeType==HtmlNodeType.Text) { text.Append(((HtmlTextNode)node).Text); return; }
+                string tag=node.Name;
+                if(node.NodeType==HtmlNodeType.Comment || Invisible(node)) return;
+                if(paper && (node.Id=="MagazineFulltextArticleBodySuffix" ||
+                    (tag=="section" && tailSection.IsMatch(node.GetAttributeValue("data-title",""))))) return;
+                if(tag=="figure" && Figure(node)) return;
+                if(tag=="img") { Image(node,null,null); return; }
+                if(tag=="br") { if(paragraphDepth>0) text.Append('\0'); else Flush(); return; }
+                if(tag=="sup" && node.SelectSingleNode(".//a[@data-test='citation-ref' or contains(@href,'#ref-')]")!=null) {
+                    text.Append("[").Append(Clean(node.InnerText)).Append("]");
+                    return;
+                }
+                if(tag=="sup" || tag=="sub") {
+                    string value=Clean(node.InnerText);
+                    string from="0123456789+-";
+                    string to=tag=="sup"?"⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻":"₀₁₂₃₄₅₆₇₈₉₊₋";
+                    if(value.All(c=>from.IndexOf(c)>=0)) {
+                        foreach(char c in value) text.Append(to[from.IndexOf(c)]);
+                        return;
+                    }
+                }
+                bool block=blocks.Contains(tag);
+                int prior=level;
+                if(block) {
+                    Flush();
+                    level=tag.Length==2 && tag[0]=='h' && Char.IsDigit(tag[1])?Math.Min(3,tag[1]-'0'):0;
+                }
+                if(tag=="p") paragraphDepth++;
+                if(tag=="td" || tag=="th") text.Append("  ");
+                foreach(var child in node.ChildNodes) Visit(child);
+                if(tag=="p") paragraphDepth--;
+                if(block) { Flush(); level=prior; }
+            }
+            bool Figure(HtmlNode figure) {
+                var images=figure.Descendants("img").Where(x=>!Invisible(x)).ToList();
+                if(images.Count==0) return false;
+                var labelNode=figure.SelectSingleNode(".//figcaption");
+                string label=labelNode==null?"":Clean(labelNode.InnerText);
+                string number=captionNumber.IsMatch(label)?label:null;
+                // Some publishers put only the number in figcaption, and the legend below picture.
+                var desc=figure.SelectSingleNode(".//*[@data-test='bottom-caption' or contains(@class,'figure-description')]");
+                if(desc==null) {
+                    string id=images[0].GetAttributeValue("aria-describedby","");
+                    if(id.Length>0) desc=figure.Descendants().FirstOrDefault(n=>n.Id==id);
+                }
+                var caption=new List<string>();
+                if(number==null && label.Length>0) caption.Add(label);
+                if(desc!=null && desc!=labelNode) {
+                    var paragraphs=desc.Descendants("p").Select(n=>Clean(n.InnerText)).ToArray();
+                    if(paragraphs.Length==0) caption.Add(Clean(desc.InnerText));
+                    else caption.AddRange(paragraphs);
+                } else if(desc==null) {
+                    caption.AddRange(figure.Descendants("p").Where(p=>!p.Ancestors("figcaption").Any()).Select(p=>Clean(p.InnerText)));
+                }
+                string legend=String.Join("\n",caption.Where(s=>s.Length>0 && !minorLink.IsMatch(s)).Distinct());
+                bool added=false;
+                foreach(var img in images) {
+                    if(Image(img,added?null:number,added?"":legend)) added=true;
+                }
+                return added;
+            }
+            bool Image(HtmlNode img,string number,string caption) {
+                int w=img.GetAttributeValue("width",0),h=img.GetAttributeValue("height",0);
+                if((w>0 && w<48) || (h>0 && h<40) || img.GetAttributeValue("role","")=="presentation") return false;
+                string alt=Clean(img.GetAttributeValue("alt",""));
+                if(caption==null && (auxiliary.IsMatch(img.GetAttributeValue("class","")) ||
+                    Regex.IsMatch(img.GetAttributeValue("class",""),@"(?i)\b(icon|avatar|logo|badge|emoji)\b"))) return false;
+                string src=img.GetAttributeValue("data-src",null)??img.GetAttributeValue("data-original",null)??img.GetAttributeValue("src","");
+                if(String.IsNullOrWhiteSpace(src) || src.StartsWith("data:",StringComparison.OrdinalIgnoreCase))
+                    src=img.GetAttributeValue("srcset","").Split(',')[0].Trim().Split(' ')[0];
+                Uri uri;
+                if(String.IsNullOrWhiteSpace(src) || !Uri.TryCreate(Base,WebUtility.HtmlDecode(src),out uri) ||
+                    !ImageAddress(origin,uri)) return false;
+                Flush(); figures++;
+                if(String.IsNullOrEmpty(number)) number=captionNumber.IsMatch(alt)?alt:"图 "+figures;
+                if(String.IsNullOrWhiteSpace(caption) && alt!=number && !captionNumber.IsMatch(alt)) caption=alt;
+                var figure=new ArticleFigure { Url=uri,Label=number,
+                    Height=w>0 && h>0?Math.Min(530,Math.Max(100,685.0*h/w)):310 };
+                figure.Set(null,figures<=20?"正在加载图片…":"点击加载图片");
+                Add(caption??"",0,figure);
+                return true;
+            }
+        }
+    }
+}

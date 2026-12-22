@@ -1,0 +1,326 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Web.Script.Serialization;
+using System.Windows;
+using System.Windows.Controls;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.Wpf;
+
+namespace QuickGloss {
+    internal sealed class WebAccess : Problem {
+        internal WebAccess(string reason):base(reason) {}
+    }
+    internal static partial class WebSource {
+        internal static bool IsAccessPage(string title) {
+            return Regex.IsMatch(title??"", @"(?i)^\s*(?:just a moment|checking your browser|attention required|verify (?:you are|that you are) human|access denied|security (?:verification|check)|please (?:sign in|log in)|sign in|log in|login|请先登录|安全验证|人机验证)(?:\s|[.!…|:\-]|$)");
+        }
+        internal static Reading FromClipboard(string input,Options options) {
+            if(String.IsNullOrWhiteSpace(input) || input.Length>2000000)
+                throw new Problem("请先在浏览器中选中并复制正文，最多 200 万字符。");
+            string clean=input.Trim();
+            Uri uri;
+            if(Uri.TryCreate(clean,UriKind.Absolute,out uri) && (uri.Scheme=="http" || uri.Scheme=="https") && !clean.Contains("\n"))
+                throw new Problem("复制的是网址。请选中网页中的正文并复制。");
+            TextRules.CheckSecrets(clean,options);
+            var rows=new List<Passage>();
+            foreach(string line in clean.Replace("\r\n","\n").Replace('\r','\n').Split('\n')) {
+                string text=line.Trim();
+                if(text.Length==0) continue;
+                if(rows.Count>=15000) throw new Problem("段落过多，请只复制需要阅读的正文。");
+                rows.Add(new Passage(rows.Count+1,text));
+            }
+            return new Reading("粘贴的正文",rows);
+        }
+        internal static void OpenExternal(Uri target) {
+            string address=Address(target.AbsoluteUri).AbsoluteUri;
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(address){ UseShellExecute=true });
+        }
+    }
+
+    internal sealed partial class DocumentReader {
+        Uri accessAddress;
+        Border access;
+        void InitBrowser() {
+            access=Find<Border>("Access");
+            Btn("Browser").Click+=delegate {
+                if(String.IsNullOrWhiteSpace(url.Text)) { ShowAccess(null,null); return; }
+                try {
+                    var target=WebSource.Address(url.Text);
+                    TextRules.CheckSecrets(target.AbsoluteUri,options);
+                    ShowAccess(target,null);
+                } catch(Problem ex) { Note(ex.Message); url.Focus(); }
+            };
+            Btn("DismissAccess").Click+=delegate { HideAccess(); Note(Hint()); };
+            Btn("OpenGate").Click+=delegate { StartBrowser(); };
+            Btn("External").Click+=delegate {
+                try { WebSource.OpenExternal(accessAddress); }
+                catch { Note("无法启动系统浏览器。请复制上方网址打开。"); }
+            };
+            Btn("PasteWelcome").Click+=PasteArticle;
+            Btn("PasteArticle").Click+=PasteArticle;
+        }
+        void PasteArticle(object sender,RoutedEventArgs e) {
+            try {
+                var article=WebSource.FromClipboard(Clipboard.GetText(TextDataFormat.UnicodeText),options);
+                Load(t=>Task.FromResult(article),0);
+            } catch(Problem ex) { Note(ex.Message); }
+              catch { Note("无法读取剪贴板，请重新复制正文。"); }
+        }
+        void HideAccess() {
+            access.Visibility=Visibility.Collapsed;
+            accessAddress=null;
+            Update();
+        }
+        void ShowAccess(Uri address,string reason) {
+            accessAddress=address;
+            Label("AccessSite").Text=address==null?"在上方粘贴网址，或直接粘贴正文。":
+                address.Host+(reason==null?"":"   ·   "+reason);
+            Btn("OpenGate").IsEnabled=Btn("External").IsEnabled=address!=null;
+            Btn("OpenGate").Visibility=Btn("External").Visibility=Visible(address!=null);
+            Btn("DismissAccess").Content=book==null?"返回":"返回阅读";
+            access.Visibility=Visibility.Visible;
+            Update();
+            Note(null);
+        }
+        void StartBrowser() {
+            if(accessAddress==null || loading!=null) return;
+            try {
+                var browser=new ImportBrowser(Window,accessAddress);
+                browser.Window.ShowDialog();
+                if(browser.Result!=null) {
+                    if(browser.Result.ArticleUrl!=null) url.Text=browser.Result.ArticleUrl.AbsoluteUri;
+                    Load(t=>Task.FromResult(browser.Result),0);
+                }
+            } catch { Note("内置浏览器不可用。请使用系统浏览器复制正文或下载 PDF。"); }
+        }
+    }
+
+    internal sealed class ImportBrowser {
+        internal readonly Window Window=UI.Load("Browser.xaml");
+        internal Reading Result;
+        internal readonly WebView2 View=new WebView2();
+        readonly Uri initial;
+        readonly TextBlock notice,location;
+        readonly Button go,print,back,reload;
+        bool closed,ready,working;
+        int revision;
+        // WebView2 needs GetContentAsync during the response event. Keep a
+        // bounded, memory-only cache per navigation, never cookies or request headers.
+        readonly Dictionary<string,byte[]> images=new Dictionary<string,byte[]>();
+        readonly Dictionary<string,string> redirects=new Dictionary<string,string>();
+        int cachedBytes,inFlight;
+        void ClearImages() {
+            images.Clear(); redirects.Clear(); cachedBytes=inFlight=0;
+        }
+        async void ImageResponse(object sender,CoreWebView2WebResourceResponseReceivedEventArgs e) {
+            const int budget=32*1024*1024;
+            if(closed || cachedBytes>=budget || images.Count>=128 || inFlight>=12) return;
+            int id=revision;
+            try {
+                var response=e.Response;
+                if(response.StatusCode!=200) {
+                    if(response.StatusCode>=300 && response.StatusCode<400 && redirects.Count<128 &&
+                        e.Request.Headers.Contains("Sec-Fetch-Dest") && e.Request.Headers.GetHeader("Sec-Fetch-Dest")=="image" &&
+                        response.Headers.Contains("Location")) {
+                        var from=new Uri(e.Request.Uri);
+                        var to=new Uri(from,response.Headers.GetHeader("Location"));
+                        if(WebSource.ImageAddress(initial,from) && WebSource.ImageAddress(initial,to))
+                            redirects[from.AbsoluteUri]=to.AbsoluteUri;
+                    }
+                    return;
+                }
+                if(!response.Headers.Contains("Content-Type") ||
+                    !response.Headers.GetHeader("Content-Type").StartsWith("image/",StringComparison.OrdinalIgnoreCase)) return;
+                var uri=new Uri(e.Request.Uri);
+                if(!WebSource.ImageAddress(initial,uri)) return;
+                int size,limit=Math.Min(WebSource.MaxImage,budget-cachedBytes);
+                if(response.Headers.Contains("Content-Length") && Int32.TryParse(response.Headers.GetHeader("Content-Length"),out size)
+                    && size>limit) return;
+                inFlight++;
+                try {
+                    using(var stream=await response.GetContentAsync())
+                    using(var bytes=new MemoryStream()) {
+                        if(stream==null || closed || id!=revision) return;
+                        var chunk=new byte[65536];
+                        int n;
+                        while((n=stream.Read(chunk,0,chunk.Length))>0) {
+                            if(bytes.Length+n>Math.Min(limit,budget-cachedBytes)) return;
+                            bytes.Write(chunk,0,n);
+                        }
+                        if(bytes.Length==0 || closed || id!=revision) return;
+                        cachedBytes+=(int)bytes.Length;
+                        images[uri.AbsoluteUri]=bytes.ToArray();
+                    }
+                } finally { if(id==revision) inFlight--; }
+            } catch { } // Unsupported responses still have the ordinary URL loader.
+        }
+        async Task ImportPictures(Reading article,int id) {
+            for(int t=0;t<20 && !closed && id==revision && inFlight>0;t++) await Task.Delay(50);
+            int remaining=24000000;
+            for(int i=0;i<article.Count && remaining>0;i++) {
+                var rows=await article.Page(i,CancellationToken.None);
+                foreach(var row in rows) {
+                    if(closed || id!=revision || remaining<=0) return;
+                    var figure=row.Figure;
+                    if(figure==null) continue;
+                    string key=figure.Url.AbsoluteUri.Split('#')[0];
+                    for(int j=0;j<5 && redirects.ContainsKey(key);j++) key=redirects[key];
+                    byte[] data;
+                    if(!images.TryGetValue(key,out data)) continue;
+                    try {
+                        using(var bytes=new MemoryStream(data,false)) {
+                            var picture=await Task.Run(()=>WebSource.DecodeImage(bytes));
+                            remaining-=picture.PixelWidth*picture.PixelHeight;
+                            figure.Set(picture,null);
+                        }
+                    } catch { } // Decode only figures in the imported article.
+                }
+            }
+        }
+        static bool configured;
+        static readonly string root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"QuickGloss");
+        static void PrepareLoader() {
+            if(configured) return;
+            string arch=!Environment.Is64BitProcess?"x86":
+                String.Equals(Environment.GetEnvironmentVariable("PROCESSOR_ARCHITECTURE"),"ARM64",StringComparison.OrdinalIgnoreCase)?"arm64":"x64";
+            string path=Path.Combine(root,"WebView2","1.0.4402.50",arch);
+            Directory.CreateDirectory(path);
+            string dll=Path.Combine(path,"WebView2Loader.dll");
+            byte[] bytes;
+            using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream(arch+".WebView2Loader.dll"))
+            using(var r=new BinaryReader(s)) bytes=r.ReadBytes((int)s.Length);
+            if(!File.Exists(dll)) {
+                var temp=dll+"."+Guid.NewGuid().ToString("N");
+                File.WriteAllBytes(temp,bytes);
+                try { File.Move(temp,dll); } catch(IOException) { if(!File.Exists(dll)) throw; }
+                finally { if(File.Exists(temp)) File.Delete(temp); }
+            }
+            if(!File.ReadAllBytes(dll).SequenceEqual(bytes)) throw new InvalidDataException();
+            CoreWebView2Environment.SetLoaderDllFolderPath(path);
+            configured=true;
+        }
+        Button Btn(string name) { return (Button)Window.FindName(name); }
+        internal ImportBrowser(Window owner,Uri address) {
+            initial=address;
+            if(owner!=null) Window.Owner=owner;
+            Window.Width=Math.Min(1140,SystemParameters.WorkArea.Width-36);
+            Window.Height=Math.Min(800,SystemParameters.WorkArea.Height-38);
+            notice=(TextBlock)Window.FindName("Notice"); location=(TextBlock)Window.FindName("Location");
+            go=Btn("Import"); print=Btn("Print"); back=Btn("Back"); reload=Btn("Reload");
+            location.Text=address.GetLeftPart(UriPartial.Authority);
+            notice.Text="正在打开浏览器…";
+            go.Click+=delegate { Import(false); };
+            print.Click+=delegate { Import(true); };
+            back.Click+=delegate { if(View.CanGoBack) View.GoBack(); };
+            reload.Click+=delegate { View.Reload(); };
+            Btn("Outside").Click+=delegate {
+                try { WebSource.OpenExternal(initial); notice.Text="在系统浏览器里复制正文后，关闭此窗口并点「粘贴正文」。"; }
+                catch {notice.Text="无法打开系统浏览器。";}
+            };
+            Window.Loaded+=delegate { Start(); };
+            Window.Closed+=delegate { closed=true; revision++; ClearImages(); View.Dispose(); };
+        }
+        void Update() {
+            if(closed) return;
+            go.IsEnabled=print.IsEnabled=ready && !working;
+            back.IsEnabled=!working && View.CanGoBack;
+            reload.IsEnabled=!working && View.CoreWebView2!=null;
+        }
+        async void Start() {
+            try {
+                PrepareLoader();
+                View.CreationProperties=new CoreWebView2CreationProperties {
+                    UserDataFolder=Path.Combine(root,"BrowserData"), IsInPrivateModeEnabled=true
+                };
+                ((Grid)Window.FindName("BrowserHost")).Children.Add(View);
+                await View.EnsureCoreWebView2Async();
+                if(closed) return;
+                var core=View.CoreWebView2;
+                core.WebResourceResponseReceived+=ImageResponse;
+                core.NavigationStarting+=(s,e)=>{
+                    try { WebSource.Address(e.Uri); }
+                    catch { e.Cancel=true; notice.Text="仅支持 HTTP 或 HTTPS 网页。"; return; }
+                    revision++; ClearImages(); ready=false; Update();
+                    notice.Text="正在加载网页…";
+                };
+                core.SourceChanged+=delegate {
+                    Uri current;
+                    if(Uri.TryCreate(core.Source,UriKind.Absolute,out current))
+                        location.Text=current.GetLeftPart(UriPartial.Authority);
+                };
+                core.NavigationCompleted+=(s,e)=>{
+                    ready=e.IsSuccess && e.HttpStatusCode<400;
+                    Update();
+                    notice.Text=ready?"私密浏览  ·  请核对网址，待正文显示后导入。":
+                        "尚未加载正文，可在系统浏览器中复制正文或下载 PDF。";
+                };
+                core.Navigate(initial.AbsoluteUri);
+            } catch {
+                if(closed) return;
+                notice.Text="内置浏览器无法启动。请用系统浏览器打开文章，复制正文后返回 QuickGloss 粘贴。";
+            }
+        }
+        async Task<string> VisibleHtml(CoreWebView2 core,bool asPdf,int id) {
+            if(WebSource.IsAccessPage(core.DocumentTitle)) throw new WebAccess("当前是验证或登录页，请等到正文显示后再导入。");
+            string script;
+            using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("VisibleArticle.js"))
+            using(var reader=new StreamReader(stream,Encoding.UTF8)) script=reader.ReadToEnd();
+            if(!asPdf) {
+
+                for(int i=0;i<20 && !closed && id==revision;i++) {
+                    if(await core.ExecuteScriptAsync(script+"('prepare')")!="\"pending\"") break;
+                    await Task.Delay(150);
+                }
+                if(closed || id!=revision) throw new OperationCanceledException();
+            }
+            string json=await core.ExecuteScriptAsync(script+"("+(asPdf?"true":"false")+")");
+            if(String.IsNullOrEmpty(json) || json=="null" || json.Length>14000000)
+                throw new WebAccess("请完成验证并打开文章正文，或用系统浏览器复制需要的段落。");
+            string article=new JavaScriptSerializer{MaxJsonLength=14000000}.Deserialize<string>(json);
+            if(String.IsNullOrWhiteSpace(article) || article.Length>6000000)
+                throw new Problem("正文为空或过长，请在浏览器中选择需要的段落复制。");
+            return article;
+        }
+        internal static async Task<Reading> PrintPage(CoreWebView2 core,string title) {
+            using(var stream=await core.PrintToPdfStreamAsync(null))
+            using(var output=new MemoryStream()) {
+                if(stream==null) throw new Problem("网页未提供打印内容，请改用「导入正文」。");
+                byte[] block=new byte[65536];
+                int n;
+                while((n=stream.Read(block,0,block.Length))>0) {
+                    if(output.Length+n>PdfPreview.Limit) throw new Problem("打印内容超过 160 MB。");
+                    output.Write(block,0,n);
+                }
+                var data=output.ToArray();
+                return await Task.Run(()=>PdfSource.FromPrint(title+" · PDF",data));
+            }
+        }
+        async void Import(bool asPdf) {
+            if(!ready || working || closed) return;
+            working=true; Update();
+            int id=revision;
+            try {
+                var core=View.CoreWebView2;
+                Uri current=WebSource.Address(core.Source);
+                notice.Text=asPdf?"正在生成 PDF…":"正在读取正文和插图…";
+                string html=await VisibleHtml(core,asPdf,id);
+                if(closed || id!=revision) return;
+                var article=asPdf?await PrintPage(core,core.DocumentTitle):
+                    await Task.Run(()=>WebSource.Parse(html,current,CancellationToken.None,initial));
+                if(!asPdf) await ImportPictures(article,id);
+                if(closed || id!=revision) { article.Close(); return; }
+                Result=article;
+                Window.Close();
+            } catch(Exception ex) {
+                if(!closed) notice.Text=ex is Problem?ex.Message:"无法导入此页。请尝试另一种导入方式，或在系统浏览器中复制正文。";
+            } finally { working=false; Update(); }
+        }
+    }
+}

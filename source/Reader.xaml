@@ -1,0 +1,387 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="QuickGloss  •  PDF 翻译器" WindowStartupLocation="CenterScreen" Width="1140" Height="790"
+ MinWidth="800" MinHeight="480" Background="#FBF8F4" FontFamily="Segoe UI,Microsoft YaHei UI"
+ FontSize="14" Foreground="#322820" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+ <Window.Resources>
+  <sys:Double xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Key="{x:Static SystemParameters.VerticalScrollBarButtonHeightKey}">76</sys:Double>
+  <Style TargetType="Button">
+   <Setter Property="Foreground" Value="#69422C"/><Setter Property="Background" Value="Transparent"/>
+   <Setter Property="BorderBrush" Value="Transparent"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Padding" Value="11,6"/><Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border Name="Frame" Background="{TemplateBinding Background}" CornerRadius="9" BorderThickness="1"
+     BorderBrush="{TemplateBinding BorderBrush}" Padding="{TemplateBinding Padding}">
+     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#D86521"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Frame" Property="Opacity" Value=".74"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Frame" Property="Opacity" Value=".47"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#BB500F"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Outline" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="BorderBrush" Value="#E4D7CA"/><Setter Property="Background" Value="White"/>
+  </Style>
+  <Style x:Key="Accent" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Background" Value="#CF5007"/><Setter Property="Foreground" Value="White"/>
+  </Style>
+  <Style x:Key="Hint" TargetType="TextBlock">
+   <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Foreground" Value="#806C5C"/>
+   <Setter Property="FontSize" Value="13"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+  </Style>
+  <Style x:Key="Field" TargetType="Border">
+   <Setter Property="BorderBrush" Value="#DECEC0"/><Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="Background" Value="White"/><Setter Property="CornerRadius" Value="9"/>
+   <Style.Triggers><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="#DB6322"/></Trigger></Style.Triggers>
+  </Style>
+  <Style TargetType="TextBox">
+   <Setter Property="Padding" Value="0"/><Setter Property="BorderThickness" Value="0"/>
+   <Setter Property="SelectionBrush" Value="#F99645"/><Setter Property="Background" Value="Transparent"/>
+   <Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Foreground" Value="#392F27"/>
+  </Style>
+  <Style x:Key="Body" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+   <Setter Property="IsReadOnly" Value="True"/><Setter Property="TextWrapping" Value="Wrap"/>
+   <Setter Property="VerticalAlignment" Value="Top"/><Setter Property="IsUndoEnabled" Value="False"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
+    <ScrollViewer Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled"/>
+   </ControlTemplate></Setter.Value></Setter>
+   <Style.Triggers><DataTrigger Binding="{Binding Heading}" Value="True">
+    <Setter Property="FontWeight" Value="SemiBold"/>
+   </DataTrigger></Style.Triggers>
+  </Style>
+  <Style x:Key="Prose" TargetType="RichTextBox">
+   <Setter Property="IsReadOnly" Value="True"/><Setter Property="IsUndoEnabled" Value="False"/>
+   <Setter Property="SelectionBrush" Value="#F99645"/><Setter Property="Background" Value="Transparent"/>
+   <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="0"/>
+   <Setter Property="FontSize" Value="{DynamicResource TargetFont}"/>
+   <Setter Property="VerticalAlignment" Value="Top"/>
+   <Setter Property="FontFamily" Value="Georgia,Microsoft YaHei UI,Segoe UI"/>
+   <Setter Property="Foreground" Value="#302D29"/>
+   <Style.Triggers>
+    <DataTrigger Binding="{Binding Level}" Value="1">
+     <Setter Property="FontSize" Value="{DynamicResource TargetTitle}"/><Setter Property="FontWeight" Value="Bold"/>
+     <Setter Property="Foreground" Value="#281F19"/>
+    </DataTrigger>
+    <DataTrigger Binding="{Binding Level}" Value="2">
+     <Setter Property="FontSize" Value="{DynamicResource TargetHeading}"/><Setter Property="FontWeight" Value="Bold"/>
+     <Setter Property="Foreground" Value="#783910"/>
+    </DataTrigger>
+    <DataTrigger Binding="{Binding Level}" Value="3">
+     <Setter Property="FontWeight" Value="Bold"/>
+    </DataTrigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="SourceProse" TargetType="RichTextBox" BasedOn="{StaticResource Prose}">
+   <Setter Property="FontSize" Value="{DynamicResource SourceFont}"/>
+   <Style.Triggers>
+    <DataTrigger Binding="{Binding Level}" Value="1"><Setter Property="FontSize" Value="{DynamicResource SourceTitle}"/></DataTrigger>
+    <DataTrigger Binding="{Binding Level}" Value="2"><Setter Property="FontSize" Value="{DynamicResource SourceHeading}"/></DataTrigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="SplitHandle" TargetType="Thumb">
+   <Setter Property="Tag" Value="split"/><Setter Property="Focusable" Value="False"/>
+   <Setter Property="Width" Value="14"/><Setter Property="Margin" Value="0,0,-7,0"/>
+   <Setter Property="HorizontalAlignment" Value="Right"/><Setter Property="Cursor" Value="SizeWE"/>
+   <Setter Property="AutomationProperties.Name" Value="调整原文和译文宽度"/>
+   <Setter Property="ToolTip" Value="左右拖动调节栏宽和字号，双击恢复等宽"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Thumb">
+    <Grid Background="Transparent">
+     <Border Name="Rule" Width="1" Background="#E9DDD2"/>
+     <Border Name="Grip" Width="12" Height="24" CornerRadius="6" VerticalAlignment="Top" Margin="0,8,0,0"
+      Background="#FFE6D1" Visibility="Collapsed">
+      <Path Data="M 1,0 V 10 M 4,0 V 10" Stroke="#AD531A" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+       VerticalAlignment="Center" HorizontalAlignment="Center"/>
+     </Border>
+    </Grid>
+    <ControlTemplate.Triggers>
+     <Trigger Property="Focusable" Value="True"><Setter TargetName="Grip" Property="Visibility" Value="Visible"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Grip" Property="Background" Value="#FFBF8A"/></Trigger>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Rule" Property="Background" Value="#EC8C45"/><Setter TargetName="Rule" Property="Width" Value="2"/></Trigger>
+     <Trigger Property="IsDragging" Value="True"><Setter TargetName="Rule" Property="Background" Value="#E47524"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <DataTemplate x:Key="WebPair">
+   <Border Name="ArticleRow" Background="Transparent" Padding="0,9">
+    <StackPanel>
+     <ContentPresenter Name="FigureSlot" Content="{Binding Figure}">
+      <ContentPresenter.ContentTemplate>
+       <DataTemplate>
+        <StackPanel Margin="24,10,24,6">
+         <Button Tag="Picture" Padding="5" Background="White" BorderBrush="#ECE4DC" ToolTip="点击放大图片，加载失败时点击重试" HorizontalAlignment="Center">
+          <Grid Height="{Binding Height}" MaxWidth="760">
+           <TextBlock Text="{Binding Message}" TextAlignment="Center" TextWrapping="Wrap" LineHeight="23" Foreground="#82634C" FontSize="14" Margin="18,0" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+           <Image Source="{Binding Picture}" AutomationProperties.Name="{Binding Label}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+          </Grid>
+         </Button>
+         <TextBlock Text="{Binding Label}" HorizontalAlignment="Center" Foreground="#AC470F" FontFamily="Segoe UI" FontSize="14" FontWeight="SemiBold" Margin="0,8,0,0"/>
+        </StackPanel>
+       </DataTemplate>
+      </ContentPresenter.ContentTemplate>
+     </ContentPresenter>
+     <Grid Name="TextArea">
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="{DynamicResource SourceColumn}"/><ColumnDefinition/></Grid.ColumnDefinitions>
+       <Grid Name="SourceArea" Margin="25,0,25,0">
+        <RichTextBox Style="{StaticResource SourceProse}">
+         <FlowDocument PagePadding="0" TextAlignment="Left">
+          <Paragraph Margin="0" LineHeight="{DynamicResource SourceLeading}"><Run Text="{Binding Source,Mode=OneWay}"/></Paragraph>
+         </FlowDocument>
+        </RichTextBox>
+       </Grid>
+       <Border Name="TargetArea" Grid.Column="1" Padding="25,0,25,0">
+        <StackPanel>
+         <RichTextBox Name="Output" Style="{StaticResource Prose}" FontFamily="Segoe UI,Microsoft YaHei UI">
+          <FlowDocument PagePadding="0" TextAlignment="Left">
+           <Paragraph Margin="0" LineHeight="{DynamicResource TargetLeading}"><Run Text="{Binding Output,Mode=OneWay}"/></Paragraph>
+          </FlowDocument>
+         </RichTextBox>
+         <TextBlock Name="Failure" Text="{Binding Error}" Foreground="#AC370C" FontSize="13" TextWrapping="Wrap"/>
+        </StackPanel>
+       </Border>
+       <Thumb Name="RowDivider" Style="{StaticResource SplitHandle}"/>
+      </Grid>
+      <Button Name="One" Tag="Translate" Content="译" Padding="7,3" Background="#FFE9D6" Foreground="#A43B04" FontSize="13" ToolTip="翻译此段" AutomationProperties.Name="翻译此段"
+       HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,12,0" Opacity="0" IsHitTestVisible="False"
+       IsEnabled="{Binding IsEnabled,ElementName=TranslatePage}"/>
+     </Grid>
+     <TextBlock Name="Byline" Text="{Binding Byline}" TextWrapping="Wrap" FontSize="13" Margin="25,13,25,0" Foreground="#78695C"/>
+    </StackPanel>
+   </Border>
+   <DataTemplate.Triggers>
+    <DataTrigger Binding="{Binding Figure}" Value="{x:Null}"><Setter TargetName="FigureSlot" Property="Visibility" Value="Collapsed"/></DataTrigger>
+    <DataTrigger Binding="{Binding Byline}" Value="{x:Null}"><Setter TargetName="Byline" Property="Visibility" Value="Collapsed"/></DataTrigger>
+    <DataTrigger Binding="{Binding Translatable}" Value="False"><Setter TargetName="TextArea" Property="Visibility" Value="Collapsed"/></DataTrigger>
+    <DataTrigger Binding="{Binding Heading}" Value="True"><Setter TargetName="ArticleRow" Property="Padding" Value="0,19,0,4"/></DataTrigger>
+    <DataTrigger Binding="{Binding Level}" Value="1"><Setter TargetName="ArticleRow" Property="Padding" Value="0,24,0,10"/></DataTrigger>
+    <DataTrigger Binding="{Binding Tag,RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="reading">
+     <Setter TargetName="TargetArea" Property="Visibility" Value="Collapsed"/>
+     <Setter TargetName="RowDivider" Property="Visibility" Value="Collapsed"/>
+     <Setter TargetName="SourceArea" Property="Grid.ColumnSpan" Value="2"/>
+     <Setter TargetName="SourceArea" Property="Margin" Value="25,0,55,0"/>
+    </DataTrigger>
+    <Trigger SourceName="ArticleRow" Property="IsMouseOver" Value="True">
+     <Setter TargetName="One" Property="Opacity" Value="1"/><Setter TargetName="One" Property="IsHitTestVisible" Value="True"/>
+     <Setter TargetName="ArticleRow" Property="Background" Value="#77FFF6EC"/>
+    </Trigger>
+    <Trigger SourceName="One" Property="IsKeyboardFocused" Value="True"><Setter TargetName="One" Property="Opacity" Value="1"/></Trigger>
+    <DataTrigger Binding="{Binding Output}" Value="{x:Null}"><Setter TargetName="Output" Property="Visibility" Value="Collapsed"/></DataTrigger>
+    <DataTrigger Binding="{Binding Error}" Value="{x:Null}"><Setter TargetName="Failure" Property="Visibility" Value="Collapsed"/></DataTrigger>
+    <Trigger SourceName="Failure" Property="Visibility" Value="Visible">
+     <Setter TargetName="One" Property="Content" Value="重试"/><Setter TargetName="One" Property="Opacity" Value="1"/>
+     <Setter TargetName="One" Property="IsHitTestVisible" Value="True"/><Setter TargetName="Failure" Property="Margin" Value="0,0,78,0"/>
+    </Trigger>
+    <DataTrigger Binding="{Binding Running}" Value="True">
+     <Setter TargetName="ArticleRow" Property="Background" Value="#FFF4E7"/><Setter TargetName="One" Property="Visibility" Value="Collapsed"/>
+    </DataTrigger>
+    <DataTrigger Binding="{Binding Done}" Value="True"><Setter TargetName="One" Property="Visibility" Value="Collapsed"/></DataTrigger>
+   </DataTemplate.Triggers>
+  </DataTemplate>
+  <Style x:Key="PdfAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Content" Value="译"/>
+   <Setter Property="AutomationProperties.Name" Value="翻译此段"/>
+   <Setter Property="ToolTip" Value="翻译此段"/>
+   <Setter Property="FontSize" Value="13"/>
+   <Setter Property="Padding" Value="5,3"/>
+   <Setter Property="Foreground" Value="#A5430D"/>
+   <Setter Property="Background" Value="#FFEAD8"/>
+   <Setter Property="VerticalAlignment" Value="Top"/>
+   <Setter Property="HorizontalAlignment" Value="Center"/>
+   <Setter Property="Opacity" Value="0"/>
+   <Setter Property="IsHitTestVisible" Value="False"/>
+   <Style.Triggers>
+    <DataTrigger Binding="{Binding IsMouseOver,RelativeSource={RelativeSource AncestorType=ContentPresenter}}" Value="True">
+     <Setter Property="Opacity" Value="1"/><Setter Property="IsHitTestVisible" Value="True"/>
+    </DataTrigger>
+    <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Opacity" Value="1"/></Trigger>
+    <DataTrigger Binding="{Binding Done}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+    <DataTrigger Binding="{Binding Running}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+    <DataTrigger Binding="{Binding Tag,RelativeSource={RelativeSource AncestorType=Canvas}}" Value="False"><Setter Property="IsEnabled" Value="False"/></DataTrigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="PdfParagraph" TargetType="Border">
+   <Setter Property="Background" Value="Transparent"/><Setter Property="Padding" Value="0,8"/>
+   <Style.Triggers>
+    <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#FFF8F0"/></Trigger>
+    <DataTrigger Binding="{Binding Tag,RelativeSource={RelativeSource AncestorType=ContentPresenter}}" Value="linked">
+     <Setter Property="Background" Value="#FFF1DF"/>
+    </DataTrigger>
+    <DataTrigger Binding="{Binding Running}" Value="True"><Setter Property="Background" Value="#FFF6EB"/></DataTrigger>
+   </Style.Triggers>
+  </Style>
+  <DataTemplate x:Key="PdfPage">
+   <Border Style="{StaticResource PdfParagraph}">
+    <Grid Margin="4,0,24,0">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="33"/><ColumnDefinition/></Grid.ColumnDefinitions>
+     <Button Name="Action" Style="{StaticResource PdfAction}"/>
+     <StackPanel Grid.Column="1">
+      <RichTextBox Name="ParagraphText" Style="{StaticResource Prose}" FontFamily="Segoe UI,Microsoft YaHei UI">
+       <FlowDocument PagePadding="0" TextAlignment="Left">
+        <Paragraph Margin="0" LineHeight="{DynamicResource TargetLeading}"><Run Text="{Binding Display,Mode=OneWay}"/></Paragraph>
+       </FlowDocument>
+      </RichTextBox>
+      <TextBlock Name="Error" Text="{Binding Error}" Foreground="#AC370C" FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0"/>
+     </StackPanel>
+    </Grid>
+   </Border>
+   <DataTemplate.Triggers>
+    <DataTrigger Binding="{Binding Output}" Value="{x:Null}">
+     <Setter TargetName="ParagraphText" Property="FontFamily" Value="Georgia,Microsoft YaHei UI,Segoe UI"/>
+     <Setter TargetName="ParagraphText" Property="Foreground" Value="#635952"/>
+    </DataTrigger>
+    <DataTrigger Binding="{Binding Level}" Value="1"><Setter TargetName="ParagraphText" Property="Foreground" Value="#2C221C"/></DataTrigger>
+    <DataTrigger Binding="{Binding Level}" Value="2"><Setter TargetName="ParagraphText" Property="Foreground" Value="#9C4113"/></DataTrigger>
+    <DataTrigger Binding="{Binding Error}" Value="{x:Null}"><Setter TargetName="Error" Property="Visibility" Value="Collapsed"/></DataTrigger>
+    <Trigger SourceName="Error" Property="Visibility" Value="Visible">
+     <Setter TargetName="Action" Property="Content" Value="重试"/><Setter TargetName="Action" Property="ToolTip" Value="重试此段"/>
+     <Setter TargetName="Action" Property="Padding" Value="2,3"/>
+     <Setter TargetName="Action" Property="Opacity" Value="1"/><Setter TargetName="Action" Property="IsHitTestVisible" Value="True"/>
+    </Trigger>
+   </DataTemplate.Triggers>
+  </DataTemplate>
+  <DataTemplate x:Key="Pair">
+   <Border Style="{StaticResource PdfParagraph}">
+    <Grid>
+     <Grid.ColumnDefinitions><ColumnDefinition Width="{DynamicResource SourceColumn}"/><ColumnDefinition/></Grid.ColumnDefinitions>
+     <TextBox FontSize="{DynamicResource SourceFont}" Margin="25,0,22,0" Text="{Binding Source,Mode=OneWay}" Style="{StaticResource Body}"/>
+     <Grid Grid.Column="1" Margin="9,0,23,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <Button Name="Action" Style="{StaticResource PdfAction}"/>
+      <StackPanel Grid.Column="1">
+       <TextBox Name="Output" FontSize="{DynamicResource TargetFont}" Text="{Binding Output,Mode=OneWay}" Style="{StaticResource Body}"/>
+       <TextBlock Name="Error" Text="{Binding Error}" Foreground="#AC370C" FontSize="13" TextWrapping="Wrap"/>
+      </StackPanel>
+     </Grid>
+    </Grid>
+   </Border>
+   <DataTemplate.Triggers>
+    <DataTrigger Binding="{Binding Output}" Value="{x:Null}"><Setter TargetName="Output" Property="Visibility" Value="Collapsed"/></DataTrigger>
+    <DataTrigger Binding="{Binding Error}" Value="{x:Null}"><Setter TargetName="Error" Property="Visibility" Value="Collapsed"/></DataTrigger>
+    <Trigger SourceName="Error" Property="Visibility" Value="Visible">
+     <Setter TargetName="Action" Property="Content" Value="重试"/><Setter TargetName="Action" Property="Padding" Value="2,3"/>
+     <Setter TargetName="Action" Property="Opacity" Value="1"/><Setter TargetName="Action" Property="IsHitTestVisible" Value="True"/>
+    </Trigger>
+   </DataTemplate.Triggers>
+  </DataTemplate>
+ </Window.Resources>
+ <Grid Margin="16,0,16,14">
+  <Grid.RowDefinitions>
+   <RowDefinition Height="62"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+  </Grid.RowDefinitions>
+  <DockPanel VerticalAlignment="Center">
+   <Image x:Name="Logo" Width="28" Height="28"/>
+   <TextBlock Text="PDF 翻译器" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Margin="9,0,20,0"/>
+   <Button x:Name="Local" Style="{StaticResource Outline}" Padding="14,7" Content="打开 PDF" ToolTip="从电脑选择 PDF，或将文件拖到窗口中 (Ctrl+O)"/>
+   <Button x:Name="Settings" DockPanel.Dock="Right" Margin="6,0,0,0" Padding="9,7" Content="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="16" AutomationProperties.Name="翻译设置" ToolTip="翻译设置"/>
+   <Button x:Name="Browser" DockPanel.Dock="Right" Margin="7,0,0,0" Style="{StaticResource Outline}" Content="浏览器导入" ToolTip="在网站上完成验证或登录后导入，也可以直接粘贴复制的正文"/>
+   <Button x:Name="Online" DockPanel.Dock="Right" Background="#FFE2C9" Foreground="#963803" Content="打开网页" Padding="14,7"/>
+   <Border Style="{StaticResource Field}" Margin="12,0,7,0">
+    <Grid Margin="10,0">
+     <TextBox x:Name="Url" MaxLength="8192" AutomationProperties.Name="网页地址"/>
+     <TextBlock x:Name="Placeholder" Text="粘贴网页地址" IsHitTestVisible="False" Style="{StaticResource Hint}"/>
+    </Grid>
+   </Border>
+  </DockPanel>
+  <DockPanel Name="DocumentActions" Grid.Row="1" VerticalAlignment="Top" Height="33" Margin="0,0,0,11" Visibility="Collapsed">
+   <StackPanel Name="Pager" Orientation="Horizontal">
+   <Button x:Name="Previous" Content="&#xE76B;" FontFamily="Segoe MDL2 Assets" FontSize="12" Padding="8,4" ToolTip="上一页" AutomationProperties.Name="上一页"/>
+   <Border Style="{StaticResource Field}" Width="48" Margin="2,1">
+    <TextBox x:Name="Page" TextAlignment="Center" MaxLength="5" Text="1" ToolTip="输入页码并按回车" AutomationProperties.Name="页码"/>
+   </Border>
+   <TextBlock x:Name="Count" Margin="6,0,2,0" Text="/ 1" Style="{StaticResource Hint}"/>
+   <Button x:Name="Next" Content="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="12" Padding="8,4" ToolTip="下一页" AutomationProperties.Name="下一页"/>
+   </StackPanel>
+   <Button Name="Chapters" Content="目录与插图  ▾" Visibility="Collapsed" Style="{StaticResource Outline}" Padding="12,4" Margin="0,0,6,0"/>
+   <Button Name="Origin" Content="原网页 ↗" Visibility="Collapsed" Padding="8,4" ToolTip="在默认浏览器中打开原文，包括参考文献和补充资料"/>
+   <Button x:Name="Stop" DockPanel.Dock="Right" Content="停止" ToolTip="保留已完成的译文" Style="{StaticResource Accent}" Visibility="Collapsed" Padding="21,5"/>
+   <Button x:Name="TranslatePage" DockPanel.Dock="Right" Style="{StaticResource Accent}" Padding="17,5" Content="翻译本页"/>
+   <Button x:Name="TranslateAll" DockPanel.Dock="Right" Margin="0,0,8,0" Style="{StaticResource Outline}" Content="翻译全文" ToolTip="将所有未翻译的段落逐段发送给已保存的服务商，可能产生 API 费用"/>
+   <Button x:Name="View" DockPanel.Dock="Right" Content="查看原版" Margin="0,0,9,0" Padding="9,4" Foreground="#A94209" Visibility="Collapsed" ToolTip="在原版视图中，点击 PDF 段落可定位对应的译文"/>
+   <Button Name="WebView" DockPanel.Dock="Right" Content="双语对照" Visibility="Collapsed" Margin="3,0,9,0" Background="#FFEAD7" Foreground="#9E3E08" Padding="11,4"/>
+   <Button x:Name="Larger" DockPanel.Dock="Right" Content="A+" FontSize="15" Padding="7,4" ToolTip="放大文字"/>
+   <Button x:Name="Smaller" DockPanel.Dock="Right" Content="A−" FontSize="13" Padding="7,4" ToolTip="缩小文字"/>
+   <TextBlock x:Name="Name" Margin="12,0,12,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+  </DockPanel>
+  <Border Grid.Row="2" CornerRadius="15" BorderBrush="#EADFD4" BorderThickness="1" Background="White">
+   <Grid Name="ReadingArea">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="{DynamicResource SourceColumn}"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <Border Grid.ColumnSpan="2" Background="#FFFCF8" CornerRadius="14,14,0,0" BorderThickness="0,0,0,1" BorderBrush="#ECE3D8" Visibility="{Binding Visibility,ElementName=OriginalHeader}"/>
+    <DockPanel Name="OriginalHeader" Margin="16,0" Height="40" Visibility="Collapsed">
+     <CheckBox Name="Sync" DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="13" Content="同步滚动" IsChecked="True" Visibility="Collapsed" Cursor="Hand" ToolTip="在任一侧连续滚动，原文和译文一起跨页"/>
+     <TextBlock Name="SourceLabel" Text="原文" FontWeight="SemiBold" VerticalAlignment="Center"/>
+     <TextBlock x:Name="Info" Style="{StaticResource Hint}" Margin="14,0,0,0"/>
+    </DockPanel>
+    <DockPanel Name="TranslationHeader" Grid.Column="1" Margin="16,0" Height="40" Visibility="Collapsed">
+     <TextBlock Name="TargetLabel" Text="译文" FontWeight="SemiBold" Foreground="#B94703" VerticalAlignment="Center"/>
+     <TextBlock x:Name="Provider" Margin="14,0,0,0" Style="{StaticResource Hint}"/>
+    </DockPanel>
+    <ScrollViewer Grid.Row="1" Name="Original" Margin="0,0,7,0" Tag="reader" Background="#F5EFE9" Visibility="Collapsed" Style="{DynamicResource SlimViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+     <Canvas Name="PdfPages" VerticalAlignment="Top" Background="Transparent"/>
+    </ScrollViewer>
+    <ScrollViewer Grid.Row="1" Grid.ColumnSpan="2" Name="Scroll" Tag="reader" Style="{DynamicResource SlimViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+     <Grid VerticalAlignment="Top">
+      <ItemsControl x:Name="Pairs" ItemTemplate="{StaticResource WebPair}" VerticalAlignment="Top"/>
+      <Canvas Name="PdfText" Visibility="Collapsed" Background="Transparent"/>
+     </Grid>
+    </ScrollViewer>
+    <Thumb Name="Divider" Style="{StaticResource SplitHandle}" Focusable="True" Visibility="Collapsed"/>
+    <Border Name="SplitGuide" Grid.RowSpan="2" Grid.ColumnSpan="2" Width="2" Margin="-1,4,0,4" HorizontalAlignment="Left"
+     Background="#E37729" CornerRadius="1" IsHitTestVisible="False" Visibility="Collapsed"/>
+    <StackPanel x:Name="Welcome" Grid.Row="1" Grid.ColumnSpan="2" VerticalAlignment="Center" HorizontalAlignment="Center">
+     <Grid Width="66" Height="68" HorizontalAlignment="Center" IsHitTestVisible="False">
+      <Path Data="M 11,10 L 42,4 Q 46,3 47,8 L 55,50 Q 56,55 51,56 L 20,62 Q 15,63 14,58 L 6,16 Q 5,11 11,10 Z" Fill="#FFE1C7"/>
+      <Path Data="M 25,9 H 46 L 60,23 V 58 Q 60,64 54,64 H 25 Q 19,64 19,58 V 15 Q 19,9 25,9 Z" Fill="#FFFAF4" Stroke="#E78B4C" StrokeThickness="1.8" StrokeLineJoin="Round"/>
+      <Path Data="M 46,10 V 19 Q 46,23 50,23 H 59" Stroke="#E78B4C" StrokeThickness="1.8"/>
+      <Path Data="M 39,29 V 48 M 31,40 L 39,48 L 47,40" Stroke="#CA5009" StrokeThickness="2.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+     </Grid>
+     <TextBlock Text="拖入 PDF 文件" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,16,0,18"/>
+     <StackPanel Orientation="Horizontal">
+      <Button x:Name="Pick" Content="选择文件" Style="{StaticResource Accent}" Padding="18,8" ToolTip="打开 PDF  (Ctrl+O)"/>
+      <Button x:Name="PasteWelcome" Content="粘贴正文" Style="{StaticResource Outline}" Margin="10,0,0,0" Padding="18,8" ToolTip="从剪贴板导入纯文字"/>
+     </StackPanel>
+    </StackPanel>
+    <TextBlock x:Name="Empty" Grid.Column="1" Grid.Row="1" Foreground="#806C5C" Margin="38" VerticalAlignment="Center" TextWrapping="Wrap" Visibility="Collapsed"/>
+    <Canvas Name="SelectionLayer" Grid.Row="1" Grid.ColumnSpan="2" ClipToBounds="True">
+     <Button Name="TranslateSelection" Visibility="Collapsed" Focusable="False" Background="White" BorderBrush="#F6C2A0" Padding="2" Width="29" Height="29"
+       AutomationProperties.Name="翻译选中文字" ToolTip="翻译选中文字">
+      <Image Name="SelectionLogo" IsHitTestVisible="False"/>
+     </Button>
+    </Canvas>
+    <Border Name="Access" Grid.RowSpan="2" Grid.ColumnSpan="2" Background="White" CornerRadius="14" Visibility="Collapsed">
+     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" VerticalAlignment="Center">
+      <StackPanel MaxWidth="510" Margin="26,18">
+       <DockPanel>
+        <Button DockPanel.Dock="Right" Name="DismissAccess" Content="返回阅读" Padding="10,4"/>
+        <TextBlock Name="AccessTitle" FontWeight="SemiBold" FontSize="20" VerticalAlignment="Center" Text="浏览器导入"/>
+       </DockPanel>
+       <TextBlock Name="AccessSite" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,8,0,18"/>
+       <StackPanel Orientation="Horizontal">
+        <Button Name="OpenGate" Style="{StaticResource Accent}" Content="打开内置浏览器" Padding="15,8" ToolTip="验证或登录后，导入正文或 PDF"/>
+        <Button Name="External" Style="{StaticResource Outline}" Margin="9,0,0,0" Content="系统浏览器 ↗" Padding="15,8" ToolTip="用系统浏览器打开，复制正文后返回粘贴"/>
+        <Button Name="PasteArticle" Content="粘贴正文" Style="{StaticResource Outline}" Margin="9,0,0,0" Padding="15,8" ToolTip="从剪贴板导入纯文字"/>
+       </StackPanel>
+      </StackPanel>
+     </ScrollViewer>
+    </Border>
+   </Grid>
+  </Border>
+  <TextBlock Grid.Row="3" x:Name="Status" Visibility="Collapsed" Margin="3,9,3,0" Foreground="#765F4D" FontSize="13" TextWrapping="Wrap"/>
+  <Border Name="Zoom" Grid.RowSpan="4" Background="#FFF9F5" Visibility="Collapsed" Margin="0,8" BorderThickness="1" BorderBrush="#EADFD4" CornerRadius="13">
+   <DockPanel Margin="14">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+     <Button Name="CloseZoom" DockPanel.Dock="Right" Content="返回正文  Esc" Style="{StaticResource Accent}"/>
+     <Button Name="ZoomIn" DockPanel.Dock="Right" Content="放大 ＋" Margin="2,0,10,0"/>
+     <Button Name="ZoomOut" DockPanel.Dock="Right" Content="缩小 −"/>
+     <TextBlock Name="FigureName" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+    </DockPanel>
+    <ScrollViewer Name="ZoomScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="White">
+     <Image Name="Zoomed" Stretch="Uniform" VerticalAlignment="Top" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+    </ScrollViewer>
+   </DockPanel>
+  </Border>
+ </Grid>
+</Window>
