@@ -1,0 +1,15 @@
+/source/lib/
+*.exe
+*.dll
+*.pdb
+*.nupkg
+*.zip
+*.dat
+*.log
+*.user
+*.tmp
+.vs/
+.env
+.env.*
+Thumbs.db
+Desktop.ini
