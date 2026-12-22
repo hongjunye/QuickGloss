@@ -1,14 +1,19 @@
-# QuickGloss
+<p align="center"><img src="docs/images/logo.png" alt="QuickGloss" width="84"></p>
+<h1 align="center">QuickGloss</h1>
+<p align="center">Windows 划词翻译 · PDF 与网页双语阅读</p>
+<p align="center">
+  <strong><a href="https://github.com/hongjunye/QuickGloss/releases/latest/download/QuickGloss-Windows.zip">直接下载 Windows 版（ZIP）</a></strong>
+  · <a href="https://github.com/hongjunye/QuickGloss/releases/latest">版本说明与校验文件</a>
+  · <a href="README.txt">使用手册 / User guide</a>
+</p>
 
-Windows 桌面划词翻译和中英对照阅读器。选中一句话，点橙色图标查看译文。读整篇文章时，可以把原文拉宽，保留更小的译文栏作参考。
+选中一句话，点橙色图标查看译文。读整篇文章时，拖动中线即可调整原文与译文的比例，字号随栏宽变化。双击中线恢复等宽。
 
-**Windows 10 / 11** · .NET Framework 4.8 · [使用手册 / User guide](README.txt) · [MITNC-1.0](LICENSE)
-
-![网页双语阅读，原文占约三分之二，译文逐段对应](docs/images/01-bilingual.png)
+![Cell 网页的中英双语阅读与可调分栏](docs/images/01-bilingual.png)
 
 ## 开始使用
 
-1. 解压 Windows 版压缩包，运行 `QuickGloss.exe`。程序无需安装，当前版本未签名。也可以[从源码构建](#从源码构建)。
+1. 在 Windows 10 / 11 上解压下载的 ZIP，运行 `QuickGloss.exe`。程序需要 .NET Framework 4.8，无需安装，当前版本未签名。更新前请先从托盘退出旧版。
 2. 点「预览」离线体验直译和意译。实际翻译需要自己的 API 密钥，选好服务商和模型后点「保存并启用」。
 3. 在支持取词的应用里选中文字，点橙色图标。读文档时，从设置页打开「PDF 翻译器」，拖入 PDF、粘贴网址或导入复制的正文。
 
@@ -20,21 +25,27 @@ Windows 桌面划词翻译和中英对照阅读器。选中一句话，点橙色
 
 ## 读 PDF
 
-原版视图保留图片和排版。滚动任意一栏都能连续跨页，点击原文段落可定位译文，双击英文单词可划词。关闭「同步滚动」即可分别浏览。
+左侧保留原页排版和插图，右侧显示译文。两边可以连续跨页滚动。关闭「同步滚动」后，可以把左侧的图和右侧的图注单独对齐。
 
-![PDF 原版保留插图和图注，选中 distant 后显示橙色划词图标](docs/images/04-pdf-original.png)
+![PDF 原版阅读，左侧第 6 页的图 2 与右侧图注译文](docs/images/04-pdf-original.png)
 
-需要逐句核对时，点「分段对照」。拖动中线可调整栏宽和字号，双击恢复等宽。扫描件需先做 OCR，复杂分栏和表格可能影响提取顺序。
+双击英文单词可划词，点「分段对照」可逐段核对。扫描件需先做 OCR，复杂分栏和表格可能影响提取顺序。
 
-![同一份 PDF 切换到分段对照](docs/images/05-pdf-paragraphs.png)
+![PDF 分段对照，论文标题与摘要](docs/images/05-pdf-paragraphs.png)
 
 ## 读网页
 
-网页默认单栏显示。悬停在段落上点「译」即可对照阅读。若网站需要登录或验证，请在「浏览器导入」中自行完成，再导入有权访问的正文或打印版 PDF。内置浏览器需要 Microsoft Edge WebView2 Runtime。
+打开网页后可单栏阅读，也可切到「双语对照」。图片右侧显示图注。英文图注点「译成中文」，中文图注点「译成英文」，再点一次即可切回原文。单独翻译图注不会改变正文布局。
 
-| 原文阅读 | 浏览器导入 |
-| --- | --- |
-| ![网页原文阅读及目录入口](docs/images/06-article.png) | ![内置浏览器、系统浏览器和粘贴正文入口](docs/images/07-browser-import.png) |
+![图注完整显示在图片右侧](docs/images/06-article.png)
+
+「目录与插图」可以按章节或原图号跨页跳转。点击图片可放大，按 Esc 返回正文。
+
+![浏览器导入后的图号导航和图注译文](docs/images/07-browser-import.png)
+
+遇到登录或验证页面，请用「浏览器导入」，完成验证后再导入有权访问的正文。内置浏览器需要 Microsoft Edge WebView2 Runtime。已存在于网页中的折叠图注可直接读取。如果网站只在点击时才加载图注，请先展开再导入。
+
+<sub>论文界面示例取自 Wang 等发表于 <i>Cell</i> 的<a href="https://www.cell.com/cell/fulltext/S0092-8674(26)01012-3">原文</a>及其 PDF，<a href="https://doi.org/10.1016/j.cell.2026.08.039">DOI 10.1016/j.cell.2026.08.039</a>。原文与图片权利归原权利人所有，不适用项目代码许可。截图中的译文用于界面演示，未调用在线翻译服务。</sub>
 
 ## 服务与隐私
 
@@ -55,11 +66,11 @@ Windows 桌面划词翻译和中英对照阅读器。选中一句话，点橙色
 .\source\Build.cmd test
 ```
 
-可选的 `test browser` 使用本地页面测试浏览器导入。`test gallery` 可重新生成上面的 9 张界面截图，使用项目自带的示例文章、插图和译文，无需登录或调用翻译 API。
+可选的 `test browser` 使用本地页面测试浏览器导入。`test gallery` 用项目自带的示例文章和插图生成 9 张测试截图，无需登录或调用翻译 API。论文原文件不随仓库分发。
 
 ```powershell
 .\source\Build.cmd test browser
-.\source\Build.cmd test gallery ..\docs\images
+.\source\Build.cmd test gallery "$env:TEMP\QuickGloss-gallery"
 ```
 
 ## 许可

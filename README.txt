@@ -1,4 +1,4 @@
-QuickGloss 1.16   |   Windows 10/11   |   English ⇄ 简体中文
+QuickGloss 1.17   |   Windows 10/11   |   English ⇄ 简体中文
 
 PDF 翻译器和网页对照阅读
 1. 启动 QuickGloss.exe，点设置顶部的「PDF 翻译器 ↗」。如果应用已在托盘中，单击托盘图标或再运行一次 EXE 即可打开设置。
@@ -7,7 +7,10 @@ PDF 翻译器和网页对照阅读
    PDF 原页还可以双击英文单词。单击仍定位段落。请在一页内选择有文字层的内容，扫描图片需要先做 OCR。
 2. 点击「打开 PDF」或拖入 PDF。打开网页时，粘贴网址并按回车。已复制文章时，点首页的「粘贴正文」。
    网页默认单栏阅读。鼠标移到段落上可翻译该段，开始翻译会自动切到双栏。用「双语对照」和「原文阅读」切换，已有译文会保留。
-   点「目录与插图」跳转章节和插图。图片跟随正文，点击可放大，Ctrl + 滚轮缩放，Esc 返回。图注和正文一样可单独翻译。
+   「目录与插图」可分别按章节、图号跳转，支持跨页定位。单击图片放大，Ctrl + 滚轮缩放，Esc 返回。
+   配图右侧显示图注。英文图注点「译成中文」，中文图注点「译成英文」。再次点击可切回原文，已翻译的内容可反复查看。
+   单独翻译图注不会切换阅读模式。整页、全文翻译仍使用设置中的语言方向，已翻译的图注会跳过。
+   可以读取网页中已提供的折叠图注。若图注要点击后才从网站加载，请在内置浏览器中展开它，再点「导入正文」。
    论文阅读时，标题下合并显示期刊、日期和作者。对于支持的论文页面，下载入口、推荐文章和文末参考资料会被过滤。
    需要参考文献、补充材料或原始排版时，点「原网页 ↗」用浏览器查看。一般网页连续阅读，超过 240 段时分批显示。
    「打开网页」直接向网站及图片服务器请求 HTML 和正文配图，不携带翻译服务密钥，不执行网页脚本，也不使用浏览器登录状态。
@@ -56,9 +59,14 @@ PDF and web reader
   to do the reverse. PDF pages scale to fit. Double-click for equal widths. With
   the divider focused, use the arrow keys to adjust and Enter to reset. The split
   is kept until you close the reader.
-• Web pages start in single-column reading mode. Hover over a paragraph or caption
-  to translate it. Translation switches to paired columns. Click 原文阅读 to switch back.
-  目录与插图 jumps to a section or figure. Click a figure to enlarge it. Press Esc to return.
+• Web pages start in single-column reading mode. Translating a paragraph opens
+  paired columns. Click 原文阅读 to switch back. Use 目录与插图 to jump to a
+  section or figure, even on another page. Click an image to enlarge it. Esc returns.
+  A figure's caption appears on the right. Translate it in place, from English
+  to Chinese or Chinese to English, then switch back without a new request.
+  Full-page translation uses the saved direction. Collapsed captions already in
+  the page are included. If a website loads a caption only on demand, expand
+  it in the built-in browser before importing the article.
   Some publishers' reference lists and site controls are omitted. Open 原网页 to see them.
 • For HTTP 401, 403, verification or script-rendered pages, choose 浏览器导入.
   The embedded private WebView2 browser runs site scripts independently of your
@@ -83,7 +91,7 @@ PDF and web reader
   the reader, change documents or switch the translation settings.
 • Encrypted PDFs and OCR are unsupported. Complex columns and
   tables can affect reading order. PDFs are limited to 160 MB and HTML to 6 MB.
-  Exit older instances and restart 1.16 to update selection in other apps.
+  Exit older instances and restart 1.17 to update selection in other apps.
 
 Selection translation
 
