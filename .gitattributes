@@ -1,6 +1,7 @@
 * text=auto eol=lf
 *.cmd text eol=crlf
 *.png binary
+*.webp binary
 
 # Keep archived builds reproducible. The loader, resource catalog, fixtures
 # and embedded UI depend on byte-for-byte source and notice files.

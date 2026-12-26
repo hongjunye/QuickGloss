@@ -61,4 +61,4 @@
 - 当前环境没有覆盖所有 Windows 11 版本、显卡、多屏缩放和第三方应用组合。未在正在使用的桌面上直接升级或覆盖任何个人数据。
 - DeepSeek、自定义 API、限额与网络失败使用模拟响应验证。订阅模型受账户、工作区和授权限制，价格可能变动。
 - 复杂双栏、跨页表格、特殊字体、扫描页和公式仍需对照原版。表格识别和译后警告无法替代人工核对。
-- 发行包未签名。请从[正式仓库的预发布页](https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta1)取得文件，按 SHA256SUMS.txt 核对原始文件。完整源码的复建和校验步骤见[构建说明](../source/BUILD-OFFLINE.md)。
+- 发行包未签名。请从[Windows 预发布页](https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta1-windows)取得文件，按 SHA256SUMS.txt 核对原始文件。完整源码的复建和校验步骤见[构建说明](../source/BUILD-OFFLINE.md)。

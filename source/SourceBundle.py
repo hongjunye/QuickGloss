@@ -80,6 +80,9 @@ def comparable_program(image):
 def source_files():
     for name in top: yield repo/name
     yield from guide_files()
+    # Only the final README artwork belongs in the source release.
+    for name in ("cover.webp", "download.png", "models.webp", "word.webp"):
+        yield repo/"docs"/"images"/"showcase"/name
     yield repo/"docs"/"guide-template.html"
     yield repo/"docs"/"verification.md"
     for folder in [src,src/"bridge",src/"Setup"]:

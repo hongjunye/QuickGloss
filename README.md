@@ -1,85 +1,87 @@
-<p align="center"><img src="docs/images/logo.png" width="80" alt="QuickGloss"></p>
-
-<h1 align="center">QuickGloss 2.0 Beta</h1>
-
-<p align="center"><strong>🎉Read more. Translate less.</strong></p>
-
-<p align="center">Windows 划词翻译 · PDF 与网页对照阅读 · 双语文档输出</p>
-
 <p align="center">
-  <a href="https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Windows-Compact.exe"><b>下载 Windows 紧凑包</b></a>　·　
-  <a href="https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Windows.zip">完整 ZIP</a>　·　
-  <a href="docs/guide.md">图文指南</a>　·　
-  <a href="docs/guide.md#english">English</a>
+  <img src="docs/images/showcase/cover.webp" width="100%" alt="QuickGloss 2.0 Beta · Read more. Translate less. · Windows 划词翻译与双语阅读工具">
 </p>
 
-QuickGloss 是给 Windows 用的中英翻译工具。读论文时，可以把原文留在左边，哪一段没看懂，就在右边翻哪一段。
-
-![使用 Astra 6.3 订阅读真实论文，原文与译文同时高亮选中的术语](docs/images/01-bilingual.png)
-
-想试试上面的效果？打开「对照阅读」，粘贴[这篇 PLOS Medicine 论文的网址](https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1004841)，切到「双语对照」，点摘要旁的「译」。如果手头有 PDF，直接拖进去。
-
-## 下载和升级
-
-Windows 10 / 11 x64 用户下载[紧凑包](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Windows-Compact.exe)（约 96.8 MiB）或[完整 ZIP](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Windows.zip)（约 120.6 MiB）都可以。解压到新文件夹，双击 **QuickGloss.exe**。记得保留旁边的 **Resources** 文件夹。
-
-从旧版升级，请先在托盘退出旧程序。保留原来的文件夹，再备份一份 `%LOCALAPPDATA%\QuickGloss`。用同一个 Windows 账户打开新版，原有词典、收藏和兼容的设置都能接着用。[图文指南](docs/guide.md)第 1 节有详细步骤。
-
-本版未签名，下载后请核对 [SHA-256](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/SHA256SUMS.txt)。系统需要 .NET Framework 4.8。内置浏览器和阅读器导出 PDF 时会用到 Microsoft Edge WebView2。
-
-## 先查一个词
-
-选中 **affinity**，点选区旁的橙色图标。只看「亲和力」就够了，可以继续往下读。想知道怎么念，或者看看它在日常英语里还有哪些意思，点「展开」。
-
 <p align="center">
-  <img src="docs/images/v2/word.png" width="40%" alt="affinity 简明释义">
-  <img src="docs/images/v2/expanded.png" width="40%" alt="展开后的专业释义、音标与通用释义">
+  <a href="https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1-windows/QuickGloss-2.0.0-beta1-Windows-Compact.exe"><img src="docs/images/showcase/download.png" width="386" alt="下载 QuickGloss 2.0 Beta · Windows x64 自解压包（.exe，96.8 MiB）"></a>
 </p>
 
-单词和固定短语会先查本地词典，查到就不再请求模型。内置 ECDICT 基础版、QuickGloss 和 Wikidata 生物医学词典，以及 NAER 的医学、药学、生命科学和两岸医学词典。可以按自己的习惯调整顺序，或优先使用大陆常用译名。
-
-比如想把 **binding affinity** 统一译成「结合亲和力」，到「词典管理 → 用户词典」里存一次。之后划词、读网页、看 PDF 和翻译文档都能用到。
-
-## 划词用本地，读论文用订阅，怎么设？
-
-| 场景 | 在哪里选 | 初始档位 |
-| --- | --- | --- |
-| 划词翻译 | 主界面 | 极速 |
-| 对照阅读 | 基础设置 → 场景使用 | 均衡 |
-| 文档翻译 | 基础设置 → 场景使用，也可在任务窗口设为默认 | 均衡 |
-
 <p align="center">
-  <img width="44%" src="docs/images/08-settings.png" alt="主界面三档">
-  <img width="48%" src="docs/images/v2/scenes.png" alt="对照阅读用订阅，文档翻译用 API">
+  <a href="https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta1-windows">发布说明</a>　·　<a href="docs/guide.md">图文指南</a>　·　<a href="#english">English</a>
 </p>
 
-先到「云端」登录 ChatGPT。回主窗口选「极速」并保存，再到「基础设置」把「对照阅读」改成「云端 → ChatGPT 订阅」。只想临时换个模型，点划词浮窗底部的档位，或者右键点阅读器里这一段的「译」。
+**第一次用？** 下载上面这一个文件就够了。双击解压到新文件夹，打开里面的 **QuickGloss.exe**。在浏览器里选中一个英文单词，点旁边的橙色图标就能查词。词典和极速翻译都能离线用。
 
-- **极速**用内置的 Mozilla 增强版，装好就能离线翻译。长句和表格容易漏译，所以默认只用来划词。
-- **均衡**用 Hy-MT3-1.8B Q4_K_M，第一次需下载约 1.35 GB 的模型和约 28 MB 的 CPU 运行库。装好后能离线使用。本版暂未启用 GPU。
-- **云端**可以选 ChatGPT 订阅、OpenAI、DeepSeek 或自定义 API。模型旁的空心闪电表示标准，橙色表示快速。**订阅额度用完会暂停，不会自动改用付费 API。** 已存过密钥，手动选相应服务商和模型，保存即可。
+<details>
+<summary>从旧版升级、系统要求和文件校验</summary>
 
-## 同一篇论文，两种读法
+先在托盘退出旧版，保留旧程序目录，备份一份 `%LOCALAPPDATA%\QuickGloss`。用同一个 Windows 账户打开新版，词典、收藏和兼容的设置会沿用。新版请放在新目录里，保留 **QuickGloss.exe** 旁边的 **Resources** 文件夹。[升级步骤](docs/guide.md)
 
-打开[原始 PDF](https://journals.plos.org/plosmedicine/article/file?id=10.1371/journal.pmed.1004841&type=printable) 的第 3 页。选「查看原版」，可以在原页上查词，也方便对着图表看译文。
+支持 Windows 10 / 11 x64，需要 .NET Framework 4.8。内置浏览器和阅读器导出 PDF 时会用到 Microsoft Edge WebView2。
 
-![原版 PDF 保留版面，右侧是选中段落的译文](docs/images/04-pdf-original.png)
+[Windows 自解压包](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1-windows/QuickGloss-2.0.0-beta1-Windows-Compact.exe) 尚未签名。可在 PowerShell 用 `Get-FileHash .\QuickGloss-2.0.0-beta1-Windows-Compact.exe` 核对 SHA-256。
 
-再切到「分段对照」。每段英文和中文排在同一行，核对长句方便些。往后翻到第 7 页可以查表，第 11 页可以单独翻译图注。
+```text
+37aea9d9887b2f9c12bdbb89b4562bd6a89d17dc6bbce58bc37d9c83e59a64c0
+```
 
-![同一篇 PDF 的分段视图，采用 OpenAI Luna 快速模式](docs/images/05-pdf-paragraphs.png)
+需要手动解压，可用[完整 ZIP](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Windows.zip)。两个包选一个即可。[所有文件的校验值](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/SHA256SUMS.txt)
 
-网页版可以从目录跳到某个小节，按图号找插图。网站需要登录时，用「浏览器导入」，等正文显示出来再导入。按 **Ctrl+D** 收藏网页，**Ctrl+Shift+O** 打开收藏夹，下次接着读。
+</details>
 
-## 想要一份双语 PDF？
+## 对着图读论文
 
-**已经译过的段落**，在阅读器里按 **Ctrl+E** 就能导出。文字会按 A4 重新排版，没译的段落不会自动补译。也可以存成 `.qgloss` 文件，留到下次打开。
+想知道图 4 最下面那一排蓝色代表什么？打开「对照阅读」，把[这篇论文](https://insight.jci.org/articles/view/195917)的 PDF 拖进去，翻到第 9 页。选「分段对照」，点图注旁的「译」。左边保留原图，右边看 **（C）** 就能找到答案。
 
-**想保留原来的版面**，打开「文档翻译」，按提示安装 BabelDOC。可以一次拖入几份 PDF。页码填 `1,3-5` 就只翻第 1、3、4、5 页，留空翻全文。默认生成双语 PDF，也可以只要译文。
+![QuickGloss 打开 JCI Insight 论文第 9 页，左侧是图 4 的热图和显微图，右侧是 GPT-6.3 Astra 通过 ChatGPT 订阅翻译的图注](docs/images/v2/figure-4.png)
+
+看网页也一样。把[这篇 PLOS Medicine 文章的网址](https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1004841)粘进「对照阅读」，切到「双语对照」。只想看摘要，就点摘要旁边的「译」。选中一处术语，另一侧对应的文字也会亮起来。
+
+![PLOS Medicine 网页摘要的英文原文和中文译文同时高亮，订阅模型为 GPT-6.3 Astra](docs/images/01-bilingual.png)
+
+网页需要登录时，可以点「浏览器导入」，等正文显示出来再导入。按 **Ctrl+D** 收藏网页，下次按 **Ctrl+Shift+O** 打开收藏夹。
+
+## 看到 affinity，查一下就接着读
+
+划词浮窗先给出「亲和力」等专业释义。想听发音、看音标或通用解释，点「展开」。
+
+![同一个 affinity 词条的简明卡片和展开卡片](docs/images/showcase/word.webp)
+
+单词和固定短语先查本地词典，命中就不再请求翻译模型。内置 ECDICT 基础版、QuickGloss 和 Wikidata 生物医学词典，以及 NAER 的医学、药学、生命科学和两岸医学词典。你可以调整顺序，或优先使用大陆常用译名。
+
+比如实验室习惯把 **binding affinity** 译成「结合亲和力」，在「词典管理 → 用户词典」里存一次。以后划词、读网页、看 PDF 和翻译文档都能用到这个译名。
+
+## 划词用本地，读论文用订阅
+
+主窗口的三个档位管划词。打开「基础设置」，就能给对照阅读和文档翻译单独选模型。下面这套设置用内置词典和极速翻译查词，用 ChatGPT 订阅读论文，文档翻译选了 OpenAI 的快速模式。
+
+![主界面和基础设置的场景选项，划词用极速，对照阅读和文档翻译分别选择订阅和 API](docs/images/showcase/models.webp)
+
+| 档位 | 第一次使用 |
+| --- | --- |
+| 极速 | 划词默认用这一档。内置 Mozilla 增强版，装好就能断网翻译。长句、数字和表格容易漏译，阅读和文档翻译里默认关闭。 |
+| 均衡 | 对照阅读和文档翻译默认用这一档。下载 Hy-MT3-1.8B Q4_K_M（约 1.35 GB）和 CPU 运行库（约 28 MB），之后可离线使用。此版暂未启用 GPU。 |
+| 云端 | 在主窗口登录 ChatGPT 订阅，或选择 OpenAI、DeepSeek、自定义 API 并配置密钥。支持快速模式的模型旁有闪电，空心表示标准，橙色表示快速。 |
+
+**订阅额度用完会暂停，不会自动切到付费 API。** 如果已经保存了密钥，手动选相应的服务商和模型，保存即可。只想换一段的模型，可以右键点这一段的「译」。
+
+## 原版 PDF 和分段对照
+
+打开[上面那篇 PLOS Medicine 论文的 PDF](https://journals.plos.org/plosmedicine/article/file?id=10.1371/journal.pmed.1004841&type=printable)，跳到第 3 页。要看原来的排版，点「查看原版」。核对长句时，切到「分段对照」，每段英文和中文就会排在一起。
+
+![第 3 页的分段对照，采用 OpenAI GPT-6 Luna 快速模式](docs/images/05-pdf-paragraphs.png)
+
+[图文指南](docs/guide.md)里还有第 7 页的表格、第 11 页的图注，以及收藏、标记和导出的步骤。
+
+## 想把译文带走？
+
+**保存读过的段落**　按 **Ctrl+E** 导出，已有译文会按 A4 重新排版。未翻译的段落不会自动补译。也可以存成 `.qgloss`，下次打开接着读。
+
+**做一份双语 PDF**　打开「文档翻译」，按提示安装可选组件 BabelDOC。一次可以拖入几份文件。页码填 `1,3-5` 就只翻第 1、3、4、5 页，留空翻全文。默认输出双语 PDF，也可以只要译文。
 
 <p align="center">
-  <img src="docs/images/v2/queue.png" width="54%" alt="加入 PDF，选择引擎、页码和输出目录">
-  <img src="docs/images/v2/cost.png" width="43%" alt="确认前查看费用和更新价格">
+  <img src="docs/images/v2/queue.png" width="53%" alt="选择 PDF、引擎、页码和输出目录">
+  <img src="docs/images/v2/cost.png" width="44%" alt="确认前查看预计用量和 API 费用">
 </p>
 
 用云端时，先点「预估用量」。确认前可以看订阅用量或 API 费用，OpenAI 和 DeepSeek 的参考价格也在这里更新。只有自定义 API 可以手填单价。
@@ -97,14 +99,14 @@ Windows 10 / 11 x64 用户下载[紧凑包](https://github.com/hongjunye/QuickGl
 
 ## 源码与许可
 
-[发布说明](RELEASE-2.0.0-beta1.md) · [图文指南](docs/guide.md) · [离线 HTML](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Guide.html) · [验证记录](docs/verification.md) · [构建说明](source/BUILD-OFFLINE.md) · [完整源码包](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Source.zip)
+[发布说明](RELEASE-2.0.0-beta1.md) · [图文指南](docs/guide.md) · [随版离线指南](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Guide.html) · [验证记录](docs/verification.md) · [构建说明](source/BUILD-OFFLINE.md) · [原版源码包](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Source.zip)
 
 QuickGloss 自有代码保留 [MITNC-1.0](LICENSE)。第三方代码和资源保留各自的许可及署名。请阅读[第三方声明](ThirdParty.txt)、[词典和模型来源](source/Resources.md)、[独立 PDF 适配器源码和许可](source/bridge)和[文档组件说明](source/Babel.notices.md)。
 
-论文示例 © 2025 Miguel Á. González-Gay et al.，[PLOS Medicine 22(12), e1004841](https://doi.org/10.1371/journal.pmed.1004841)，依据 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 节选、重排、添加翻译及高亮。示例译文来自实际模型，截图中的账户和路径为演示数据。
+**论文示例**　[JCI Insight 图 4](https://doi.org/10.1172/jci.insight.195917) © 2026 Steve D. Guzman et al.，以及 [PLOS Medicine 论文](https://doi.org/10.1371/journal.pmed.1004841) © 2025 Miguel Á. González-Gay et al.，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 节选、重排，添加机译或高亮。截图保留模型原始译文，账号和路径为演示数据。
 
 ## English
 
-QuickGloss is a Windows English–Chinese translator for reading papers, web articles and PDFs. Select a word for an offline definition, compare paragraphs side by side, or create a bilingual PDF. Each workflow can use its own engine. Local translation works offline after installation. A ChatGPT subscription and a paid API are separate choices. QuickGloss pauses when subscription usage runs out.
+[Download QuickGloss for Windows x64](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1-windows/QuickGloss-2.0.0-beta1-Windows-Compact.exe) · [English quick start](docs/guide.md#english) · [Build from source](source/BUILD-OFFLINE.md)
 
-[Download the beta](https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta1) · [English quick start](docs/guide.md#english) · [Build from source](source/BUILD-OFFLINE.md)
+QuickGloss translates between English and Chinese on Windows. Select a word for an offline definition, read a paper with the translation next to each paragraph, or export a bilingual PDF. The download includes dictionaries and the fast offline engine. Choose a separate engine for each workflow. If your ChatGPT subscription runs out of usage, translation pauses until you choose how to continue.
