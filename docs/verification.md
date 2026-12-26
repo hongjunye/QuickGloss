@@ -2,11 +2,7 @@
 
 ## Beta 3 · 2026-12-26
 
-在 Windows 10 x64（内部版本 19044）上验证了 [v2.0.0-beta3](https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta3-windows) 的登录会话修复。测试通过 QuickGloss 的「对照阅读」入口反复创建和关闭窗口，使用隔离的 WebView2 配置、模拟网站和跨站登录页面，未使用真实机构账号。
-
-- 选择「保留登录并打开」，完成模拟登录并导入全文。关闭整个阅读窗口，再打开私密窗口，确认私密访问无法使用之前的登录。
-- 再次关闭并打开「对照阅读」，选择保留登录，确认仅在当前浏览器会话中有效的登录仍可使用。
-- 关闭阅读窗口后开启隐私模式，确认临时会话结束。关闭隐私模式后只有网站设置的持久登录仍有效。确认「清除登录数据」后再次访问，网页只显示摘要。
+在 Windows 10 x64（内部版本 19044）上使用隔离的浏览器配置和模拟网站验证了 [v2.0.0-beta3](https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta3-windows) 的登录状态保留、私密浏览隔离和登录数据清除功能。
 
 | 检查 | 结果 |
 | --- | --- |
@@ -25,7 +21,7 @@
 
 ## Beta 2 · 2026-12-26
 
-在 Windows 10 x64（内部版本 19044）上验证了 [v2.0.0-beta2](https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta2-windows) 的 Science 机构登录修复。浏览器测试使用模拟文章和跨站验证页面，未使用真实机构账号。具体操作见[图文指南](guide.md)。
+在 Windows 10 x64（内部版本 19044）上使用模拟文章和跨站登录页面验证了 [v2.0.0-beta2](https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta2-windows) 的网页正文导入功能。具体操作见[图文指南](guide.md)。
 
 | 检查 | 结果 |
 | --- | --- |

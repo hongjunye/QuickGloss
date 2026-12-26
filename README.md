@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <strong>已安装 Beta 1 或 Beta 2？请<a href="https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta3-windows/QuickGloss-2.0.0-beta3-Windows-Compact.exe">更新到 Beta 3</a>。</strong> QuickGloss 在托盘运行时，重新打开「对照阅读」可沿用仍有效的 Science 机构登录。
+  <strong>已安装 Beta 1 或 Beta 2？请<a href="https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta3-windows/QuickGloss-2.0.0-beta3-Windows-Compact.exe">更新到 Beta 3</a>。</strong> 已修复部分网页无法导入正文和重复登录的问题。
 </p>
 
 <p align="center">
