@@ -1758,12 +1758,13 @@ namespace QuickGloss {
         static int BrowserChecks() {
             // Never exercise password settings or data deletion on a user's profile.
             ImportBrowser.BrowserFolder=Path.Combine(Catalog.Data,"browser-fixture");
-            var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
-            UI.LoadStyles(app);
+            PlanAccess.TestRoot=Path.Combine(Catalog.Data,"browser-settings");
+            var app=new QuickGlossApp(new TranslationClient(new Fake()));
+            app.DemoSettings(DemoOptions());
             int exit=1;
             app.Dispatcher.BeginInvoke(new Action(async delegate {
                 try {
-                    await SessionCheck();
+                    await SessionCheck(app);
                     await ImportCheck(false);
                     await ImportCheck(true);
                     await PublicArticleCheck();
@@ -1776,13 +1777,7 @@ namespace QuickGloss {
             app.Run();
             return exit;
         }
-        static async Task SessionCheck() {
-            var owner=new Window {ShowActivated=false,ShowInTaskbar=false,WindowStartupLocation=WindowStartupLocation.Manual,Left=-5000};
-            owner.Show();
-            try { await SessionCheck(new BrowserSession(owner)); }
-            finally { owner.Close(); }
-        }
-        static async Task SessionCheck(BrowserSession session) {
+        static async Task SessionCheck(QuickGlossApp app) {
             Check(WebSource.IsAccessPage("中国科技云通行证 - 登录") && WebSource.IsAccessPage("CSTCloud ID | Sign in"),
                 "identity provider pages are not imported as articles");
             Check(WebSource.ScienceLink(new Uri("https://doi.org/10.1126/science.fixture")) &&
@@ -1823,11 +1818,17 @@ namespace QuickGloss {
                         200,"OK","Content-Type: text/html; charset=utf-8");
                 };
             };
-            // Sign in, open privately, reopen in the persistent profile, then
-            // verify that clearing that profile removes the synthetic session.
+            // Use the real tray application's reader factory. Replace the entire
+            // reader on every step, including an intervening private visit.
+            Window previous=null;
             for(int step=0;step<5;step++) {
                 var article=step==0?initial:new Uri(initial.GetLeftPart(UriPartial.Query));
-                var test=new ImportBrowser(null,article,step==1?null:session);
+                var reader=app.OpenFixtureReader();
+                if(previous==reader.Window) throw new InvalidOperationException("Reader not recreated");
+                previous=reader.Window;
+                ((TextBox)reader.Window.FindName("Url")).Text=article.AbsoluteUri;
+                ClickReader(reader.Window,"Browser");
+                var test=reader.CreateBrowser(step!=1);
                 var w=test.Window;
                 w.ShowActivated=false;w.ShowInTaskbar=false;w.WindowStartupLocation=WindowStartupLocation.Manual;w.Left=-5000;
                 var go=(Button)w.FindName("Import");
@@ -1867,7 +1868,7 @@ namespace QuickGloss {
                             "private browsing does not reuse the retained login");
                     } else if(step==2) {
                         Check(core.DocumentTitle=="Full" && await core.ExecuteScriptAsync("document.cookie.includes('sessionOnly=yes')")=="true",
-                            "session-only access survives between articles while the reader is open");
+                            "session-only access survives closing and reopening the reader in the tray app");
                         int seen=requests;
                         ClickReader(w,"ReturnArticle");
                         await WaitFor(()=>requests>seen && go.IsEnabled);
@@ -1882,8 +1883,11 @@ namespace QuickGloss {
                         bool ended=false;
                         core.Environment.BrowserProcessExited+=delegate {ended=true;};
                         w.Close();
-                        session.End();
+                        reader.Window.Close();
+                        app.SetFixturePrivacy(true);
                         await WaitFor(()=>ended);
+                        Check(ended,"privacy mode releases the browser session even with no reader open");
+                        app.SetFixturePrivacy(false);
                     } else if(step==3) {
                         Check(core.DocumentTitle=="Full" && await core.ExecuteScriptAsync("document.cookie.includes('sessionOnly=yes')")=="false",
                             "only publisher-persisted access survives a browser process restart");
@@ -1901,6 +1905,7 @@ namespace QuickGloss {
                     Panels.DialogTest=null;
                     if(w.IsVisible) w.Close();
                     if(test.Result!=null) test.Result.Close();
+                    if(reader.Window.IsVisible) reader.Window.Close();
                 }
             }
         }
@@ -2183,6 +2188,20 @@ namespace QuickGloss {
     }
     internal sealed partial class QuickGlossApp {
         internal void DemoSettings(Options options) { prefs=options; }
+        internal DocumentReader OpenFixtureReader() {
+            if(!selfTest || String.IsNullOrEmpty(PlanAccess.TestRoot) || Path.GetDirectoryName(Options.Location)!=PlanAccess.TestRoot)
+                throw new InvalidOperationException("Expected isolated reader settings");
+            OpenReader();
+            return reader;
+        }
+        internal void SetFixturePrivacy(bool enabled) {
+            if(!selfTest || reader!=null || String.IsNullOrEmpty(PlanAccess.TestRoot) ||
+               Path.GetDirectoryName(Options.Location)!=PlanAccess.TestRoot || prefs.Local.AutoStart || prefs.Local.PdfMenu)
+                throw new InvalidOperationException("Expected isolated settings and a closed reader");
+            var changed=prefs.Select(prefs.Snapshot());
+            changed.Local.Private=enabled;
+            SavePreferences(changed,null,true);
+        }
     }
 }
 

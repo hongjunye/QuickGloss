@@ -14,7 +14,7 @@ using D=System.Drawing;
 [assembly: AssemblyTitle("QuickGloss")]
 [assembly: AssemblyDescription("Selection, PDF and web translator")]
 [assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyInformationalVersion("2.0.0-beta2")]
+[assembly: AssemblyInformationalVersion("2.0.0-beta3")]
 // Use the installed framework's URI rules. Legacy 4.0 mode unescapes %2F
 // inside a path segment and breaks publishers' encoded figure identifiers.
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
@@ -92,6 +92,7 @@ namespace QuickGloss
         }
         readonly TranslationClient api;
         readonly bool selfTest;
+        readonly BrowserSession readerLogin=new BrowserSession();
         readonly Recent recent = new Recent();
         readonly DispatcherTimer hide = new DispatcherTimer();
         readonly DispatcherTimer expire = new DispatcherTimer();
@@ -328,7 +329,7 @@ namespace QuickGloss
             if(reader==null) {
                 ReaderRendering(true);
                 try {
-                    reader=new DocumentReader(api,prefs,paused,()=>ConfigureScene(Scene.Reading));
+                    reader=new DocumentReader(api,prefs,paused,()=>ConfigureScene(Scene.Reading),session:readerLogin);
                     reader.RememberModel=pick=>Pin(reader.Window,Scene.Reading,pick);
                 }
                 catch {ReaderRendering(false);throw;}
@@ -386,6 +387,8 @@ namespace QuickGloss
             Cancel();
             if(prefs.Key!=o.Key || prefs.Service!=o.Service || prefs.PlanId!=o.PlanId) recent.Clear(Tier.Cloud);
             if(o.Local.Private && !prefs.Local.Private) recent.Clear();
+            // The user can turn on privacy mode while the reader is closed.
+            if(o.Local.Private) readerLogin.End();
             recent.Configure(o.Local.SelectionCacheMinutes);
             bool readerChanged=!prefs.Choice(Scene.Reading).Same(o.Choice(Scene.Reading)) || (!fromBasic && paused);
             bool shortcutChanged=prefs.Local.Shortcut!=o.Local.Shortcut;
@@ -420,6 +423,7 @@ namespace QuickGloss
             Shutdown();
         }
         protected override void OnExit(ExitEventArgs e) {
+            readerLogin.End();
             PlanAccess.Recovered-=SubscriptionReady;
             priceTimer.Stop();
             if(documents!=null) documents.Shutdown();

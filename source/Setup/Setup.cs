@@ -12,7 +12,7 @@ using System.Windows.Forms;
 
 [assembly:AssemblyTitle("QuickGloss · 离线解压包")]
 [assembly:AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyInformationalVersion("2.0.0-beta2")]
+[assembly: AssemblyInformationalVersion("2.0.0-beta3")]
 [assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace QuickGloss.Distribution {
@@ -164,7 +164,7 @@ namespace QuickGloss.Distribution {
             using(var image=Image.FromStream(file)) logo.Image=new Bitmap(image);
             header.Controls.Add(logo);
             header.Controls.Add(new Label {Text="QuickGloss",Font=new Font(Font.FontFamily,15,FontStyle.Bold),AutoSize=true,Margin=new Padding(0,px(3),0,0)});
-            header.Controls.Add(new Label {Text="2.0.0-beta2",ForeColor=Color.FromArgb(132,99,70),AutoSize=true,Margin=new Padding(px(5),px(9),0,0)});
+            header.Controls.Add(new Label {Text="2.0.0-beta3",ForeColor=Color.FromArgb(132,99,70),AutoSize=true,Margin=new Padding(px(5),px(9),0,0)});
             area.Controls.Add(header,0,0);area.SetColumnSpan(header,2);
             state.MaximumSize=new Size(px(430),0);state.Margin=new Padding(0,px(4),0,px(12));
             area.Controls.Add(state,0,1);area.SetColumnSpan(state,2);
@@ -230,7 +230,7 @@ namespace QuickGloss.Distribution {
             };
         }
         static string Suggest(string parent) {
-            string first=Path.Combine(parent,"QuickGloss-2.0.0-beta2"),path=first;
+            string first=Path.Combine(parent,"QuickGloss-2.0.0-beta3"),path=first;
             for(int n=2;Directory.Exists(path) || File.Exists(path);n++) path=first+" ("+n+")";
             return path;
         }

@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 
@@ -54,8 +55,9 @@ namespace QuickGloss {
         Uri accessAddress;
         Border access;
         BrowserSession browserSession;
-        void InitBrowser() {
-            browserSession=new BrowserSession(Window);
+        void InitBrowser(BrowserSession session) {
+            browserSession=session??new BrowserSession();
+            if(session==null) Window.Closed+=delegate { browserSession.End(); };
             access=Find<Border>("Access");
             Btn("Browser").Click+=delegate {
                 if(String.IsNullOrWhiteSpace(url.Text)) { ShowAccess(null,null); return; }
@@ -109,14 +111,18 @@ namespace QuickGloss {
             Btn("OpenSession").Visibility=Visible(CanRetainLogin);
             var hint=Label("SessionHint");
             hint.Visibility=Visible(accessAddress!=null);
-            hint.Text=CanRetainLogin?"保留登录会在本机保存网站数据和浏览记录。是否保存密码由你确认。":
+            hint.Text=CanRetainLogin?"保留登录会在本机保存网站数据和浏览记录。是否保存密码由你确认。\nQuickGloss 在托盘运行时，关闭阅读窗口后仍可沿用登录，直至网站要求重新验证。":
                 options.Local.Private?"隐私模式已开启。内置浏览器仅使用私密窗口，不会保留登录。":
                 "如需保留登录，请使用 HTTPS 网址。";
         }
+        internal ImportBrowser CreateBrowser(bool retainLogin) {
+            if(accessAddress==null || loading!=null || (retainLogin && !CanRetainLogin)) return null;
+            return new ImportBrowser(Window,accessAddress,retainLogin?browserSession:null);
+        }
         void StartBrowser(bool retainLogin) {
-            if(accessAddress==null || loading!=null || (retainLogin && !CanRetainLogin)) return;
             try {
-                var browser=new ImportBrowser(Window,accessAddress,retainLogin?browserSession:null);
+                var browser=CreateBrowser(retainLogin);
+                if(browser==null) return;
                 browser.Window.ShowDialog();
                 if(browser.Result!=null) {
                     if(browser.Result.ArticleUrl!=null) url.Text=browser.Result.ArticleUrl.AbsoluteUri;
@@ -126,31 +132,41 @@ namespace QuickGloss {
         }
     }
 
-    // Closing the last WebView ends even a non-private browser's session
-    // cookies. Keep a blank controller (no article, login page or scripts)
-    // until the reader closes, without copying cookies or changing expiry.
+    // Closing the last WebView ends session cookies. The tray app owns a
+    // blank controller on its own hidden HWND, never a reader or article.
+    // WebView2 alone manages cookies and their original expiration times.
     internal sealed class BrowserSession {
-        readonly Window reader;
+        HwndSource host;
         CoreWebView2Controller anchor;
         int generation;
-        internal BrowserSession(Window reader) {
-            this.reader=reader;
-            reader.Closed+=delegate { End(); };
-        }
         internal async Task KeepAlive(CoreWebView2Environment environment,CoreWebView2ControllerOptions options) {
             if(anchor!=null) return;
             int id=generation;
-            var handle=new System.Windows.Interop.WindowInteropHelper(reader).Handle;
-            var controller=await environment.CreateCoreWebView2ControllerAsync(handle,options);
-            if(id!=generation || anchor!=null) { controller.Close(); return; }
-            controller.IsVisible=false;
-            anchor=controller;
+            var window=new HwndSource(new HwndSourceParameters("QuickGloss reader login"){WindowStyle=0,Width=1,Height=1});
+            CoreWebView2Controller controller=null;
+            try {
+                controller=await environment.CreateCoreWebView2ControllerAsync(window.Handle,options);
+                if(id!=generation) throw new OperationCanceledException();
+                if(anchor!=null) return;
+                controller.IsVisible=false;
+                host=window;
+                anchor=controller;
+            } finally {
+                if(host!=window) {
+                    try { if(controller!=null) controller.Close(); }
+                    finally { window.Dispose(); }
+                }
+            }
         }
         internal void End() {
             generation++;
             if(anchor==null) return;
-            anchor.Close();
+            var controller=anchor;
             anchor=null;
+            var window=host;
+            host=null;
+            try { controller.Close(); }
+            finally { window.Dispose(); }
         }
     }
 

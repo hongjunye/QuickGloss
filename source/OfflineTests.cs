@@ -731,7 +731,7 @@ namespace QuickGloss {
                 return successes==attempts && attempts>0?0:1;
             }
             if(args.Length>1 && args[1]=="bundle") {
-                var release=Environment.GetEnvironmentVariable("QG_VERIFY_SIDECARS")??Path.Combine(project,"..","packages","v200-beta2");
+                var release=Environment.GetEnvironmentVariable("QG_VERIFY_SIDECARS")??Path.Combine(project,"..","packages","v200-beta3");
                 var version=Releases.Current.ToString(3);
                 var server=new UpdateServer {target=Releases.Root+"tag/v"+version,version=version,
                     checksum=File.ReadAllText(Path.Combine(release,Releases.Package+".sha256")),

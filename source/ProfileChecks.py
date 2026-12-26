@@ -100,8 +100,12 @@ def beta_check(prior,updated,folder,revision2=False,published=False):
     """Verify v2 coexistence within the same Windows user using dummy data."""
     legacy="c8a994c67208782f8652f1bf9e962b5fde95d8be05ac0816bd7e9c8d5899e398"
     if revision2:legacy="dfb9ef1b23bfc36a3b01ff0b0771702fed3b3bbf2549cefe33302f7835d533a8"
-    if published:legacy="c89448859825680452f5a1ec6b9fe2b91db125731dc5ab68134024b8d7bc9e3f"
-    if digest(prior)!=legacy:raise ValueError("Expected the pinned prior beta1 ZIP")
+    if published:
+        versions={"c89448859825680452f5a1ec6b9fe2b91db125731dc5ab68134024b8d7bc9e3f":"beta1",
+                  "c3b0bf84822dc1fa7d4d59f07d31cb517fb5534816f08166c8bdbf09e190dbb3":"beta2"}
+        legacy=digest(prior)
+        if legacy not in versions:raise ValueError("Expected a published Beta 1 or Beta 2 ZIP")
+    elif digest(prior)!=legacy:raise ValueError("Expected the pinned prior beta1 ZIP")
     result=dict(original=legacy,archive=digest(updated),profiles=12,checks=[])
     with tempfile.TemporaryDirectory(prefix="QG-BetaProfile-") as temp:
         root=Path(temp)
@@ -119,7 +123,7 @@ def beta_check(prior,updated,folder,revision2=False,published=False):
             if originals!=old:raise RuntimeError("v1 file changed in beta test")
             if phase=="beta-upgrade":fresh=settings
             if phase=="beta-rollback" and fresh!=settings:raise RuntimeError("v2 file changed during read")
-    name="published-beta1" if published else "revision2" if revision2 else "beta"
+    name="published-"+versions[legacy] if published else "revision2" if revision2 else "beta"
     (folder/(name+"-roundtrip.json")).write_text(json.dumps(result,indent=2)+"\n",encoding="utf8")
 
 if __name__=="__main__":
@@ -130,7 +134,7 @@ if __name__=="__main__":
     parser.add_argument("--stable-from",type=Path,help="Original published v1.20.2 Windows archive")
     parser.add_argument("--beta-from",type=Path,help="Optional original beta1 Windows archive")
     parser.add_argument("--revision2-from",type=Path,help="Optional beta1 revision 2 Windows archive")
-    parser.add_argument("--published-beta-from",type=Path,help="Published v2.0.0-beta1 Windows archive")
+    parser.add_argument("--published-beta-from",type=Path,action="append",default=[],help="Published Beta 1 or Beta 2 Windows archive (repeatable)")
     args=parser.parse_args()
     if not re.fullmatch("[A-Za-z0-9_-]+",args.round):parser.error("invalid round name")
     path=src/"lib"/"140"/args.round
@@ -139,4 +143,4 @@ if __name__=="__main__":
     if args.stable_from:stable_check(args.stable_from,args.current,path)
     if args.beta_from:beta_check(args.beta_from,args.current,path)
     if args.revision2_from:beta_check(args.revision2_from,args.current,path,True)
-    if args.published_beta_from:beta_check(args.published_beta_from,args.current,path,published=True)
+    for prior in args.published_beta_from:beta_check(prior,args.current,path,published=True)

@@ -29,7 +29,8 @@ namespace QuickGloss {
         TextBlock Label(string name) { return Find<TextBlock>(name); }
         static Visibility Visible(bool show) { return show?Visibility.Visible:Visibility.Collapsed; }
 
-        internal DocumentReader(TranslationClient client,Options saved,bool isPaused,Action settings,FavoriteStore store=null) {
+        internal DocumentReader(TranslationClient client,Options saved,bool isPaused,Action settings,FavoriteStore store=null,
+                                BrowserSession session=null) {
             favorites=store??new FavoriteStore();
             history=ReadingHistory.Load(favorites.PreferencesPath);
             api=client;
@@ -40,7 +41,7 @@ namespace QuickGloss {
             wheel=new SmoothWheel(scroll,()=>WheelPane(scroll),MoveFrame);
             view=Btn("View"); translate=Btn("TranslatePage"); all=Btn("TranslateAll"); stop=Btn("Stop");
             InitArticleView();
-            InitBrowser();
+            InitBrowser(session);
             InitPdfSync();
             InitSelection(settings); InitTerminology(); InitJoin();
             InitSplit();

@@ -21,7 +21,7 @@ meta = runpy.run_path(str(root / "babeldoc/assets/embedding_assets_metadata.py")
 files = []
 
 def fetch(url):
-    with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"QuickGloss/2.0.0-beta2"}),timeout=90) as r:
+    with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"QuickGloss/2.0.0-beta3"}),timeout=90) as r:
         return r.read()
 
 def add(name,path,url,sha,kind,license):

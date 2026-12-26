@@ -47,7 +47,7 @@ namespace QuickGloss {
             if(String.IsNullOrEmpty(expected) || !String.Equals(BabelRuntime.Digest(program),expected,StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Missing or wrong release executable digest");
             Check(System.Reflection.AssemblyName.GetAssemblyName(program).Version==new Version(2,0,0,0) &&
-                System.Diagnostics.FileVersionInfo.GetVersionInfo(program).ProductVersion=="2.0.0-beta2",
+                System.Diagnostics.FileVersionInfo.GetVersionInfo(program).ProductVersion=="2.0.0-beta3",
                 "release executable version matches the distribution");
             foreach(var direction in new[]{"en-zh","zh-en"}) {
                 bool chinese=direction=="en-zh";

@@ -77,7 +77,7 @@ ECDICT 两处勘误按基础版 CSV 去掉表头后的记录号列出。扩展�
 
 QuickGloss 主程序保留仓库原有的 MITNC-1.0 许可。目录内有独立权利声明的资源不因与主程序同包而改用该许可。MPL 组件的源文件由上游提供，见上述版本和下载记录，QuickGloss 未改动原生库。提交再分发前应保留源代码获取方式、原许可及署名。NAER 数据注明提供机关和简繁、地区用词等加工情况。Wikidata 的 CC0 仅涵盖所取结构化标签。药品名称、品牌及原始公开资料的权利归属按各自来源处理。
 
-独立进程和 JSON 管道用于隔离依赖及文本传递，不能单凭这一设计认定组合分发符合 AGPL。主程序的附加许可限制不能覆盖 AGPL 程序。公开再分发或提供网络服务前应核定作品边界、对应源码提供义务及商业许可需求。本版提供[适配器源码与许可](https://github.com/hongjunye/QuickGloss/tree/v2.0.0-beta2/source/bridge)和[完整源码包](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta2/QuickGloss-2.0.0-beta2-Source.zip)。
+独立进程和 JSON 管道用于隔离依赖及文本传递，不能单凭这一设计认定组合分发符合 AGPL。主程序的附加许可限制不能覆盖 AGPL 程序。公开再分发或提供网络服务前应核定作品边界、对应源码提供义务及商业许可需求。本版提供[适配器源码与许可](https://github.com/hongjunye/QuickGloss/tree/v2.0.0-beta3/source/bridge)和[完整源码包](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta3/QuickGloss-2.0.0-beta3-Source.zip)。
 
 ## 图片表格识别
 

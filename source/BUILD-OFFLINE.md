@@ -1,39 +1,39 @@
-# 在 Windows x64 构建和验证 QuickGloss 2.0.0-beta2
+# 在 Windows x64 构建和验证 QuickGloss 2.0.0-beta3
 
 在新的项目目录中解压源码。以下命令从含有 `source` 的仓库根目录运行。在 Windows 10 x64、.NET Framework 4.8、Windows PowerShell 5.1、CPython 3.12.16 x64 上验证。WebView2 用于网页阅读和部分测试。完整包用户不需要安装 Python、编译器或模型工具。
 
 ## 从本次交付复建
 
-如果要复建程序，下载[便携 ZIP](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta2/QuickGloss-2.0.0-beta2-Windows.zip) 和[对应的校验文件](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta2/QuickGloss-2.0.0-beta2-Windows.zip.sha256)。仅安装 QuickGloss 时，下载 [Windows 自解压包](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta2/QuickGloss-2.0.0-beta2-Windows-Compact.exe) 即可。程序恢复词库和 Mozilla 资源时会用到原始发布地址，移动主下载入口时应保留这些组件链接。
+如果要复建程序，下载[便携 ZIP](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta3/QuickGloss-2.0.0-beta3-Windows.zip) 和[对应的校验文件](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta3/QuickGloss-2.0.0-beta3-Windows.zip.sha256)。仅安装 QuickGloss 时，下载 [Windows 自解压包](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta3/QuickGloss-2.0.0-beta3-Windows-Compact.exe) 即可。程序恢复词库和 Mozilla 资源时会用到原始发布地址，移动主下载入口时应保留这些组件链接。
 
 把同版 Windows 便携 ZIP 和对应的 `.zip.sha256` 放在源码目录的上一级。校验值应与可信的交付记录相符。恢复脚本只提取受支持的资源文件，检查词库、Mozilla 及文档适配器，拒绝覆盖不同的本地资源。首次编译需要下载固定的 NuGet 依赖。
 
 ```powershell
 $env:PYTHONUTF8 = '1'
-python source/RestoreOffline.py ..\QuickGloss-2.0.0-beta2-Windows.zip
+python source/RestoreOffline.py ..\QuickGloss-2.0.0-beta3-Windows.zip
 .\source\Build.cmd
 python source/Package.py --preview ..\rebuilt
 ```
 
 - `Restore.cs` 按摘要校验 NuGet 包。`Build.cmd` 编译根目录的 `QuickGloss.exe`。可将这个程序和同版 `Resources` 放在一起运行。
-- `Package.py` 核对清单、原生模型及 OCR 文件，按清单收录资源，在带中文和空格的临时路径检查双向进程。指定 `--preview` 时只在指定目录内生成本轮发布件。省略该参数时在项目上一级生成完整目录和 ZIP，并在 `packages/v200-beta2` 准备分项更新资源。试制新版本优先使用不同的输出目录。不要覆盖旧版本。
-- `python source/SourceBundle.py --output ..\source-check --verify ..\QuickGloss-2.0.0-beta2-Windows.zip` 在临时目录解压源码、恢复资源、重新编译打包并比较文件。传统 .NET 编译器每次会生成新的时间戳及模块标识。脚本先定位 PE 时间戳、唯一的元数据 GUID 和引用该标识的编译器生成类型名，仅在内存副本中去掉这三个可变字段，再比较完整程序摘要。其他文件逐字节比较。不要用这个归一化摘要校验下载，下载校验使用同名 .sha256 中的文件原始摘要。
+- `Package.py` 核对清单、原生模型及 OCR 文件，按清单收录资源，在带中文和空格的临时路径检查双向进程。指定 `--preview` 时只在指定目录内生成本轮发布件。省略该参数时在项目上一级生成完整目录和 ZIP，并在 `packages/v200-beta3` 准备分项更新资源。试制新版本优先使用不同的输出目录。不要覆盖旧版本。
+- `python source/SourceBundle.py --output ..\source-check --verify ..\QuickGloss-2.0.0-beta3-Windows.zip` 在临时目录解压源码、恢复资源、重新编译打包并比较文件。传统 .NET 编译器每次会生成新的时间戳及模块标识。脚本先定位 PE 时间戳、唯一的元数据 GUID 和引用该标识的编译器生成类型名，仅在内存副本中去掉这三个可变字段，再比较完整程序摘要。其他文件逐字节比较。不要用这个归一化摘要校验下载，下载校验使用同名 .sha256 中的文件原始摘要。
 - [安装包构建及校验](Setup/README.md)包括独立完整包和从 1.30.1 r15 提取相同资源的小型升级包。`QuickGloss-Windows.zip` 用于旧更新器替换 EXE。资源缺失时使用完整包。分项下载依赖实际对外发布的版本资源。本地构建不会上传。
 
 ## 复核公开的 Beta
 
-在[发布页](https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta2)下载完整源码 ZIP、Windows ZIP 和该 ZIP 的同名 .sha256。请先核对每个下载和 SHA256SUMS.txt。复建时不要让编辑器改写资源、许可、解码器或项目源码的换行符。程序资源依赖字节摘要。
+在[发布页](https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta3)下载完整源码 ZIP、Windows ZIP 和该 ZIP 的同名 .sha256。请先核对每个下载和 SHA256SUMS.txt。复建时不要让编辑器改写资源、许可、解码器或项目源码的换行符。程序资源依赖字节摘要。
 
 ~~~powershell
-$archive = '..\QuickGloss-2.0.0-beta2-Windows.zip'
+$archive = '..\QuickGloss-2.0.0-beta3-Windows.zip'
 Get-FileHash -Algorithm SHA256 $archive
 python source/SourceBundle.py --output ..\source-check --verify $archive
-python source/PublicGuide.py ..\QuickGloss-2.0.0-beta2-Guide.html
+python source/PublicGuide.py ..\QuickGloss-2.0.0-beta3-Guide.html
 ~~~
 
 图文指南的 Markdown 也是截图清单。生成 HTML 时会内嵌全部截图，无需远程脚本、字体或图像。加上 `--text README.txt` 可同时生成 Windows 包内的精简文字帮助。独立恢复包的源数据与程序内置包相同，额外附带声明和许可。更新许可或资源说明时，请用 `python source/PublicAssets.py` 重新计算下载包的长度与摘要，再编译主程序。独立适配器用 `python source/BridgeAssets.py` 刷新。
 
-安装器构建和校验详见 [Setup/README.md](Setup/README.md)。如保留了可信的旧版存档，还可以用合成数据检查加密配置从旧版读入、新版写入和旧版回读。`--stable-from` 是可选参数，接受原始 1.20.2 的 Windows ZIP。如需测试已发布的 Beta 1 升级和回退，请在 ProfileChecks.py 的命令末尾加上 `--published-beta-from ..\QuickGloss-2.0.0-beta1-Windows.zip`。各轮输出目录请使用新的名称。
+安装器构建和校验详见 [Setup/README.md](Setup/README.md)。如保留了可信的旧版存档，还可以用合成数据检查加密配置从旧版读入、新版写入和旧版回读。`--stable-from` 是可选参数，接受原始 1.20.2 的 Windows ZIP。如需测试已发布的 Beta 1 或 Beta 2 升级和回退，请在 ProfileChecks.py 的命令末尾加上 `--published-beta-from ..\QuickGloss-2.0.0-beta2-Windows.zip`。如需同时验证两版，可重复使用该参数并分别指定两个 ZIP。各轮输出目录请使用新的名称。
 
 ~~~powershell
 $old = '..\QuickGloss-1.30.1-Windows-r15.zip'
@@ -72,7 +72,7 @@ python source/Package.py --preview ..\data-rebuild
 
 ```powershell
 python -m pip install reportlab pillow psutil numpy regex sacrebleu==2.5.1 lxml==6.1.1
-python source/TestInputs.py --download --seed --bench --index source/lib/QuickGloss-2.0.0-beta2.qgsources
+python source/TestInputs.py --download --seed --bench --index source/lib/QuickGloss-2.0.0-beta3.qgsources
 python source/CheckBuild.py --round install gethy getextra getdocs
 python source/CheckBuild.py --round component-check components localparts directparts transfer transfer-python
 python source/CheckBuild.py --round compatible-check compat-session
@@ -119,13 +119,13 @@ python source/PairedFixtures.py --folder source/lib/140/paired --live
 
 ## 复用本机组件归档
 
-执行 `python source/TestInputs.py --index ../QuickGloss-2.0.0-beta2.qgsources` 会验证工作目录中 232 个归档和资源，生成一份指向它们的相对路径索引。它不会复制归档。目标目录需要存在且包含所有输入，已有同名文件内容不一致时会停止。文件的首行是 `QuickGloss local components 1`。后续行包含 64 位十六进制 SHA-256、一个制表符和用正斜杠分隔的相对路径。索引不含网址。
+执行 `python source/TestInputs.py --index ../QuickGloss-2.0.0-beta3.qgsources` 会验证工作目录中 232 个归档和资源，生成一份指向它们的相对路径索引。它不会复制归档。目标目录需要存在且包含所有输入，已有同名文件内容不一致时会停止。文件的首行是 `QuickGloss local components 1`。后续行包含 64 位十六进制 SHA-256、一个制表符和用正斜杠分隔的相对路径。索引不含网址。
 
 如需在另一台自己的离线电脑使用，可执行 `python source/TestInputs.py --media D:/QuickGlossParts --only balanced documents`，把均衡模型、CPU 推理库及文档组件复制到一个新目录，并重新校验。可选值为 `balanced`、`dictionary`、`documents`，省略 `--only` 则复制全部约 2 GB。加 `--download` 可先联网取得所选缺失文件。完成后复制整个目录，在组件安装窗口拖入其中的索引。不要单独复制索引。导出只包括官方组件清单内的文件和安装索引，不带用户的设置或资料。
 
 启动软件不会搜索本机磁盘。打开安装窗口时，程序只在应用目录和上一级查找上述文件名，支持拖入其他目录中的 `.qgsources`。本机安装仅使用索引所在目录下的普通本地文件，拒绝网络路径、重解析点、上级目录、备用数据流和不匹配的文件。程序内的清单决定可安装的资源、版本、目标位置、长度及 SHA-256。校验成功后才替换原来的部分下载，安装失败不自动回退到网络。此索引适用于本机，另行复制原始归档前请先核对各组件的许可。
 
-`localparts` 在隔离目录中禁用组件 URL，检查损坏、取消、安装、查询与卸载。默认读取 `source/lib/QuickGloss-2.0.0-beta2.qgsources`，可通过 `QG_LOCAL_SOURCE_INDEX` 指定其他绝对路径。`directparts` 在另一临时目录关闭联网地址，从 `lib/130/cpu.zip`、`lib/140/hy3.gguf` 和 `lib/130/ecd-extended.part`（拷贝成 ZIP 名称）单独安装，验证错误文件拒绝、暂停字节保留、分开补齐运行库和模型、扩展词典查询和卸载。原始文件位置由 `TestInputs.py` 准备。`transfer` 和 `transfer-python` 分别测试真实 HTTPS 运行库和嵌入式 Python 包的暂停、恢复和后台下载。`fetch-document` 使用独立的 `source/lib/140/network-document` 执行完整 BabelDOC 下载，重跑时会继续已完成的部分。
+`localparts` 在隔离目录中禁用组件 URL，检查损坏、取消、安装、查询与卸载。默认读取 `source/lib/QuickGloss-2.0.0-beta3.qgsources`，可通过 `QG_LOCAL_SOURCE_INDEX` 指定其他绝对路径。`directparts` 在另一临时目录关闭联网地址，从 `lib/130/cpu.zip`、`lib/140/hy3.gguf` 和 `lib/130/ecd-extended.part`（拷贝成 ZIP 名称）单独安装，验证错误文件拒绝、暂停字节保留、分开补齐运行库和模型、扩展词典查询和卸载。原始文件位置由 `TestInputs.py` 准备。`transfer` 和 `transfer-python` 分别测试真实 HTTPS 运行库和嵌入式 Python 包的暂停、恢复和后台下载。`fetch-document` 使用独立的 `source/lib/140/network-document` 执行完整 BabelDOC 下载，重跑时会继续已完成的部分。
 
 ## 前台手动复测
 

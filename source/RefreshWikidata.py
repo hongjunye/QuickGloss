@@ -16,7 +16,7 @@ def fetch(prop, refresh):
     file = cache / (prop + ".json")
     if refresh or not file.exists():
         request = urllib.request.Request(endpoint + "?" + urllib.parse.urlencode({"format":"json","query":template % prop}),
-             headers={"User-Agent":"QuickGloss/2.0.0-beta2 (https://github.com/hongjunye/QuickGloss; terminology snapshot)",
+             headers={"User-Agent":"QuickGloss/2.0.0-beta3 (https://github.com/hongjunye/QuickGloss; terminology snapshot)",
                       "Accept":"application/sparql-results+json"})
         with urllib.request.urlopen(request, timeout=100) as stream:
             records = json.load(stream)["results"]["bindings"]

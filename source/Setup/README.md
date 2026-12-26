@@ -7,7 +7,7 @@
 在项目根运行 `source\Build.cmd` 和 `python source/Package.py`。下面假设已经生成便携 ZIP 和相邻的 `.sha256`。脚本拒绝覆盖已有安装包。试制其他版本时可以将 `Package.py --preview` 指向新目录，后续命令使用那个目录的 ZIP。
 
 ```powershell
-$zip = '..\QuickGloss-2.0.0-beta2-Windows.zip'
+$zip = '..\QuickGloss-2.0.0-beta3-Windows.zip'
 $old = '..\QuickGloss-1.30.1-Windows-r15.zip'
 python source/FilterChecks.py
 python source/OcrChecks.py --round ocr-storage
