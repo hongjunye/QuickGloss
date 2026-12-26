@@ -43,9 +43,9 @@
 
 ## 看到 affinity，查一下就接着读
 
-划词浮窗先给出「亲和力」等专业释义。想听发音、看音标或通用解释，点「展开」。
+在[这篇论文](https://doi.org/10.1080/07853890.2025.2606565)里选中 **affinity**，点一下旁边的橙色图标，就能看到「亲和力」等专业释义。
 
-![同一个 affinity 词条的简明卡片和展开卡片](docs/images/showcase/word.webp)
+![在 Annals of Medicine 原文上查 affinity，默认精简卡片只展示专业释义](docs/images/showcase/word.webp)
 
 单词和固定短语先查本地词典，命中就不再请求翻译模型。内置 ECDICT 基础版、QuickGloss 和 Wikidata 生物医学词典，以及 NAER 的医学、药学、生命科学和两岸医学词典。你可以调整顺序，或优先使用大陆常用译名。
 
@@ -63,7 +63,7 @@
 | 均衡 | 对照阅读和文档翻译默认用这一档。下载 Hy-MT3-1.8B Q4_K_M（约 1.35 GB）和 CPU 运行库（约 28 MB），之后可离线使用。此版暂未启用 GPU。 |
 | 云端 | 在主窗口登录 ChatGPT 订阅，或选择 OpenAI、DeepSeek、自定义 API 并配置密钥。支持快速模式的模型旁有闪电，空心表示标准，橙色表示快速。 |
 
-**订阅额度用完会暂停，不会自动切到付费 API。** 如果已经保存了密钥，手动选相应的服务商和模型，保存即可。只想换一段的模型，可以右键点这一段的「译」。
+如果已经保存了密钥，手动选相应的服务商和模型，保存即可。只想换一段的模型，可以右键点这一段的「译」。
 
 ## 原版 PDF 和分段对照
 
@@ -73,11 +73,11 @@
 
 [图文指南](docs/guide.md)里还有第 7 页的表格、第 11 页的图注，以及收藏、标记和导出的步骤。
 
-## 想把译文带走？
+## 把译文打印出来
 
 **保存读过的段落**　按 **Ctrl+E** 导出，已有译文会按 A4 重新排版。未翻译的段落不会自动补译。也可以存成 `.qgloss`，下次打开接着读。
 
-**做一份双语 PDF**　打开「文档翻译」，按提示安装可选组件 BabelDOC。一次可以拖入几份文件。页码填 `1,3-5` 就只翻第 1、3、4、5 页，留空翻全文。默认输出双语 PDF，也可以只要译文。
+**做一份双语 PDF**　打开「文档翻译」，按提示安装可选组件 BabelDOC。一次可以拖入几份文件。页码填 `1,3-5` 就只翻第 1、3、4、5 页，留空翻全文。选「双语对照」或只输出译文。翻好后打开生成的 PDF，按 **Ctrl+P** 打印。
 
 <p align="center">
   <img src="docs/images/v2/queue.png" width="53%" alt="选择 PDF、引擎、页码和输出目录">
@@ -99,14 +99,14 @@
 
 ## 源码与许可
 
-[发布说明](RELEASE-2.0.0-beta1.md) · [图文指南](docs/guide.md) · [随版离线指南](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Guide.html) · [验证记录](docs/verification.md) · [构建说明](source/BUILD-OFFLINE.md) · [原版源码包](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Source.zip)
+[发布说明](https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta1-windows) · [图文指南](docs/guide.md) · [随版离线指南](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Guide.html) · [验证记录](docs/verification.md) · [构建说明](source/BUILD-OFFLINE.md) · [原版源码包](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Source.zip)
 
 QuickGloss 自有代码保留 [MITNC-1.0](LICENSE)。第三方代码和资源保留各自的许可及署名。请阅读[第三方声明](ThirdParty.txt)、[词典和模型来源](source/Resources.md)、[独立 PDF 适配器源码和许可](source/bridge)和[文档组件说明](source/Babel.notices.md)。
 
-**论文示例**　[JCI Insight 图 4](https://doi.org/10.1172/jci.insight.195917) © 2026 Steve D. Guzman et al.，以及 [PLOS Medicine 论文](https://doi.org/10.1371/journal.pmed.1004841) © 2025 Miguel Á. González-Gay et al.，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 节选、重排，添加机译或高亮。截图保留模型原始译文，账号和路径为演示数据。
+**论文示例**　[Annals of Medicine 划词选段](https://doi.org/10.1080/07853890.2025.2606565) © 2025 Miyuki Niisato et al.，[JCI Insight 图 4](https://doi.org/10.1172/jci.insight.195917) © 2026 Steve D. Guzman et al.，以及 [PLOS Medicine 论文](https://doi.org/10.1371/journal.pmed.1004841) © 2025 Miguel Á. González-Gay et al.，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 节选、重排，添加机译或高亮。截图保留模型原始译文，账号和路径为演示数据。划词、主窗口和文档翻译示例使用程序的半透明界面，背景按展示尺寸重新排版并模拟了系统模糊效果。
 
 ## English
 
 [Download QuickGloss for Windows x64](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1-windows/QuickGloss-2.0.0-beta1-Windows-Compact.exe) · [English quick start](docs/guide.md#english) · [Build from source](source/BUILD-OFFLINE.md)
 
-QuickGloss translates between English and Chinese on Windows. Select a word for an offline definition, read a paper with the translation next to each paragraph, or export a bilingual PDF. The download includes dictionaries and the fast offline engine. Choose a separate engine for each workflow. If your ChatGPT subscription runs out of usage, translation pauses until you choose how to continue.
+QuickGloss translates between English and Chinese on Windows. Select a word for an offline definition, read a paper with the translation next to each paragraph, or export a bilingual PDF. The download includes dictionaries and the fast offline engine. Choose a separate engine for each workflow.

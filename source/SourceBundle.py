@@ -80,6 +80,8 @@ def comparable_program(image):
 def source_files():
     for name in top: yield repo/name
     yield from guide_files()
+    # Retain the original expanded-card capture for the archive only.
+    yield repo/"docs"/"images"/"v2"/"expanded.png"
     # Only the final README artwork belongs in the source release.
     for name in ("cover.webp", "download.png", "models.webp", "word.webp"):
         yield repo/"docs"/"images"/"showcase"/name

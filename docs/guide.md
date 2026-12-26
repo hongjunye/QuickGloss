@@ -8,7 +8,7 @@
 
 想试试对照阅读，打开[这篇 PLOS Medicine 文章](https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1004841)就行。下面用它演示怎么读网页和 PDF。
 
-**[下载 Windows 版（.exe，96.8 MiB）](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Windows-Compact.exe)**　[English](#english)
+**[下载 Windows 版（.exe，96.8 MiB）](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1-windows/QuickGloss-2.0.0-beta1-Windows-Compact.exe)**　[English](#english)
 
 ## 01　安装和升级
 
@@ -40,7 +40,7 @@
 
 查一个词，默认只显示几条释义。想多看一点，点左下角的「展开」。如果没有专业释义，会直接显示通用释义。
 
-<img src="images/v2/word.png" alt="收起时只看释义" width="360"> <img src="images/v2/expanded.png" alt="展开后可看音标和通用释义" width="360">
+<img src="images/v2/word.png" alt="选中 affinity 后，默认显示精简释义" width="588">
 
 想每次都看音标，在主窗口勾选「音标」即可。「发音」和「通用释义」也可以单独勾选。朗读用的是电脑上安装的语音。
 
@@ -111,7 +111,7 @@
 
 登录成功却选不到模型？先点「刷新」。如果浏览器里刚才只确认了身份，还得允许 QuickGloss 使用订阅。不同账户和工作区能选的模型可能不一样。
 
-点「管理用量」可以查看已用额度。翻译会消耗订阅额度或你允许使用的点数。**额度用完，任务就会暂停，不会自动改用付费 API。** 可以等额度恢复，也可以手动换成均衡或 API。
+点「管理用量」可以查看已用额度。切换账号或模型后，点「保存设置」。
 
 <img src="images/v2/limit.png" alt="暂时不想换模型，点「稍后再试」" width="450">
 
@@ -235,16 +235,16 @@
 
 <img src="images/10-export.png" alt="想保留论文原来的分栏和图表位置，改用下一节的「文档翻译」" width="1050">
 
-## 10　把 PDF 翻好再打印
+## 10　把译文打印出来
 
 要给组会印几页双语材料，打开「文档翻译」。主窗口和托盘里都有这个入口。习惯右键打开文件，也可以在「基础设置」里打开 PDF 右键菜单。
 
 1. 把 PDF 拖进来。一次可以放好几份。第一次用，按提示装好 BabelDOC。
 2. 选翻译引擎、方向和输出文件夹。默认出一份双语对照 PDF，也可以只要译文，或两份都要。
-3. 只想印刚才看的三页，在「页码」里填 `3,7,11`。连续几页可以写成 `3-5`。留空会翻译全文。放了多个文件时，每份都按这个范围处理。
+3. 在「页码」里填 `1,3-5`，就会翻译第 1、3、4、5 页。留空会翻译全文。放了多个文件时，每份都按这个范围处理。
 4. 用本地模型，点「开始翻译」。用云端，先点「预估用量」，看过页数、模型和用量再确认。
 
-<img src="images/v2/queue.png" alt="默认生成双语对照 PDF，试译一两页可以先看看排版" width="605">
+<img src="images/v2/queue.png" alt="页码填 1,3-5，导出第 1、3、4、5 页的双语 PDF" width="605">
 
 在这里换模型，只对当前窗口生效。以后也想用它，点右下方的「设为默认模型」。
 
@@ -271,6 +271,8 @@ OpenAI 和 DeepSeek 的参考单价由程序读取。默认每 7 天更新一次
 <img src="images/v2/review.png" alt="按提示回到原句，检查漏掉的数字和统计量" width="559">
 
 程序能提示一部分可疑的地方，也可能把意思相同的写法标出来。打印前最好再看一眼分栏、公式、图注和跨页表格。扫描件会尝试在本机识别，小数点、上下标和生僻符号尤其容易读错。加密、损坏或扫描质量很差的 PDF 可能打不开。
+
+核对后打开生成的 PDF，在阅读器里按 **Ctrl+P** 打印。
 
 ## 11　常见问题
 
@@ -304,6 +306,8 @@ OpenAI 和 DeepSeek 的参考单价由程序读取。默认每 7 天更新一次
 
 ## 12　示例和署名
 
+划词示例选自 Miyuki Niisato 等人的 [Annals of Medicine 论文](https://doi.org/10.1080/07853890.2025.2606565)（© 2025 作者），依 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 节选、重排并高亮。划词、主窗口和文档翻译的示意图使用程序本身的半透明界面，叠在论文背景上。毛玻璃效果会随 Windows 设置而变。
+
 网页和 PDF 分段示例用的是 Miguel Á. González-Gay 等人发表于 PLOS Medicine 的[系统性红斑狼疮研究](https://doi.org/10.1371/journal.pmed.1004841)。可以直接读[出版社网页](https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1004841)，下载[原始 PDF](https://journals.plos.org/plosmedicine/article/file?id=10.1371/journal.pmed.1004841&type=printable)，或查阅 [PubMed Central 存档](https://pmc.ncbi.nlm.nih.gov/articles/PMC12680241/)。
 
 论文 © 2025 González-Gay et al.，依 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 节选、重排，添加中文机译和高亮。网页摘要和图注用 ChatGPT 订阅的 GPT-6.3 Astra，PDF 分段引言用 OpenAI API 的 GPT-6 Luna 快速模式。两个模型翻译了同一批选段，图里保留了原始译文。中文翻译仅供演示，未经作者和期刊审定。账号、密钥状态、路径和部分提示用了演示数据。
@@ -318,7 +322,7 @@ QuickGloss 由 [@hongjunye](https://github.com/hongjunye) 开发，[OpenAI](http
 
 ### Try it with one word
 
-Download [QuickGloss for Windows x64](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Windows-Compact.exe). The .exe includes the offline dictionaries and the fast translation engine. Check the SHA-256 hash, extract everything into a new folder and run **QuickGloss.exe**. Select **affinity** in a browser and click the orange icon. A Chinese definition should appear, even offline.
+Download [QuickGloss for Windows x64](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1-windows/QuickGloss-2.0.0-beta1-Windows-Compact.exe). The .exe includes the offline dictionaries and the fast translation engine. Check the SHA-256 hash, extract everything into a new folder and run **QuickGloss.exe**. Select **affinity** in a browser and click the orange icon. A Chinese definition should appear, even offline.
 
 This unsigned beta runs on Windows 10 or 11 x64 with .NET Framework 4.8. The built-in browser and PDF export from the reader use Microsoft Edge WebView2. If you’re upgrading, exit the old copy from the tray first. Keep the old folder and back up `%LOCALAPPDATA%\QuickGloss`. Use the same Windows account so QuickGloss can import your saved settings.
 
@@ -334,6 +338,6 @@ To make a bilingual PDF that keeps the original layout, open **文档翻译** an
 
 The main window sets the default for selected text. In **基础设置**, pick separate defaults for the reader and PDF translation. Both start on Balanced, which uses the optional Hy-MT3 model on your CPU.
 
-Under **云端**, choose your ChatGPT subscription, OpenAI, DeepSeek or a custom API. An orange lightning bolt means Fast mode is on. When your subscription runs out, QuickGloss pauses. Switching to a paid API takes a separate decision. Cloud requests include the text and relevant terms. Use a local model for confidential files.
+Under **云端**, choose your ChatGPT subscription, OpenAI, DeepSeek or a custom API. An orange lightning bolt means Fast mode is on. Cloud requests include the text and relevant terms. Use a local model for confidential files.
 
-Screenshots show excerpts from [González-Gay et al., PLOS Medicine (2025)](https://doi.org/10.1371/journal.pmed.1004841), [Guzman et al., JCI Insight, Fig. 4](https://doi.org/10.1172/jci.insight.195917) and [Bae et al., Theranostics, Fig. 3](https://doi.org/10.7150/thno.98098) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with translations and highlights added.
+Screenshots show excerpts from [Niisato et al., Annals of Medicine (2025)](https://doi.org/10.1080/07853890.2025.2606565), [González-Gay et al., PLOS Medicine (2025)](https://doi.org/10.1371/journal.pmed.1004841), [Guzman et al., JCI Insight, Fig. 4](https://doi.org/10.1172/jci.insight.195917) and [Bae et al., Theranostics, Fig. 3](https://doi.org/10.7150/thno.98098) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with translations and highlights added.
