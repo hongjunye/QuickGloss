@@ -544,7 +544,7 @@
     </StackPanel>
    </Button>
    <Button Name="ReadTable" Visibility="Collapsed" Content="识表" Padding="8,4" Margin="0,0,4,0" ToolTip="查看本页原图，可框选表格并勾选 OCR"/>
-   <Button Name="Origin" Content="原网页 ↗" Visibility="Collapsed" Padding="8,4" ToolTip="在默认浏览器中打开原文，包括参考文献和补充资料"/>
+   <Button Name="Origin" Content="原网页 ↗" Visibility="Collapsed" Padding="8,4"/>
    <Button x:Name="Stop" DockPanel.Dock="Right" Content="停止" ToolTip="保留已完成的译文" Style="{StaticResource Accent}" Visibility="Collapsed" Padding="21,5"/>
    <Button x:Name="TranslatePage" DockPanel.Dock="Right" Style="{StaticResource Accent}" Padding="11,5" Content="翻译本页"/>
    <Button x:Name="ReadingTier" DockPanel.Dock="Right" Style="{StaticResource Outline}" Padding="7,4" Margin="0,0,4,0" AutomationProperties.Name="阅读翻译档位" Content="均衡 ⌄"/>
@@ -616,17 +616,19 @@
     </Canvas>
     <Border Name="Access" Grid.RowSpan="2" Grid.ColumnSpan="2" Background="White" CornerRadius="14" Visibility="Collapsed">
      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" VerticalAlignment="Center">
-      <StackPanel MaxWidth="510" Margin="26,18">
+      <StackPanel MaxWidth="544" Margin="26,18">
        <DockPanel>
         <Button DockPanel.Dock="Right" Name="DismissAccess" Content="返回阅读" Padding="10,4"/>
         <TextBlock Name="AccessTitle" FontWeight="SemiBold" FontSize="20" VerticalAlignment="Center" Text="浏览器导入"/>
        </DockPanel>
        <TextBlock Name="AccessSite" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,8,0,18"/>
-       <StackPanel Orientation="Horizontal">
-        <Button Name="OpenGate" Style="{StaticResource Accent}" Content="打开内置浏览器" Padding="15,8" ToolTip="验证或登录后，导入正文或 PDF"/>
+       <WrapPanel>
+        <Button Name="OpenSession" Style="{StaticResource Accent}" Content="保留登录并打开" Margin="0,0,9,0" Padding="15,8" ToolTip="用内置浏览器打开，使用本机已有的网站登录信息"/>
+        <Button Name="OpenGate" Style="{StaticResource Outline}" Content="私密打开" Padding="15,8" ToolTip="用私密窗口打开，不使用已保存的登录信息"/>
         <Button Name="External" Style="{StaticResource Outline}" Margin="9,0,0,0" Content="系统浏览器 ↗" Padding="15,8" ToolTip="用系统浏览器打开，复制正文后返回粘贴"/>
         <Button Name="PasteArticle" Content="粘贴正文" Style="{StaticResource Outline}" Margin="9,0,0,0" Padding="15,8" ToolTip="从剪贴板导入纯文字"/>
-       </StackPanel>
+       </WrapPanel>
+       <TextBlock Name="SessionHint" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,12,0,0"/>
       </StackPanel>
      </ScrollViewer>
     </Border>

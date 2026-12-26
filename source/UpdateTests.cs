@@ -116,7 +116,7 @@ namespace QuickGloss {
             var button=(Button)p.Window.FindName("Update");
             var label=(TextBlock)p.Window.FindName("UpdateStatus");
             Check(!p.UnsavedSettings() && (string)button.Content=="检查更新","settings initially ready for on-demand check");
-            Check(Releases.Label=="2.0.0-beta1" && Releases.NewerStable(new Version(2,0,0,0)) &&
+            Check(Releases.Label=="2.0.0-beta2" && Releases.NewerStable(new Version(2,0,0,0)) &&
                 !Releases.NewerStable(new Version(1,30,1,0)),"named beta offers its matching stable release only when published");
             var server=new UpdateServer {target=Releases.Root+"tag/v1.30.1"};
             p.RunUpdate(server).GetAwaiter().GetResult();

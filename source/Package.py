@@ -14,7 +14,7 @@ from zipfile import ZipFile, ZIP_STORED, ZIP_DEFLATED
 
 src = Path(__file__).resolve().parent
 repo = src.parent
-version = '2.0.0-beta1'
+version = '2.0.0-beta2'
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--revision', type=int, default=1, help='Separate local test bundle number')
 parser.add_argument('--preview', type=Path, help='Use a separate output directory for private package checks')
@@ -31,7 +31,7 @@ release.mkdir(exist_ok=True, parents=True)
 BridgeAssets.package(release)
 packs = repo / 'Resources' / 'Packs'
 cache = src / 'lib' / '130'
-files = [repo / f for f in ('QuickGloss.exe','LICENSE','README.txt','ThirdParty.txt','RELEASE-2.0.0-beta1.md')]
+files = [repo / f for f in ('QuickGloss.exe','LICENSE','README.txt','ThirdParty.txt','RELEASE-2.0.0-beta2.md')]
 notices = repo / 'Resources' / 'Notices'
 notices.mkdir(exist_ok=True,parents=True)
 BridgeAssets.install_readme(notices)

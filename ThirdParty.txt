@@ -9,7 +9,7 @@ CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
 Screenshots contain excerpts, reformatted text, charts, highlights and unofficial machine translations.
 These source materials retain their original license. No endorsement is implied.
 Original article and complete author list  https://pmc.ncbi.nlm.nih.gov/articles/PMC12680241/
-Independent PDF adapter  https://github.com/hongjunye/QuickGloss/tree/v2.0.0-beta1/source/bridge
+Independent PDF adapter  https://github.com/hongjunye/QuickGloss/tree/v2.0.0-beta2/source/bridge
 
 PdfPig 0.1.16, UglyToad  |  https://github.com/UglyToad/PdfPig
 Unmodified binary distribution under the Apache License 2.0
@@ -448,7 +448,7 @@ Only the native OCR libraries are loaded. The .NET wrapper is not bundled.
 
 ---------------------------------------------------------
 
-Optional document filter (2.0.0-beta1)
+Optional document filter (2.0.0-beta2)
 
 Resources/BabelBridge/pdf_stdio.py is editable source distributed separately
 under AGPL-3.0-only. Its license and protocol are in the same directory.

@@ -2,19 +2,19 @@
 
 🎉Read more. Translate less.
 
-**Windows 10 / 11 x64　·　中英互译　·　v2.0.0-beta1**
+**Windows 10 / 11 x64　·　中英互译　·　v2.0.0-beta2**
 
 在浏览器里选中 **affinity**，点一下旁边的橙色图标，就能看到「亲和力」。不用登录，也不用填密钥。
 
 想试试对照阅读，打开[这篇 PLOS Medicine 文章](https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1004841)就行。下面用它演示怎么读网页和 PDF。
 
-**[下载 Windows 版（.exe，96.8 MiB）](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1-windows/QuickGloss-2.0.0-beta1-Windows-Compact.exe)**　[English](#english)
+[下载 Windows 版（.exe，96.8 MiB）](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta2-windows/QuickGloss-2.0.0-beta2-Windows-Compact.exe)　[English](#english)
 
 ## 01　安装和升级
 
-双击下载好的 **QuickGloss-2.0.0-beta1-Windows-Compact.exe**，选一个新的文件夹。解压完成后，打开里面的 **QuickGloss.exe**。旁边的 **Resources** 也要留着。
+双击下载好的 **QuickGloss-2.0.0-beta2-Windows-Compact.exe**，选一个新的文件夹。解压完成后，打开里面的 **QuickGloss.exe**。旁边的 **Resources** 也要留着。
 
-只需下载上面这一个文件，词库和极速翻译都在里面。需要手动解压时，也可以选[完整 ZIP](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Windows.zip)。两个版本选一个就够了。
+只需下载上面这一个文件，词库和极速翻译都在里面。需要手动解压时，也可以选[完整 ZIP](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta2/QuickGloss-2.0.0-beta2-Windows.zip)。两个版本选一个就够了。
 
 关掉主窗口后，QuickGloss 还在运行。要改设置或者退出，到任务栏右下角找橙色图标。习惯用快捷键的话，可以在「基础设置」启用 **Ctrl+Alt+Q**，随时打开翻译设置。
 
@@ -32,7 +32,7 @@
 
 ### 运行前
 
-这个 Beta 还没签名。请从项目发布页下载，核对 [SHA-256](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/SHA256SUMS.txt)。以紧凑包为例，在下载目录打开 PowerShell，运行 `Get-FileHash .\QuickGloss-2.0.0-beta1-Windows-Compact.exe`。
+这个 Beta 还没签名。请从项目发布页下载，核对 [SHA-256](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta2/SHA256SUMS.txt)。以紧凑包为例，在下载目录打开 PowerShell，运行 `Get-FileHash .\QuickGloss-2.0.0-beta2-Windows-Compact.exe`。
 
 系统需要 .NET Framework 4.8。用内置浏览器或从阅读器导出 PDF，还需要 Microsoft Edge WebView2。
 
@@ -152,9 +152,17 @@
 
 ### 打开后只有登录页，怎么办？
 
-点「浏览器导入」。和平时一样登录出版社网站，等正文显示出来，点「导入正文」。想保留网页原来的样子，也可以试试「按 PDF 导入」。请只导入你有权访问的内容。
+点「浏览器导入」。在自己的电脑上，打开 HTTPS 网页时可以选「保留登录并打开」。内置浏览器会在本机保留网站数据和浏览记录。若浏览器提示保存密码，由你决定是否保存。共用电脑建议选「私密打开」。
 
 <img src="images/07-browser-import.png" alt="网页加载不全时，试试浏览器导入" width="958">
+
+### 在 Science 通过 CSTCloud 登录后，怎么回到文章？
+
+1. 把 Science 文章网址或 `https://doi.org/10.1126/…` 链接粘到「对照阅读」，点「打开网页」→「保留登录并打开」。如果打开了以前收藏的摘要，点「原网页」或「浏览器导入」。
+2. 在 Science 的机构登录中选择 **CSTCloud ID**，完成验证。若回到首页或仍只看到摘要，点内置浏览器上方的「返回原文」。这个按钮会用当前登录状态重新加载最初的文章。
+3. 确认网页已显示所需正文，再点「导入正文」或「按 PDF 导入」。请只导入你有权访问的内容。
+
+连续读多篇文章时，保持「对照阅读」窗口打开，每次都选「保留登录并打开」。登录有效期由网站决定。系统浏览器和内置浏览器各自登录。若仍看不到全文，可在系统浏览器里登录并打开同一篇文章，核对机构的订阅范围。
 
 ### 直接跳到结果或某张图
 
@@ -298,6 +306,8 @@ OpenAI 和 DeepSeek 的参考单价由程序读取。默认每 7 天更新一次
 
 在「基础设置」里勾选「隐私模式」，程序会停止新增翻译记忆和最近访问。旧记录要另外清。划词缓存只放在内存里，退出就清空，时长填 0 可以关掉。清空翻译记忆不会删掉自己的词条和收藏。
 
+开启隐私模式后，内置浏览器只能「私密打开」。要删除过去保留的网站数据，请在非隐私模式下选「保留登录并打开」，点窗口右下角的「清除登录数据」并确认。这会清除内置浏览器中所有网站的登录数据、保存的密码、浏览记录和缓存。系统浏览器和 QuickGloss 收藏不受影响。
+
 设置和个人数据放在 `%LOCALAPPDATA%\QuickGloss`。加密保存的密钥和订阅凭据受当前 Windows 账户保护。收藏、高亮、缓存和导出的文件可能直接含有原文。请别把整个数据目录发给别人。
 
 ### 发现一篇排版有问题的论文
@@ -316,13 +326,13 @@ OpenAI 和 DeepSeek 的参考单价由程序读取。默认每 7 天更新一次
 
 QuickGloss 由 [@hongjunye](https://github.com/hongjunye) 开发，[OpenAI](https://github.com/openai) 的 [@codex](https://github.com/codex) 协助编写代码、测试和这份指南。
 
-项目自有代码沿用 [MITNC-1.0](https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta1/LICENSE)。第三方代码、数据、字体和模型保留各自的许可。独立 PDF 适配脚本按 [AGPL-3.0-only](https://github.com/hongjunye/QuickGloss/tree/v2.0.0-beta1/source/bridge) 提供源码。另见[第三方声明](https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta1/ThirdParty.txt)和[资源清单](https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta1/source/Resources.md)。
+项目自有代码沿用 [MITNC-1.0](https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta2/LICENSE)。第三方代码、数据、字体和模型保留各自的许可。独立 PDF 适配脚本按 [AGPL-3.0-only](https://github.com/hongjunye/QuickGloss/tree/v2.0.0-beta2/source/bridge) 提供源码。另见[第三方声明](https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta2/ThirdParty.txt)和[资源清单](https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta2/source/Resources.md)。
 
 ## English
 
 ### Try it with one word
 
-Download [QuickGloss for Windows x64](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1-windows/QuickGloss-2.0.0-beta1-Windows-Compact.exe). The .exe includes the offline dictionaries and the fast translation engine. Check the SHA-256 hash, extract everything into a new folder and run **QuickGloss.exe**. Select **affinity** in a browser and click the orange icon. A Chinese definition should appear, even offline.
+Download [QuickGloss for Windows x64](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta2-windows/QuickGloss-2.0.0-beta2-Windows-Compact.exe). The .exe includes the offline dictionaries and the fast translation engine. Check the SHA-256 hash, extract everything into a new folder and run **QuickGloss.exe**. Select **affinity** in a browser and click the orange icon. A Chinese definition should appear, even offline.
 
 This unsigned beta runs on Windows 10 or 11 x64 with .NET Framework 4.8. The built-in browser and PDF export from the reader use Microsoft Edge WebView2. If you’re upgrading, exit the old copy from the tray first. Keep the old folder and back up `%LOCALAPPDATA%\QuickGloss`. Use the same Windows account so QuickGloss can import your saved settings.
 

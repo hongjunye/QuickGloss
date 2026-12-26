@@ -16,8 +16,8 @@ from PublicGuide import guide_files
 
 src=Path(__file__).resolve().parent
 repo=src.parent
-version="2.0.0-beta1"
-top=("LICENSE",".gitattributes",".gitignore","README.md","README.txt","ThirdParty.txt",f"RELEASE-{version}.md")
+version="2.0.0-beta2"
+top=("LICENSE",".gitattributes",".gitignore","README.md","README.txt","ThirdParty.txt","RELEASE-2.0.0-beta1.md",f"RELEASE-{version}.md")
 extensions={".cs",".py",".cmd",".md",".json",".tsv",".txt",".manifest",".js",".xaml",".html",".css"}
 
 def digest(p):

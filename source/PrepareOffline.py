@@ -27,7 +27,7 @@ def acquire(name, record):
                             "-Uri $env:QG_URL -OutFile $env:QG_DST"],
                            check=True, env=dict(os.environ, QG_URL=record["url"], QG_DST=str(path)))
         else:
-            req = urllib.request.Request(record["url"],headers={"User-Agent":"QuickGloss/2.0.0-beta1 (https://github.com/hongjunye/QuickGloss)"})
+            req = urllib.request.Request(record["url"],headers={"User-Agent":"QuickGloss/2.0.0-beta2 (https://github.com/hongjunye/QuickGloss)"})
             with urllib.request.urlopen(req, timeout=120) as stream:
                 path.write_bytes(stream.read())
     if hashlib.sha256(path.read_bytes()).hexdigest() != record["sha256"]:
@@ -142,7 +142,7 @@ def packs():
                 info=zipfile.ZipInfo(entry.name,(2026,1,1,0,0,0))
                 bundle.writestr(info,entry.read_bytes(),compress_type=zipfile.ZIP_DEFLATED,compresslevel=7)
         headers.append(dict(Id=name,Name=name,Bytes=filename.stat().st_size,Hash=hashlib.sha256(filename.read_bytes()).hexdigest(),
-                          Count=count,Url='https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/'+filename.name))
+                          Count=count,Url='https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta2/'+filename.name))
         if count:
             headers[-1].update(DatabaseHash=hashlib.sha256(files[0].read_bytes()).hexdigest(),DatabaseBytes=files[0].stat().st_size)
         headers[-1].update(PublicAssets.describe(PublicAssets.package(filename, headers[-1], licenses)))

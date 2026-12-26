@@ -29,8 +29,8 @@ namespace QuickGloss {
                     previous.Text=@"D:\Apps\QuickGloss-1.30.1-Windows-r15";
                     Check(form.Text.Contains("升级"),"upgrade form identifies differential install");
                 }
-                Check(location.Text.EndsWith("QuickGloss-2.0.0-beta1") || location.Text.Contains("QuickGloss-2.0.0-beta1 ("),"installer proposes an unused version directory");
-                location.Text=@"D:\Apps\QuickGloss-2.0.0-beta1";
+                Check(location.Text.EndsWith("QuickGloss-2.0.0-beta2") || location.Text.Contains("QuickGloss-2.0.0-beta2 ("),"installer proposes an unused version directory");
+                location.Text=@"D:\Apps\QuickGloss-2.0.0-beta2";
                 Forms.Application.DoEvents();
                 var action=panel.Controls.OfType<Forms.Button>().Single(x=>x.Text=="开始解压");
                 foreach(Forms.Control child in panel.Controls) {

@@ -1225,6 +1225,31 @@ namespace QuickGloss {
                 ClickReader(w,"Browser");
                 Check(panel.Visibility==Visibility.Visible && ((Button)w.FindName("OpenGate")).IsEnabled &&
                     ((Button)w.FindName("External")).IsEnabled,"allow browser import even when the site returns a partial article with HTTP 200");
+                var session=(Button)w.FindName("OpenSession");
+                var input=(TextBox)w.FindName("Url");
+                input.Text="https://www.science.org/doi/10.1126/science.fixture";
+                ClickReader(w,"Online");
+                Check(panel.Visibility==Visibility.Visible && session.IsEnabled &&
+                    ((TextBlock)w.FindName("AccessSite")).Text.Contains("CSTCloud") && idle(),
+                    "open Science via browser choices before an anonymous request can return an abstract");
+                ReaderLayout(w,"science-access",920,565);
+                var privacy=DemoOptions();
+                privacy.Local.Private=true;
+                reader.SetOptions(privacy,false);
+                Check(!session.IsEnabled && session.Visibility==Visibility.Collapsed && ((Button)w.FindName("OpenGate")).IsEnabled,
+                    "privacy mode overrides retained sign-in even when choices are already open");
+                reader.SetOptions(saved,false);
+                input.Text="http://example.test/article";
+                ClickReader(w,"Browser");
+                Check(!session.IsEnabled,"plain HTTP cannot start a retained session");
+                var science=new Uri("https://www.science.org/doi/10.1126/science.fixture");
+                reader.Load(t=>Task.FromResult(WebSource.Parse("<article><p>Fixture.</p></article>",science,t,science)),0);
+                await WaitFor(idle);
+                ClickReader(w,"Origin");
+                Check(panel.Visibility==Visibility.Visible && session.IsEnabled && ((TextBlock)w.FindName("AccessSite")).Text.Contains("CSTCloud"),
+                    "Science original page offers the same sign-in profile instead of switching browsers");
+                input.Text=requested.AbsoluteUri;
+                ClickReader(w,"Browser");
                 pageSize=new Size(1120,550);
                 await CheckWebSplit(reader,layout,backend);
             } finally { w.Close(); File.Delete(path); if(Directory.Exists(path+".favorites")) Directory.Delete(path+".favorites",true); }
@@ -1731,11 +1756,14 @@ namespace QuickGloss {
             return exit;
         }
         static int BrowserChecks() {
+            // Never exercise password settings or data deletion on a user's profile.
+            ImportBrowser.BrowserFolder=Path.Combine(Catalog.Data,"browser-fixture");
             var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
             UI.LoadStyles(app);
             int exit=1;
             app.Dispatcher.BeginInvoke(new Action(async delegate {
                 try {
+                    await SessionCheck();
                     await ImportCheck(false);
                     await ImportCheck(true);
                     await PublicArticleCheck();
@@ -1747,6 +1775,134 @@ namespace QuickGloss {
             }));
             app.Run();
             return exit;
+        }
+        static async Task SessionCheck() {
+            var owner=new Window {ShowActivated=false,ShowInTaskbar=false,WindowStartupLocation=WindowStartupLocation.Manual,Left=-5000};
+            owner.Show();
+            try { await SessionCheck(new BrowserSession(owner)); }
+            finally { owner.Close(); }
+        }
+        static async Task SessionCheck(BrowserSession session) {
+            Check(WebSource.IsAccessPage("中国科技云通行证 - 登录") && WebSource.IsAccessPage("CSTCloud ID | Sign in"),
+                "identity provider pages are not imported as articles");
+            Check(WebSource.ScienceLink(new Uri("https://doi.org/10.1126/science.fixture")) &&
+                WebSource.ScienceLink(new Uri("https://science.org/doi/full/10.1126/science.fixture")) &&
+                !WebSource.ScienceLink(new Uri("https://science.org.example.test/doi/10.1126/test")) &&
+                !WebSource.ScienceLink(new Uri("https://doi.org/10.11260/test")),
+                "match Science and its DOI prefix without matching look-alikes");
+            var initial=new Uri("https://publisher.test/article?source=reader#section");
+            int requests=0;
+            bool post=false,fresh=false;
+            Action<CoreWebView2> fixture=core=>{
+                core.AddWebResourceRequestedFilter("*",CoreWebView2WebResourceContext.All);
+                core.WebResourceRequested+=(s,e)=>{
+                    string html="";
+                    var target=new Uri(e.Request.Uri);
+                    if(target.AbsolutePath=="/article") {
+                        requests++;
+                        var cache=e.Request.Headers.Contains("Cache-Control")?e.Request.Headers.GetHeader("Cache-Control"):"";
+                        fresh=e.Request.Method=="GET" && target.Query==initial.Query && cache.Contains("no-cache");
+                        html=@"<title>Abstract</title><main><p>Preview</p></main><script>
+                            if(document.cookie.includes('fixture=ok') && localStorage.access==='ok'){
+                                document.title='Full';document.querySelector('p').textContent='Full text after login.';
+                            }
+                            onmessage=e=>{if(e.origin===location.origin && e.data==='done') document.title='Returned';};
+                            </script>";
+                    } else if(target.Host=="identity.test") {
+                        html=@"<form method='post' action='https://publisher.test/return'><input type=hidden name=relay value=mock></form>
+                            <script>document.forms[0].submit()</script>";
+                    } else if(target.AbsolutePath=="/return") {
+                        post=e.Request.Method=="POST";
+                        html=@"<title>Welcome</title><script>
+                            document.cookie='fixture=ok; Max-Age=3600; Secure; Path=/';localStorage.access='ok';
+                            document.cookie='sessionOnly=yes; Secure; Path=/';
+                            if(opener){opener.postMessage('done',location.origin);window.close();}
+                            </script>";
+                    }
+                    e.Response=core.Environment.CreateWebResourceResponse(new MemoryStream(Encoding.UTF8.GetBytes(html)),
+                        200,"OK","Content-Type: text/html; charset=utf-8");
+                };
+            };
+            // Sign in, open privately, reopen in the persistent profile, then
+            // verify that clearing that profile removes the synthetic session.
+            for(int step=0;step<5;step++) {
+                var article=step==0?initial:new Uri(initial.GetLeftPart(UriPartial.Query));
+                var test=new ImportBrowser(null,article,step==1?null:session);
+                var w=test.Window;
+                w.ShowActivated=false;w.ShowInTaskbar=false;w.WindowStartupLocation=WindowStartupLocation.Manual;w.Left=-5000;
+                var go=(Button)w.FindName("Import");
+                test.View.CoreWebView2InitializationCompleted+=(s,e)=>{if(e.IsSuccess) fixture(test.View.CoreWebView2);};
+                try {
+                    w.Show();await WaitFor(()=>go.IsEnabled);
+                    var core=test.View.CoreWebView2;
+                    if(step==0) {
+                        w.Width=w.MinWidth;w.UpdateLayout();
+                        Check(((TextBlock)w.FindName("Location")).ActualWidth>=180 &&
+                            ((Button)w.FindName("ReturnArticle")).IsEnabled && ((Button)w.FindName("ClearSession")).IsEnabled,
+                            "browser keeps space for the sign-in origin and controls at minimum width");
+                        Check(!core.Profile.IsInPrivateModeEnabled && core.Profile.IsPasswordAutosaveEnabled &&
+                            core.DocumentTitle=="Abstract","retained browser offers native password saving and starts without access");
+                        await core.ExecuteScriptAsync("window.open('about:blank','institution');void 0");
+                        await WaitFor(()=>w.OwnedWindows.Count==1);
+                        var child=w.OwnedWindows[0];
+                        var view=(Microsoft.Web.WebView2.Wpf.WebView2)((Grid)child.FindName("BrowserHost")).Children[0];
+                        await WaitFor(()=>view.CoreWebView2!=null);
+                        var login=view.CoreWebView2;
+                        Check(login.Profile.ProfileName==core.Profile.ProfileName && login.Profile.IsPasswordAutosaveEnabled &&
+                            await login.ExecuteScriptAsync("!!window.opener")=="true","sign-in popup keeps browser profile and opener");
+                        fixture(login);
+                        login.Navigate("https://identity.test/login");
+                        await WaitFor(()=>w.OwnedWindows.Count==0 && core.DocumentTitle=="Returned");
+                        Check(post && requests==1,"cross-site sign-in POST and popup messaging finish before returning to the article");
+                        ClickReader(w,"ReturnArticle");
+                        await WaitFor(()=>requests==2 && core.DocumentTitle=="Full" && go.IsEnabled && core.Source==initial.AbsoluteUri);
+                        Check(fresh,"return revalidates the original URL and restores its fragment in the authorized browser");
+                        ClickReader(w,"Import");
+                        await WaitFor(()=>test.Result!=null || go.IsEnabled);
+                        Check(test.Result!=null && test.Result.ArticleUrl==initial && test.Result.AllRows.Single().Source=="Full text after login.",
+                            "import reads the visible full article and keeps the original article link");
+                    } else if(step==1) {
+                        Check(core.Profile.IsInPrivateModeEnabled && core.DocumentTitle=="Abstract" &&
+                            ((Button)w.FindName("ClearSession")).Visibility==Visibility.Collapsed,
+                            "private browsing does not reuse the retained login");
+                    } else if(step==2) {
+                        Check(core.DocumentTitle=="Full" && await core.ExecuteScriptAsync("document.cookie.includes('sessionOnly=yes')")=="true",
+                            "session-only access survives between articles while the reader is open");
+                        int seen=requests;
+                        ClickReader(w,"ReturnArticle");
+                        await WaitFor(()=>requests>seen && go.IsEnabled);
+                        Check(fresh && core.DocumentTitle=="Full" && core.Source==article.AbsoluteUri,
+                            "return revalidates even when the article URL is unchanged");
+                        post=false;
+                        core.Navigate("https://identity.test/login");
+                        await WaitFor(()=>post && core.DocumentTitle=="Welcome" && go.IsEnabled);
+                        ClickReader(w,"ReturnArticle");
+                        await WaitFor(()=>core.DocumentTitle=="Full" && go.IsEnabled);
+                        Check(fresh && core.Source==article.AbsoluteUri,"same-window sign-in returns from a POST to a fresh article GET");
+                        bool ended=false;
+                        core.Environment.BrowserProcessExited+=delegate {ended=true;};
+                        w.Close();
+                        session.End();
+                        await WaitFor(()=>ended);
+                    } else if(step==3) {
+                        Check(core.DocumentTitle=="Full" && await core.ExecuteScriptAsync("document.cookie.includes('sessionOnly=yes')")=="false",
+                            "only publisher-persisted access survives a browser process restart");
+                        Panels.DialogTest=dialog=>ClickReader(dialog,"Cancel");
+                        ClickReader(w,"ClearSession");
+                        Check(w.IsVisible && go.IsEnabled,"cancelling data removal leaves the page available");
+                        Panels.DialogTest=dialog=>ClickReader(dialog,"Accept");
+                        ClickReader(w,"ClearSession");
+                        await WaitFor(()=>!w.IsVisible);
+                    } else Check(core.DocumentTitle=="Abstract","confirmed clearing removes retained site data");
+                } catch {
+                    Console.WriteLine("Session step "+step+" requests "+requests+" "+((TextBlock)w.FindName("Notice")).Text);
+                    throw;
+                } finally {
+                    Panels.DialogTest=null;
+                    if(w.IsVisible) w.Close();
+                    if(test.Result!=null) test.Result.Close();
+                }
+            }
         }
         // Intercept every resource before navigation. The real hostname is
         // only used to exercise the caption control's origin restriction.

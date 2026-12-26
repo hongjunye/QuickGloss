@@ -11,7 +11,7 @@ namespace QuickGloss {
     // This optional, movable index only supplies paths. File names, hashes,
     // installation targets and byte limits are always taken from the app.
     internal sealed class LocalComponents {
-        internal const string FileName="QuickGloss-2.0.0-beta1.qgsources";
+        internal const string FileName="QuickGloss-2.0.0-beta2.qgsources";
         internal const string Header="QuickGloss local components 1";
         readonly Dictionary<string,string> entries=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
         internal readonly string Index;

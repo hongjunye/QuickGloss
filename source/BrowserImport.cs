@@ -18,8 +18,14 @@ namespace QuickGloss {
         internal WebAccess(string reason):base(reason) {}
     }
     internal static partial class WebSource {
+        internal static bool ScienceLink(Uri address) {
+            if(address.Scheme!="https" || !address.IsDefaultPort || address.UserInfo.Length!=0) return false;
+            return address.Host=="www.science.org" || address.Host=="science.org" ||
+                ((address.Host=="doi.org" || address.Host=="dx.doi.org") &&
+                 address.AbsolutePath.StartsWith("/10.1126/",StringComparison.OrdinalIgnoreCase));
+        }
         internal static bool IsAccessPage(string title) {
-            return Regex.IsMatch(title??"", @"(?i)^\s*(?:just a moment|checking your browser|attention required|verify (?:you are|that you are) human|access denied|security (?:verification|check)|please (?:sign in|log in)|sign in|log in|login|请先登录|安全验证|人机验证)(?:\s|[.!…|:\-]|$)");
+            return Regex.IsMatch(title??"", @"(?i)^\s*(?:just a moment|checking your browser|attention required|verify (?:you are|that you are) human|access denied|security (?:verification|check)|please (?:sign in|log in)|sign in|log in|login|CSTCloud ID|中国科技云通行证|请先登录|安全验证|人机验证)(?:\s|[.!…|:\-]|$)");
         }
         internal static Reading FromClipboard(string input,Options options) {
             if(String.IsNullOrWhiteSpace(input) || input.Length>2000000)
@@ -47,7 +53,9 @@ namespace QuickGloss {
     internal sealed partial class DocumentReader {
         Uri accessAddress;
         Border access;
+        BrowserSession browserSession;
         void InitBrowser() {
+            browserSession=new BrowserSession(Window);
             access=Find<Border>("Access");
             Btn("Browser").Click+=delegate {
                 if(String.IsNullOrWhiteSpace(url.Text)) { ShowAccess(null,null); return; }
@@ -58,7 +66,8 @@ namespace QuickGloss {
                 } catch(Problem ex) { Note(ex.Message); url.Focus(); }
             };
             Btn("DismissAccess").Click+=delegate { HideAccess(); Note(Hint()); };
-            Btn("OpenGate").Click+=delegate { StartBrowser(); };
+            Btn("OpenGate").Click+=delegate { StartBrowser(false); };
+            Btn("OpenSession").Click+=delegate { StartBrowser(true); };
             Btn("External").Click+=delegate {
                 try { WebSource.OpenExternal(accessAddress); }
                 catch { Note("无法启动系统浏览器。请复制上方网址打开。"); }
@@ -80,8 +89,11 @@ namespace QuickGloss {
         }
         void ShowAccess(Uri address,string reason) {
             accessAddress=address;
+            if(address!=null && WebSource.ScienceLink(address))
+                reason="机构登录可选 CSTCloud ID。登录后若未显示全文，点「返回原文」。";
             Label("AccessSite").Text=address==null?"在上方粘贴网址，或直接粘贴正文。":
                 address.Host+(reason==null?"":"   ·   "+reason);
+            UpdateBrowserChoices();
             Btn("OpenGate").IsEnabled=Btn("External").IsEnabled=address!=null;
             Btn("OpenGate").Visibility=Btn("External").Visibility=Visible(address!=null);
             Btn("DismissAccess").Content=book==null?"返回":"返回阅读";
@@ -89,10 +101,22 @@ namespace QuickGloss {
             Update();
             Note(null);
         }
-        void StartBrowser() {
-            if(accessAddress==null || loading!=null) return;
+        bool CanRetainLogin {
+            get { return accessAddress!=null && accessAddress.Scheme=="https" && !options.Local.Private; }
+        }
+        void UpdateBrowserChoices() {
+            Btn("OpenSession").IsEnabled=CanRetainLogin;
+            Btn("OpenSession").Visibility=Visible(CanRetainLogin);
+            var hint=Label("SessionHint");
+            hint.Visibility=Visible(accessAddress!=null);
+            hint.Text=CanRetainLogin?"保留登录会在本机保存网站数据和浏览记录。是否保存密码由你确认。":
+                options.Local.Private?"隐私模式已开启。内置浏览器仅使用私密窗口，不会保留登录。":
+                "如需保留登录，请使用 HTTPS 网址。";
+        }
+        void StartBrowser(bool retainLogin) {
+            if(accessAddress==null || loading!=null || (retainLogin && !CanRetainLogin)) return;
             try {
-                var browser=new ImportBrowser(Window,accessAddress);
+                var browser=new ImportBrowser(Window,accessAddress,retainLogin?browserSession:null);
                 browser.Window.ShowDialog();
                 if(browser.Result!=null) {
                     if(browser.Result.ArticleUrl!=null) url.Text=browser.Result.ArticleUrl.AbsoluteUri;
@@ -102,13 +126,44 @@ namespace QuickGloss {
         }
     }
 
+    // Closing the last WebView ends even a non-private browser's session
+    // cookies. Keep a blank controller (no article, login page or scripts)
+    // until the reader closes, without copying cookies or changing expiry.
+    internal sealed class BrowserSession {
+        readonly Window reader;
+        CoreWebView2Controller anchor;
+        int generation;
+        internal BrowserSession(Window reader) {
+            this.reader=reader;
+            reader.Closed+=delegate { End(); };
+        }
+        internal async Task KeepAlive(CoreWebView2Environment environment,CoreWebView2ControllerOptions options) {
+            if(anchor!=null) return;
+            int id=generation;
+            var handle=new System.Windows.Interop.WindowInteropHelper(reader).Handle;
+            var controller=await environment.CreateCoreWebView2ControllerAsync(handle,options);
+            if(id!=generation || anchor!=null) { controller.Close(); return; }
+            controller.IsVisible=false;
+            anchor=controller;
+        }
+        internal void End() {
+            generation++;
+            if(anchor==null) return;
+            anchor.Close();
+            anchor=null;
+        }
+    }
+
     internal sealed class ImportBrowser {
         internal readonly Window Window=UI.Load("Browser.xaml");
         internal Reading Result;
         internal readonly WebView2 View=new WebView2();
         readonly Uri initial;
+        readonly BrowserSession session;
+        readonly bool isPopup;
+        ImportBrowser popup;
         readonly TextBlock notice,location;
-        readonly Button go,print,back,reload,expand;
+        readonly Button go,print,back,reload,expand,returnArticle,clearSession;
         bool closed,ready,working;
         int revision;
         ulong navigation;
@@ -226,14 +281,19 @@ namespace QuickGloss {
             configured=true;
         }
         Button Btn(string name) { return (Button)Window.FindName(name); }
-        internal ImportBrowser(Window owner,Uri address) {
+        internal ImportBrowser(Window owner,Uri address,BrowserSession session=null,bool isPopup=false) {
             initial=address;
+            this.session=session;
+            this.isPopup=isPopup;
             if(owner!=null) Window.Owner=owner;
             Window.Width=Math.Min(1140,SystemParameters.WorkArea.Width-36);
             Window.Height=Math.Min(800,SystemParameters.WorkArea.Height-38);
             notice=(TextBlock)Window.FindName("Notice"); location=(TextBlock)Window.FindName("Location");
             go=Btn("Import"); print=Btn("Print"); back=Btn("Back"); reload=Btn("Reload");
-            location.Text=address.GetLeftPart(UriPartial.Authority);
+            returnArticle=Btn("ReturnArticle"); clearSession=Btn("ClearSession");
+            ((TextBlock)Window.FindName("SessionMode")).Text=session!=null?"保留登录":"私密浏览";
+            if(session!=null && !isPopup) clearSession.Visibility=Visibility.Visible;
+            location.Text=isPopup?"":address.GetLeftPart(UriPartial.Authority);
             notice.Text="正在打开浏览器…";
             expand=Btn("ExpandCaptions");
             expand.Click+=delegate {ExpandCaptions();};
@@ -241,11 +301,13 @@ namespace QuickGloss {
             print.Click+=delegate { Import(true); };
             back.Click+=delegate { if(View.CanGoBack) View.GoBack(); };
             reload.Click+=delegate { View.Reload(); };
+            returnArticle.Click+=delegate { OpenArticle(); };
+            clearSession.Click+=delegate { ClearSession(); };
             Btn("Outside").Click+=delegate {
                 try { WebSource.OpenExternal(initial); notice.Text="在系统浏览器里复制正文后，关闭此窗口并点「粘贴正文」。"; }
                 catch {notice.Text="无法打开系统浏览器。";}
             };
-            Window.Loaded+=delegate { Start(); };
+            if(!isPopup) Window.Loaded+=delegate { Start(); };
             Window.Closed+=delegate { closed=true; revision++; ClearImages(); View.Dispose(); };
         }
         void Update() {
@@ -253,63 +315,157 @@ namespace QuickGloss {
             go.IsEnabled=print.IsEnabled=expand.IsEnabled=ready && !working;
             back.IsEnabled=!working && View.CanGoBack;
             reload.IsEnabled=!working && View.CoreWebView2!=null;
+            returnArticle.IsEnabled=reload.IsEnabled;
+            clearSession.IsEnabled=reload.IsEnabled && popup==null;
+        }
+        bool restoreFragment;
+        void OpenArticle() {
+            if(working || closed) return;
+            try {
+                // A history entry can contain the pre-login abstract. Always
+                // revalidate a GET, never replay a login POST. A same-document
+                // fragment navigation would just scroll without requesting HTML.
+                var core=View.CoreWebView2;
+                Uri current;
+                restoreFragment=initial.Fragment.Length!=0 && Uri.TryCreate(core.Source,UriKind.Absolute,out current) && current==initial;
+                string address=restoreFragment?initial.GetLeftPart(UriPartial.Query):initial.AbsoluteUri;
+                var request=core.Environment.CreateWebResourceRequest(address,"GET",null,
+                    "Cache-Control: no-cache\r\nPragma: no-cache");
+                core.NavigateWithWebResourceRequest(request);
+            } catch { restoreFragment=false; notice.Text="无法返回原文，请刷新或重新打开文章。"; }
+        }
+        async void ClearSession() {
+            if(session==null || closed || working || popup!=null || isPopup) return;
+            if(!Panels.Confirm(Window,"将关闭本窗口，清除内置浏览器中所有网站的登录状态、保存的密码、历史记录和缓存。收藏及系统浏览器不受影响。",
+                "清除登录数据","清除并关闭")) return;
+            working=true; Update();
+            notice.Text="正在清除内置浏览器数据…";
+            try {
+                var core=View.CoreWebView2;
+                core.Stop();
+                await core.Profile.ClearBrowsingDataAsync();
+                session.End();
+                if(!closed) Window.Close();
+            } catch {
+                if(closed) return;
+                working=false; Update();
+                notice.Text="未能清除全部数据，请关闭其他内置浏览器窗口后重试。";
+            }
         }
         async void Start() {
             try {
                 PrepareLoader();
-                View.CreationProperties=new CoreWebView2CreationProperties {
-                    UserDataFolder=BrowserFolder, IsInPrivateModeEnabled=true
-                };
-                ((Grid)Window.FindName("BrowserHost")).Children.Add(View);
-                await View.EnsureCoreWebView2Async();
+                var environment=await CoreWebView2Environment.CreateAsync(null,BrowserFolder);
                 if(closed) return;
-                var core=View.CoreWebView2;
-                core.WebResourceResponseReceived+=ImageResponse;
-                core.NavigationStarting+=(s,e)=>{
-                    try { WebSource.Address(e.Uri); }
-                    catch { e.Cancel=true; notice.Text="仅支持 HTTP 或 HTTPS 网页。"; return; }
-                    navigation=e.NavigationId;
-                    revision++; incompletePrint=-1; ClearImages(); ready=false; expand.Visibility=Visibility.Collapsed; Update();
-                    notice.Text="正在加载网页…";
-                };
-                core.SourceChanged+=delegate {
-                    Uri current;
-                    if(Uri.TryCreate(core.Source,UriKind.Absolute,out current))
-                        location.Text=current.GetLeftPart(UriPartial.Authority);
-                };
-                // An article may be readable long before third-party resources
-                // finish. Keep validation of the actual visible page on click.
-                core.DOMContentLoaded+=async (s,e)=>{
-                    int id=revision;
-                    if(closed || e.NavigationId!=navigation || working || ready) return;
-                    try {
-                        if(WebSource.IsAccessPage(core.DocumentTitle)) return;
-                        var usable=await core.ExecuteScriptAsync(@"(()=>{
-                            if(!document.body || document.querySelector('#challenge-form')) return false;
-                            const body=document.querySelector('article,main,[role=main]');
-                            return !!body && body.getClientRects().length>0 && !!body.querySelector('p,figure,table') && body.innerText.length>=80;
-                        })()");
-                        if(closed || working || ready || id!=revision || usable!="true") return;
-                        ready=true; Update();
-                        notice.Text="正文已就绪，可先导入。网页其余资源仍在加载。";
-                        ShowCaptions(core,id);
-                    } catch { } // NavigationCompleted remains the fallback.
-                };
-                core.NavigationCompleted+=(s,e)=>{
-                    if(closed || e.NavigationId!=navigation) return;
-                    ready=e.IsSuccess && e.HttpStatusCode<400;
-                    Update();
-                    if(working) return;
-                    notice.Text=ready?"私密浏览  ·  待正文显示后导入。":
-                        e.HttpStatusCode==403?"网站要求验证或拒绝访问（HTTP 403）。请等待正文显示后导入。":
-                        "尚未加载正文，可在系统浏览器中复制正文或下载 PDF。";
-                    ShowCaptions(core,revision);
-                };
-                core.Navigate(initial.AbsoluteUri);
+                var core=await Initialize(environment);
+                if(closed) return;
+                if(session!=null) OpenArticle();
+                else core.Navigate(initial.AbsoluteUri);
             } catch {
                 if(closed) return;
                 notice.Text="内置浏览器无法启动。请用系统浏览器打开文章，复制正文后返回 QuickGloss 粘贴。";
             }
+        }
+        async Task<CoreWebView2> Initialize(CoreWebView2Environment environment) {
+            var options=environment.CreateCoreWebView2ControllerOptions();
+            options.IsInPrivateModeEnabled=session==null;
+            if(session!=null) {
+                options.ProfileName="ReaderLogin";
+                await session.KeepAlive(environment,options);
+                if(closed) throw new OperationCanceledException();
+            }
+            ((Grid)Window.FindName("BrowserHost")).Children.Add(View);
+            await View.EnsureCoreWebView2Async(environment,options);
+            if(closed) throw new OperationCanceledException();
+            var core=View.CoreWebView2;
+            // Passwords stay in the browser's own password manager. No form
+            // values or cookies are copied to QuickGloss or its HTTP client.
+            if(session!=null) {
+                core.Profile.IsGeneralAutofillEnabled=false;
+                core.Profile.IsPasswordAutosaveEnabled=true;
+            }
+            if(isPopup) core.WindowCloseRequested+=delegate {
+                Window.Dispatcher.BeginInvoke(new Action(()=>{if(!closed) Window.Close();}));
+            };
+            else if(session!=null || WebSource.ScienceLink(initial)) core.NewWindowRequested+=NewWindow;
+            ObservePage(core);
+            return core;
+        }
+        // Keep window.opener, form targets and postMessage working throughout
+        // federated sign-in. A second Navigate(e.Uri) would lose the POST.
+        async void NewWindow(object sender,CoreWebView2NewWindowRequestedEventArgs e) {
+            e.Handled=true;
+            if(closed || working || popup!=null) return;
+            using(var pending=e.GetDeferral()) {
+                ImportBrowser child=null;
+                try {
+                    if(e.Uri!="about:blank" && !String.IsNullOrEmpty(e.Uri)) WebSource.Address(e.Uri);
+                    child=new ImportBrowser(Window,initial,session,true);
+                    popup=child; Update();
+                    child.Window.Closed+=delegate {
+                        popup=null;
+                        if(closed) return;
+                        if(child.Result!=null) { Result=child.Result; Window.Close(); return; }
+                        Update();
+                        notice.Text="若已完成登录，请点「返回原文」重新加载文章。";
+                    };
+                    child.Window.Show();
+                    var core=await child.Initialize(View.CoreWebView2.Environment);
+                    if(!closed && !child.closed) e.NewWindow=core;
+                } catch {
+                    if(child!=null && popup==child) child.Window.Close();
+                    if(!closed) notice.Text="无法打开新窗口，请在当前窗口中登录。";
+                }
+            }
+        }
+        void ObservePage(CoreWebView2 core) {
+            core.WebResourceResponseReceived+=ImageResponse;
+            core.NavigationStarting+=(s,e)=>{
+                if(isPopup && e.Uri=="about:blank") return;
+                try { WebSource.Address(e.Uri); }
+                catch { e.Cancel=true; notice.Text="仅支持 HTTP 或 HTTPS 网页。"; return; }
+                navigation=e.NavigationId;
+                revision++; incompletePrint=-1; ClearImages(); ready=false; expand.Visibility=Visibility.Collapsed; Update();
+                notice.Text="正在加载网页…";
+            };
+            core.SourceChanged+=delegate {
+                Uri current;
+                if(Uri.TryCreate(core.Source,UriKind.Absolute,out current))
+                    location.Text=current.GetLeftPart(UriPartial.Authority);
+            };
+            // An article may be readable long before third-party resources
+            // finish. Keep validation of the actual visible page on click.
+            core.DOMContentLoaded+=async (s,e)=>{
+                int id=revision;
+                if(closed || e.NavigationId!=navigation || working || ready) return;
+                try {
+                    if(WebSource.IsAccessPage(core.DocumentTitle)) return;
+                    var usable=await core.ExecuteScriptAsync(@"(()=>{
+                        if(!document.body || document.querySelector('#challenge-form')) return false;
+                        if([...document.querySelectorAll('input[type=password],input[autocomplete=one-time-code]')].some(n=>n.getClientRects().length)) return false;
+                        const body=document.querySelector('article,main,[role=main]');
+                        return !!body && body.getClientRects().length>0 && !!body.querySelector('p,figure,table') && body.innerText.length>=80;
+                    })()");
+                    if(closed || working || ready || id!=revision || usable!="true") return;
+                    ready=true; Update();
+                    notice.Text=WebSource.ScienceLink(initial)?"请确认已显示全文。登录后若仍只有摘要，请点「返回原文」。":"正文已就绪，可先导入。网页其余资源仍在加载。";
+                    ShowCaptions(core,id);
+                } catch { } // NavigationCompleted remains the fallback.
+            };
+            core.NavigationCompleted+=(s,e)=>{
+                if(closed || e.NavigationId!=navigation) return;
+                ready=e.IsSuccess && e.HttpStatusCode<400;
+                if(restoreFragment) {
+                    restoreFragment=false;
+                    if(ready && core.Source==initial.GetLeftPart(UriPartial.Query)) core.Navigate(initial.AbsoluteUri);
+                }
+                Update();
+                if(working) return;
+                notice.Text=ready?"待正文显示后导入。登录后若未显示全文，请点「返回原文」。":
+                    e.HttpStatusCode==403?"网站要求验证或拒绝访问（HTTP 403）。请等待正文显示后导入。":
+                    "尚未加载正文，可在系统浏览器中复制正文或下载 PDF。";
+                ShowCaptions(core,revision);
+            };
         }
         static bool TablePage(string source) {
             Uri uri;

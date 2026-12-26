@@ -32,6 +32,10 @@ namespace QuickGloss {
             Btn("WebView").Click+=delegate { SetReading(!reading,null); };
             Btn("Origin").Click+=delegate {
                 if(!IsWeb || book.ArticleUrl==null) return;
+                if(WebSource.ScienceLink(book.ArticleUrl)) {
+                    ShowAccess(book.ArticleUrl,null);
+                    return;
+                }
                 try {
                     System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(book.ArticleUrl.AbsoluteUri){ UseShellExecute=true });
                 } catch { Note("无法启动默认浏览器，请复制上方网址打开。"); }
@@ -84,7 +88,11 @@ namespace QuickGloss {
             Btn("WebView").Content=single?"双语对照":"原文阅读";
             Btn("Chapters").Visibility=Visible(web && book.Outline.Any());
             Btn("Chapters").IsEnabled=loading==null;
-            Btn("Origin").Visibility=Visible(web && book.ArticleUrl!=null);
+            var origin=Btn("Origin");
+            origin.Visibility=Visible(web && book.ArticleUrl!=null);
+            bool science=web && book.ArticleUrl!=null && WebSource.ScienceLink(book.ArticleUrl);
+            origin.IsEnabled=!science || (loading==null && translation==null);
+            origin.ToolTip=science?"打开 Science 原文，选择是否使用内置浏览器的登录信息":"在默认浏览器中打开原文，包括参考文献和补充资料";
             Find<StackPanel>("Pager").Visibility=Visible(book!=null && (!web || book.Count>1));
             Find<DockPanel>("TranslationHeader").Visibility=Visible(book!=null && !single);
             Grid.SetColumnSpan(Find<DockPanel>("OriginalHeader"),single?2:1);

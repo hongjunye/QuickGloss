@@ -146,7 +146,7 @@ namespace QuickGloss {
                 if(location.Scheme!=Uri.UriSchemeHttps || location.UserInfo.Length!=0)
                     throw new HttpRequestException();
                 using(var get=new HttpRequestMessage(HttpMethod.Get,location)) {
-                    get.Headers.UserAgent.ParseAdd("QuickGloss/2.0.0-beta1");
+                    get.Headers.UserAgent.ParseAdd("QuickGloss/2.0.0-beta2");
                     if(offset>0 || bytes>BlockSize)
                         get.Headers.Range=new RangeHeaderValue(offset,Math.Min(offset+BlockSize,bytes)-1);
                     var reply=await client.SendAsync(get,HttpCompletionOption.ResponseHeadersRead,stop).ConfigureAwait(false);

@@ -95,7 +95,7 @@ def media(folder,entries):
             with source.open("rb") as stream,dest.open("xb") as out:shutil.copyfileobj(stream,out,1024*1024)
             if not verified(dest,rec):raise OSError("Unable to verify copy of "+source.name)
             files.append((rec,dest))
-        write_index(staged/"QuickGloss-2.0.0-beta1.qgsources",files)
+        write_index(staged/"QuickGloss-2.0.0-beta2.qgsources",files)
         staged.rename(folder)
     print("Offline inputs verified. Keep the entire folder together.")
 

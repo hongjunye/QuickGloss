@@ -23,14 +23,17 @@
    <Image Name="Logo" Width="29" Height="29" Margin="0,0,10,0"/>
    <Button Name="Back" Content="后退" IsEnabled="False"/>
    <Button Name="Reload" Content="刷新" IsEnabled="False"/>
+   <Button Name="ReturnArticle" Content="返回原文" IsEnabled="False" Background="#FFE2C9" ToolTip="登录完成后，用当前登录状态重新请求最初的文章"/>
    <Button DockPanel.Dock="Right" Name="Import" Content="导入正文" Background="#CA5009" Foreground="White" IsEnabled="False"/>
    <Button DockPanel.Dock="Right" Name="Print" Content="按 PDF 导入" ToolTip="用网页打印版式保留图文" IsEnabled="False"/>
-   <Button DockPanel.Dock="Right" Name="Outside" Content="系统浏览器 ↗" ToolTip="在系统浏览器打开最初的文章地址"/>
    <Border Margin="8,0" Background="White" CornerRadius="8" Padding="10,0">
     <TextBlock Name="Location" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}"/>
    </Border>
   </DockPanel>
   <DockPanel DockPanel.Dock="Bottom" Margin="16,7">
+   <TextBlock Name="SessionMode" Margin="0,0,10,0" VerticalAlignment="Center" Foreground="#86451E" FontWeight="SemiBold" FontSize="13"/>
+   <Button Name="Outside" DockPanel.Dock="Right" Content="系统浏览器 ↗" Padding="9,4" FontSize="13" ToolTip="在系统浏览器打开原文。两个浏览器的登录信息相互独立"/>
+   <Button Name="ClearSession" DockPanel.Dock="Right" Visibility="Collapsed" Content="清除登录数据" Padding="9,4" FontSize="13" IsEnabled="False"/>
    <Button Name="ExpandCaptions" DockPanel.Dock="Right" Visibility="Collapsed" Content="展开图注" ToolTip="展开本页可见的表格或图注，确认内容显示后再导入"/>
    <TextBlock Name="Notice" Margin="3,4" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="#644D3C" FontSize="13"/>
   </DockPanel>

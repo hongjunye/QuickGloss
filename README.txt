@@ -1,17 +1,19 @@
 ﻿QuickGloss 2.0 Beta
 🎉Read more. Translate less.
 
-Windows 10 / 11 x64　·　中英互译　·　v2.0.0-beta1
+Windows 10 / 11 x64　·　中英互译　·　v2.0.0-beta2
 
 在浏览器里选中 affinity，点一下旁边的橙色图标，就能看到「亲和力」。不用登录，也不用填密钥。
 
 想试试对照阅读，打开这篇 PLOS Medicine 文章 (https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1004841)就行。下面用它演示怎么读网页和 PDF。
 
-下载 (https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta1)　English
+下载 Windows 版（.exe，96.8 MiB） (https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta2-windows/QuickGloss-2.0.0-beta2-Windows-Compact.exe)　English
 
 01　安装和升级
 
-紧凑包 (https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Windows-Compact.exe)和 ZIP (https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Windows.zip) 选一个就行。两个包带的程序、模型和词库相同。紧凑包会直接展开词库，ZIP 版把词库压缩存放。解压到新文件夹，双击 QuickGloss.exe。旁边的 Resources 也要留着。
+双击下载好的 QuickGloss-2.0.0-beta2-Windows-Compact.exe，选一个新的文件夹。解压完成后，打开里面的 QuickGloss.exe。旁边的 Resources 也要留着。
+
+只需下载上面这一个文件，词库和极速翻译都在里面。需要手动解压时，也可以选完整 ZIP (https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta2/QuickGloss-2.0.0-beta2-Windows.zip)。两个版本选一个就够了。
 
 关掉主窗口后，QuickGloss 还在运行。要改设置或者退出，到任务栏右下角找橙色图标。习惯用快捷键的话，可以在「基础设置」启用 Ctrl+Alt+Q，随时打开翻译设置。
 
@@ -27,7 +29,7 @@ Windows 10 / 11 x64　·　中英互译　·　v2.0.0-beta1
 
 运行前
 
-这个 Beta 还没签名。请从项目发布页下载，核对 SHA-256 (https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/SHA256SUMS.txt)。以紧凑包为例，在下载目录打开 PowerShell，运行 Get-FileHash .\QuickGloss-2.0.0-beta1-Windows-Compact.exe。
+这个 Beta 还没签名。请从项目发布页下载，核对 SHA-256 (https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta2/SHA256SUMS.txt)。以紧凑包为例，在下载目录打开 PowerShell，运行 Get-FileHash .\QuickGloss-2.0.0-beta2-Windows-Compact.exe。
 
 系统需要 .NET Framework 4.8。用内置浏览器或从阅读器导出 PDF，还需要 Microsoft Edge WebView2。
 
@@ -90,7 +92,7 @@ Windows 10 / 11 x64　·　中英互译　·　v2.0.0-beta1
 
 登录成功却选不到模型？先点「刷新」。如果浏览器里刚才只确认了身份，还得允许 QuickGloss 使用订阅。不同账户和工作区能选的模型可能不一样。
 
-点「管理用量」可以查看已用额度。翻译会消耗订阅额度或你允许使用的点数。额度用完，任务就会暂停，不会自动改用付费 API。 可以等额度恢复，也可以手动换成均衡或 API。
+点「管理用量」可以查看已用额度。切换账号或模型后，点「保存设置」。
 
 订阅和密钥都有，怎么换成 API？
 
@@ -117,7 +119,15 @@ Windows 10 / 11 x64　·　中英互译　·　v2.0.0-beta1
 
 打开后只有登录页，怎么办？
 
-点「浏览器导入」。和平时一样登录出版社网站，等正文显示出来，点「导入正文」。想保留网页原来的样子，也可以试试「按 PDF 导入」。请只导入你有权访问的内容。
+点「浏览器导入」。在自己的电脑上，打开 HTTPS 网页时可以选「保留登录并打开」。内置浏览器会在本机保留网站数据和浏览记录。若浏览器提示保存密码，由你决定是否保存。共用电脑建议选「私密打开」。
+
+在 Science 通过 CSTCloud 登录后，怎么回到文章？
+
+1. 把 Science 文章网址或 https://doi.org/10.1126/… 链接粘到「对照阅读」，点「打开网页」→「保留登录并打开」。如果打开了以前收藏的摘要，点「原网页」或「浏览器导入」。
+2. 在 Science 的机构登录中选择 CSTCloud ID，完成验证。若回到首页或仍只看到摘要，点内置浏览器上方的「返回原文」。这个按钮会用当前登录状态重新加载最初的文章。
+3. 确认网页已显示所需正文，再点「导入正文」或「按 PDF 导入」。请只导入你有权访问的内容。
+
+连续读多篇文章时，保持「对照阅读」窗口打开，每次都选「保留登录并打开」。登录有效期由网站决定。系统浏览器和内置浏览器各自登录。若仍看不到全文，可在系统浏览器里登录并打开同一篇文章，核对机构的订阅范围。
 
 直接跳到结果或某张图
 
@@ -143,6 +153,12 @@ Windows 10 / 11 x64　·　中英互译　·　v2.0.0-beta1
 
 先看原页上的图和标注，再切到「分段对照」看中文图注。要是图的边缘被裁掉了，点开原图，或者切回原页。
 
+一张图有好几个小图，怎么看？
+
+打开 JCI Insight 的这篇文章 (https://insight.jci.org/articles/view/195917)，下载 PDF，拖到「对照阅读」。跳到第 9 页，选「分段对照」，找图 4，点图注旁的「译」。想知道最下面那排蓝色代表什么，直接看右边 （C） 这一句。点「英文原文」可以核对原句。
+
+另一篇文章 (https://www.thno.org/v15p10028.htm)的图 3 在 PDF 第 5 页。左侧小图里有不少英文标记，右边翻译的是图注，图里的字仍然保留原样。
+
 09　下次接着读
 
 做标记
@@ -166,13 +182,13 @@ Windows 10 / 11 x64　·　中英互译　·　v2.0.0-beta1
 - PDF 适合打印或做笔记。按阅读器里的段落重新排成 A4，文字能选中。网页里还没加载出来的图不会进 PDF。
 - QuickGloss 文件（.qgloss）适合留到下次接着读。导出本地 PDF 时，文件里会包含整份原 PDF 和元数据。默认不带个人词条，可以勾选附上文中用到的词条。发给别人前，请检查文件内容和分享权限。
 
-10　把 PDF 翻好再打印
+10　把译文打印出来
 
 要给组会印几页双语材料，打开「文档翻译」。主窗口和托盘里都有这个入口。习惯右键打开文件，也可以在「基础设置」里打开 PDF 右键菜单。
 
 1. 把 PDF 拖进来。一次可以放好几份。第一次用，按提示装好 BabelDOC。
 2. 选翻译引擎、方向和输出文件夹。默认出一份双语对照 PDF，也可以只要译文，或两份都要。
-3. 只想印刚才看的三页，在「页码」里填 3,7,11。连续几页可以写成 3-5。留空会翻译全文。放了多个文件时，每份都按这个范围处理。
+3. 在「页码」里填 1,3-5，就会翻译第 1、3、4、5 页。留空会翻译全文。放了多个文件时，每份都按这个范围处理。
 4. 用本地模型，点「开始翻译」。用云端，先点「预估用量」，看过页数、模型和用量再确认。
 
 在这里换模型，只对当前窗口生效。以后也想用它，点右下方的「设为默认模型」。
@@ -192,6 +208,8 @@ OpenAI 和 DeepSeek 的参考单价由程序读取。默认每 7 天更新一次
 原文写的是「从 24% 降到 12%」，译文却只剩「下降了 12%」。另一个例子里，median 被译成了「平均值」。这两处错误是特意放进去的，方便演示核对窗口。
 
 程序能提示一部分可疑的地方，也可能把意思相同的写法标出来。打印前最好再看一眼分栏、公式、图注和跨页表格。扫描件会尝试在本机识别，小数点、上下标和生僻符号尤其容易读错。加密、损坏或扫描质量很差的 PDF 可能打不开。
+
+核对后打开生成的 PDF，在阅读器里按 Ctrl+P 打印。
 
 11　常见问题
 
@@ -217,6 +235,8 @@ OpenAI 和 DeepSeek 的参考单价由程序读取。默认每 7 天更新一次
 
 在「基础设置」里勾选「隐私模式」，程序会停止新增翻译记忆和最近访问。旧记录要另外清。划词缓存只放在内存里，退出就清空，时长填 0 可以关掉。清空翻译记忆不会删掉自己的词条和收藏。
 
+开启隐私模式后，内置浏览器只能「私密打开」。要删除过去保留的网站数据，请在非隐私模式下选「保留登录并打开」，点窗口右下角的「清除登录数据」并确认。这会清除内置浏览器中所有网站的登录数据、保存的密码、浏览记录和缓存。系统浏览器和 QuickGloss 收藏不受影响。
+
 设置和个人数据放在 %LOCALAPPDATA%\QuickGloss。加密保存的密钥和订阅凭据受当前 Windows 账户保护。收藏、高亮、缓存和导出的文件可能直接含有原文。请别把整个数据目录发给别人。
 
 发现一篇排版有问题的论文
@@ -225,19 +245,23 @@ OpenAI 和 DeepSeek 的参考单价由程序读取。默认每 7 天更新一次
 
 12　示例和署名
 
-本文用的是 Miguel Á. González-Gay 等人发表于 PLOS Medicine 的系统性红斑狼疮研究 (https://doi.org/10.1371/journal.pmed.1004841)。可以直接读出版社网页 (https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1004841)，下载原始 PDF (https://journals.plos.org/plosmedicine/article/file?id=10.1371/journal.pmed.1004841&type=printable)，或查阅 PubMed Central 存档 (https://pmc.ncbi.nlm.nih.gov/articles/PMC12680241/)。
+划词示例选自 Miyuki Niisato 等人的 Annals of Medicine 论文 (https://doi.org/10.1080/07853890.2025.2606565)（© 2025 作者），依 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) 节选、重排并高亮。划词、主窗口和文档翻译的示意图使用程序本身的半透明界面，叠在论文背景上。毛玻璃效果会随 Windows 设置而变。
+
+网页和 PDF 分段示例用的是 Miguel Á. González-Gay 等人发表于 PLOS Medicine 的系统性红斑狼疮研究 (https://doi.org/10.1371/journal.pmed.1004841)。可以直接读出版社网页 (https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1004841)，下载原始 PDF (https://journals.plos.org/plosmedicine/article/file?id=10.1371/journal.pmed.1004841&type=printable)，或查阅 PubMed Central 存档 (https://pmc.ncbi.nlm.nih.gov/articles/PMC12680241/)。
 
 论文 © 2025 González-Gay et al.，依 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) 节选、重排，添加中文机译和高亮。网页摘要和图注用 ChatGPT 订阅的 GPT-6.3 Astra，PDF 分段引言用 OpenAI API 的 GPT-6 Luna 快速模式。两个模型翻译了同一批选段，图里保留了原始译文。中文翻译仅供演示，未经作者和期刊审定。账号、密钥状态、路径和部分提示用了演示数据。
 
+另外两幅图分别出自 Steve D. Guzman 等人的 JCI Insight 论文，图 4 (https://doi.org/10.1172/jci.insight.195917)（© 2026 Guzman et al.）和 Sua Bae 等人的 Theranostics 论文，图 3 (https://doi.org/10.7150/thno.98098)（© 2025 作者）。两图按 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) 节选并重排，图注由 ChatGPT 订阅的 GPT-6.3 Astra 翻译。
+
 QuickGloss 由 @hongjunye (https://github.com/hongjunye) 开发，OpenAI (https://github.com/openai) 的 @codex (https://github.com/codex) 协助编写代码、测试和这份指南。
 
-项目自有代码沿用 MITNC-1.0 (https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta1/LICENSE)。第三方代码、数据、字体和模型保留各自的许可。独立 PDF 适配脚本按 AGPL-3.0-only (https://github.com/hongjunye/QuickGloss/tree/v2.0.0-beta1/source/bridge) 提供源码。另见第三方声明 (https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta1/ThirdParty.txt)和资源清单 (https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta1/source/Resources.md)。
+项目自有代码沿用 MITNC-1.0 (https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta2/LICENSE)。第三方代码、数据、字体和模型保留各自的许可。独立 PDF 适配脚本按 AGPL-3.0-only (https://github.com/hongjunye/QuickGloss/tree/v2.0.0-beta2/source/bridge) 提供源码。另见第三方声明 (https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta2/ThirdParty.txt)和资源清单 (https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta2/source/Resources.md)。
 
 English
 
 Try it with one word
 
-Download the compact package or ZIP (https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta1). Check the SHA-256 hash, extract everything into a new folder and run QuickGloss.exe. Select affinity in a browser and click the orange icon. A Chinese definition should appear, even offline.
+Download QuickGloss for Windows x64 (https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta2-windows/QuickGloss-2.0.0-beta2-Windows-Compact.exe). The .exe includes the offline dictionaries and the fast translation engine. Check the SHA-256 hash, extract everything into a new folder and run QuickGloss.exe. Select affinity in a browser and click the orange icon. A Chinese definition should appear, even offline.
 
 This unsigned beta runs on Windows 10 or 11 x64 with .NET Framework 4.8. The built-in browser and PDF export from the reader use Microsoft Edge WebView2. If you’re upgrading, exit the old copy from the tray first. Keep the old folder and back up %LOCALAPPDATA%\QuickGloss. Use the same Windows account so QuickGloss can import your saved settings.
 
@@ -253,6 +277,6 @@ Choose an engine
 
 The main window sets the default for selected text. In 基础设置, pick separate defaults for the reader and PDF translation. Both start on Balanced, which uses the optional Hy-MT3 model on your CPU.
 
-Under 云端, choose your ChatGPT subscription, OpenAI, DeepSeek or a custom API. An orange lightning bolt means Fast mode is on. When your subscription runs out, QuickGloss pauses. Switching to a paid API takes a separate decision. Cloud requests include the text and relevant terms. Use a local model for confidential files.
+Under 云端, choose your ChatGPT subscription, OpenAI, DeepSeek or a custom API. An orange lightning bolt means Fast mode is on. Cloud requests include the text and relevant terms. Use a local model for confidential files.
 
-Screenshots show excerpts from González-Gay et al., PLOS Medicine (2025) (https://doi.org/10.1371/journal.pmed.1004841) under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), with translations and highlights added.
+Screenshots show excerpts from Niisato et al., Annals of Medicine (2025) (https://doi.org/10.1080/07853890.2025.2606565), González-Gay et al., PLOS Medicine (2025) (https://doi.org/10.1371/journal.pmed.1004841), Guzman et al., JCI Insight, Fig. 4 (https://doi.org/10.1172/jci.insight.195917) and Bae et al., Theranostics, Fig. 3 (https://doi.org/10.7150/thno.98098) under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), with translations and highlights added.

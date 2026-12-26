@@ -31,7 +31,7 @@ def artifact():
     buf = data.getvalue()
     return buf, dict(
         Id="bridge", Name="PDF 适配器源码", License="AGPL-3.0-only",
-        Url="https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-bridge.zip",
+        Url="https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta2/QuickGloss-bridge.zip",
         Bytes=len(buf), Hash=hashlib.sha256(buf).hexdigest(),
         ScriptHash=hashlib.sha256((src/"bridge"/names[0]).read_bytes()).hexdigest())
 

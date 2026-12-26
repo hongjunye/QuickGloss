@@ -146,6 +146,8 @@ namespace QuickGloss {
             if(options==null || options.Cloud!=next.Cloud || options.Service!=next.Service || options.BaseUrl!=next.BaseUrl || options.PlanId!=next.PlanId)
                 Find<CheckBox>("AutoMatch").IsChecked=false;
             options=next; paused=isPaused;
+            if(options.Local.Private) browserSession.End();
+            if(accessAddress!=null) UpdateBrowserChoices();
             string profile=next.Engine+"  ·  "+(next.Direction==0?"自动识别":next.Direction==1?"英译中":"中译英")
                 +"  ·  "+(next.DefaultMode==TranslationMode.Auto?"按文体自动":next.DefaultMode==TranslationMode.Extended?"自然意译":"直译");
             var switcher=Btn("ReadingTier");
@@ -263,7 +265,15 @@ namespace QuickGloss {
             try {
                 Uri address=WebSource.Address(input);
                 TextRules.CheckSecrets(input,options);
-                if(!OpenFavorite(address)) Load(token=>WebSource.Load(input,token),0,address);
+                if(OpenFavorite(address)) return;
+                // An anonymous HTTP 200 can be just the abstract. Open Science
+                // in the browser that can complete the publisher's sign-in.
+                if(WebSource.ScienceLink(address)) {
+                    Cancel(); HideShelf(); HideChapters(); HideExport();
+                    ShowAccess(address,null);
+                    return;
+                }
+                Load(token=>WebSource.Load(input,token),0,address);
             } catch(Problem ex) { Note(ex.Message); url.Focus(); }
         }
         internal void OpenPdf(string path) { Load(token=>Task.Run(()=>PdfSource.Open(path,token),token),0); }
