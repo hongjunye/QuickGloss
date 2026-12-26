@@ -1,0 +1,33 @@
+id	split	category	source
+a01	scale	finance	公司的年销售额从 3,570 万元增至 4,280 万元。
+a02	scale	finance	涉案金额为 0.83 亿元，低于此前估计的 1.2 亿元。
+a03	scale	finance	上一季度净亏损为 42.7 万美元，而现金余额为 3.6 亿美元。
+a04	scale	finance	这一市场的年收入约为 1.26 万亿元。
+a05	scale	finance	收入增长了 7.5%，达到 2.64 亿欧元。
+a06	scale	finance	预算下调了 240 万英镑，剩下 1,085 万英镑。
+a07	scale	finance	公司的净利润为 −312.5 万元。
+a08	scale	count	该地区有 1.8 亿居民，其中约 650 万人居住在沿海。
+a09	scale	count	报告汇总了 15.2 万条住院记录和 3,825 份随访表。
+a10	scale	count	样本涵盖 13 个省份的 2.5 万名成年人。
+a11	scale	count	The broadcaster reached 3.7 million viewers in April and 4.2 million in May.
+a12	scale	finance	Net sales were 18.25 million yuan, compared with 15.3 million yuan a year earlier.
+a13	scale	finance	The fund received 2.4 billion US dollars over 5 years.
+a14	scale	finance	Revenue exceeded 1.05 trillion yuan in 2024.
+a15	scale	finance	The estimated loss was 380 thousand euros, or 4.5% of the budget.
+a16	scale	count	About 1.21 billion people had access to the service.
+a17	scale	finance	Operating income reached USD 35.5 million in 2025.
+a18	scale	finance	The tax credit was valued at £17.6 million.
+a19	scale	finance	The agency allocated $2.72 billion for capital spending and $845 million for maintenance.
+a20	scale	count	Of the 96 million records examined, 2.5 million contained an error.
+a21	fresh	count	去年这座车站服务了 905.6 万名旅客。
+a22	fresh	finance	净现金流为 −0.015 亿元，第一季度则为 289 万元。
+a23	fresh	finance	拟议的最高赔偿额为 8,402.75 万美元。
+a24	fresh	count	新系统每月可处理 0.24 亿笔交易，故障率低于 0.03%。
+a25	fresh	count	5 个中心共收到 63.2 万份报告，较去年增加 7.1 万份。
+a26	fresh	finance	合同总值为 3,205.5 万日元。
+a27	fresh	finance	Profit fell from 9.8 million euros to 7.12 million euros.
+a28	fresh	count	More than 830 thousand passengers were affected by the delays.
+a29	fresh	finance	The new campus cost 612.5 million yuan in total.
+a30	fresh	count	Only 3.05 million of the 40 million items were sold locally.
+a31	fresh	finance	The fund raised US$1.8 billion in 2025.
+a32	fresh	count	The archive contains 4.8 trillion data points from 310 thousand sensors.

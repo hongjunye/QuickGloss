@@ -1,0 +1,150 @@
+clinical	The placebo group reported 7 events during follow-up.	事件	活动
+clinical	Serious adverse events were uncommon in both groups.	严重不良事件	活动
+clinical	At baseline, 46 participants had completed the survey.	基线	与会者
+clinical	Investigators recorded adverse events in 12 patients.	不良事件	活动
+clinical	The primary and secondary endpoints were reported separately.	主要+次要终点
+clinical	This systematic review examined selection bias.	系统综述+选择偏倚
+clinical	Three prospective cohort studies reported similar estimates.	前瞻性队列研究
+clinical	The median follow-up was 19 months.	中位随访时间+19
+clinical	The hazard ratios and confidence intervals are shown in the figure.	风险比+置信区间
+clinical	The secondary outcome was disease-free survival.	次要结局+无病生存期
+clinical	The analysis of publication bias was inconclusive.	发表偏倚
+clinical	No treatment-related adverse events were observed.	治疗相关不良事件+未/没有/无	活动
+clinical	The average half-life was 18 hours.	半衰期+18
+clinical	The immune response differed between the cohorts.	免疫应答
+clinical	The clinical benefit remains uncertain.	临床获益
+clinical	The interaction between monoclonal antibodies and immune cells was analyzed.	单克隆抗体+免疫细胞
+clinical	We found no association between body mass index and heart rate.	体质指数+心率+无/未/没有/不
+clinical	The review included randomized controlled trials.	随机对照试验
+clinical	The researchers compared progression-free survival with overall survival.	无进展生存期+总生存期
+clinical	The frequency of CD8+ T cells was lower.	CD8+细胞
+clinical	We examined gene expression in the tumor microenvironment.	基因表达+肿瘤微环境
+clinical	The antibody showed strong binding affinity.	结合亲和力
+clinical	Pharmacokinetic parameters are listed in the table.	药代动力学参数
+clinical	The sample size was small and the standard deviation was large.	样本量+标准差
+clinical	The risk of residual confounding remains.	残余混杂
+control	There are three events on the school calendar.	活动/比赛/项目	不良事件
+control	The group organized two charity events last week.	活动	不良事件
+control	The cat jumped onto the chair.	猫	过氧化氢酶
+control	The photographer adjusted the exposure.	曝光	研究
+control	The meeting will take place in the conference room.	会议	受试者
+control	The sales figures are in the report.	销售	图注
+control	They played music by ear.	演奏/音乐/弹	到时候再看
+control	She carried a piece of cake to the table.	蛋糕	小菜一碟
+control	The name of the book is "Break the Ice".	书	[QG
+control	The word event appears in the title.	事件/活动	不良事件
+idiom	We should call it a day.	收工	称之为
+idiom	Could you please give us a hand?	帮	手
+idiom	Let's break the ice!	僵局/气氛	冰块
+idiom	Can we play it by ear?	再看/情况	耳朵
+idiom	Could you keep us posted?	告诉/通知	发帖
+idiom	Can we take a rain check?	改天	雨
+idiom	That really rings a bell!	耳熟/印象	钟
+idiom	I'm feeling under the weather.	不舒服/不适	天气
+idiom	We are on the same page.	一致/看法	页面
+idiom	He is on the fence.	犹豫/决定	栅栏
+idiom	It has been raining cats and dogs.	大雨	猫/狗
+idiom	We are over the moon!	高兴/欣喜	月
+idiom	It completely slipped my mind!	忘	滑
+idiom	We should get the ball rolling.	开始	球
+idiom	She is on cloud nine.	高兴/欣喜	云
+idiom	They broke the ice at lunch.	紧张/气氛/缓和	冰
+idiom	We went the extra mile to help our friends.	努力/尽力/付出	英里
+idiom	It rained cats and dogs all afternoon.	大雨/很大/倾盆	猫/狗
+idiom	The decision is still up in the air.	未定/确定/决定/悬而	空中
+idiom	The news came out of the blue.	突然/意外/出乎	蓝色
+data	The estimate was 5.1 × 10⁻⁶.	5.1 × 10⁻⁶
+data	The two measurements were 5 μg and 15 μg.	5 μg+15 μg
+data	The distance was ≥ 18 km.	≥ 18 km
+data	The group with a score ≤ 3 had 12 events.	≤ 3+12+事件	活动
+data	The label reads CO₂ and H₂O.	CO₂+H₂O
+data	The report lists BRCA1 and TP53.	BRCA1+TP53
+data	See references [2, 5] and [9].	[2, 5]+[9]
+data	The results are available at https://example.org/path?q=2	https://example.org/path?q=2
+data	The estimate was 1.6e-7.	1.6e-7
+data	The rate was 23.7% in group A and 12.2% in group B.	23.7%+12.2%+比例	利率
+clinical	In contrast to previous studies, we found no difference.	与此前的研究不同+无/没有/未
+control	The interest rate was 5% in group A.	利率+5%	比例
+clinical	The primary and secondary outcomes were similar.	主要+次要结局
+reverse	今天就先这样吧。	leave it there
+reverse	我在路上了。	on my way
+reverse	这次我请。	on me
+reverse	熟能生巧。	Practice makes perfect
+reverse	能再说一遍吗？	say that again
+reverse	不着急。	No rush
+reverse	有进展请告诉我。	keep me posted
+clinical	Both outcomes were reported in the study.	两项结局
+clinical	The groups were otherwise similar at baseline.	其他基线特征相似	原本不然
+clinical	Only two studies reported differences at baseline.	基线差异
+clinical	The figure includes DNA and RNA measurements.	图+DNA+RNA	数值包括
+clinical	The changes shown in the figure were small.	图+显示的变化/所示的变化	数值中/变化图中
+clinical	Agreement between the two raters improved.	评分者+一致性	共识
+reverse	我们无法排除残余混杂。	residual confounding	mixing/contamination
+reverse	本研究存在选择偏倚。	Selection bias/selection bias+study	study exists
+reverse	研究人员比较了结合亲和力。	binding affinity
+reverse	我们评估了无进展生存期。	progression-free survival
+name	Blinatumomab	贝林妥欧单抗
+name	BLINCYTO	倍利妥+贝林妥欧单抗
+name	Amgen	安进
+name	BeiGene	百济神州
+name	Keytruda	可瑞达+帕博利珠单抗
+name	HERCEPTIN	赫赛汀+曲妥珠单抗
+name	The study evaluated blinatumomab.	贝林妥欧单抗
+name	Amgen reported the results of the trial.	安进
+name	The report mentions Blincyto and Keytruda.	倍利妥+可瑞达
+name	The study compared nivolumab with pembrolizumab.	纳武利尤单抗+帕博利珠单抗
+name	Roche and Novartis sponsored the clinical trial.	罗氏+诺华
+name	Rituximab is a monoclonal antibody.	利妥昔单抗+单克隆抗体
+control	The air was fresh.	空气	药品
+control	The room was popular with students.	学生	药品
+name	metformin hydrochloride	盐酸二甲双胍
+name	Losartan potassium	氯沙坦钾
+name	Atorvastatin calcium	阿托伐他汀钙
+name	Imatinib mesylate	甲磺酸伊马替尼
+name	Abacavir sulfate	硫酸阿巴卡韦
+name	Norvasc	络活喜+苯磺酸氨氯地平
+name	Eliquis	艾乐妥+阿哌沙班
+name	Lipitor	立普妥+阿托伐他汀钙
+name	adalimumab-atto	阿达木单抗+核心名+adalimumab-atto	修美乐
+name	Amjevita	阿达木单抗+adalimumab-atto	修美乐
+name	Mvasi	贝伐珠单抗+bevacizumab-awwb	安维汀
+name	Truxima	利妥昔单抗+rituximab-abbs	美罗华
+name	Advil	布洛芬+ibuprofen sodium
+name	Xigduo XR	达格列净+盐酸二甲双胍
+name	The report mentioned adalimumab-atto.	阿达木单抗+adalimumab-atto	修美乐
+name	The study evaluated metformin hydrochloride.	盐酸二甲双胍
+name	The study compared Eliquis with Xarelto.	艾乐妥+拜瑞妥
+control	The company held a meeting.	会议/开会	药品成分/核心名
+name	Dextrose	葡萄糖
+name	Levothyroxine sodium	左甲状腺素钠
+name	Levodopa	左旋多巴
+name	Heparin sodium	肝素钠
+name	Lidocaine hydrochloride	盐酸利多卡因
+name	Metoprolol succinate	琥珀酸美托洛尔	酒石酸
+name	Metoprolol tartrate	酒石酸美托洛尔	琥珀酸
+name	Potassium phosphate, dibasic	磷酸氢二钾	磷酸二氢钾
+name	Sodium phosphate, dibasic, heptahydrate	七水合磷酸氢二钠	无水
+name	insulin aspart-szjj	门冬胰岛素+核心名+insulin aspart-szjj
+name	insulin glargine-yfgn	甘精胰岛素+insulin glargine-yfgn
+name	Sinemet	卡比多巴+左旋多巴
+name	Combigan	酒石酸溴莫尼定+马来酸噻吗洛尔
+name	Truvada	舒发泰+富马酸替诺福韦二吡呋酯
+name	Padcev	维恩妥尤单抗+enfortumab vedotin-ejfv
+name	Fam-trastuzumab deruxtecan-nxki	德曲妥珠单抗+fam-trastuzumab deruxtecan-nxki
+name	Legend Biotech	传奇生物
+name	Junshi Biosciences	君实生物
+name	Innovent Biologics	信达生物
+name	Chugai Pharmaceutical	中外制药
+name	The study compared metoprolol tartrate and metoprolol succinate.	酒石酸美托洛尔+琥珀酸美托洛尔
+name	The solution contained potassium phosphate, dibasic.	磷酸氢二钾
+name	The trial was sponsored by Junshi Biosciences and Genmab.	君实生物+金玛博
+name	The sponsor was BMS.	百时美施贵宝
+control	Lilly read a book in the library.	书	礼来
+control	The battery management system (BMS) is ready.	BMS	百时美施贵宝
+name	Rivaroxaban Tablets	利伐沙班片
+name	Levothyroxine Sodium Tablets	左甲状腺素钠片
+name	Alectinib Hydrochloride Capsules	盐酸阿来替尼胶囊
+name	Seretide	舒利迭
+name	Xofluza	速福达+玛巴洛沙韦
+name	The report mentioned rivaroxaban tablets.	利伐沙班片
+name	Warner–Lambert	华纳

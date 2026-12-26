@@ -9,6 +9,87 @@ using System.Windows.Threading;
 using D=System.Drawing;
 namespace QuickGloss {
     internal static partial class Tests {
+        static void SelectionPlacementTests() {
+            var area=new D.Rectangle(0,0,2560,1520);
+            var size=new D.Size(732,350);
+            var upper=new D.Point(104,552);
+            var lower=new D.Point(909,651);
+            var reverse=new Candidate {Start=lower,End=upper};
+            D.Point? anchor; D.Rectangle? outline;
+            var lines=new[]{Rect.Empty,new Rect(104.8,510.4,562.4,73),new Rect(105,607,803.75,65.8),
+                            new Rect(10,10,0,5),new Rect(-1,0,1,double.PositiveInfinity),
+                            new Rect(double.NaN,0,4,4),new Rect(1e8,1e8,32,32)};
+            Check(Selection.RangeAnchor(reverse,lines,out anchor,out outline) &&
+                outline==new D.Rectangle(104,510,805,163) && anchor==new D.Point(908,672),
+                "round the union outwards and discard invalid, remote and trailing caret rectangles");
+            reverse.Probe=new Hit(State.Found) { Bounds=outline };
+            Check(UI.BesideText(upper,size,area,12,reverse.SelectionBounds)==new D.Point(92,148) &&
+                  UI.BesideText(lower,size,area,12,outline)==new D.Point(897,685),
+                "both directions keep a 200% popup clear of the whole multi-line selection");
+            Check(UI.BesideText(new D.Point(450,530),size,area,12,new D.Rectangle(100,510,350,40))==new D.Point(438,562),
+                "a single line opens below the text with the requested margin");
+            var mark=new D.Size(68,68);
+            var word=new D.Rectangle(104,392,139,56);
+            var single=UI.BadgePosition(new D.Point(103,422),mark,area,12,0,word);
+            var multi=UI.BadgePosition(upper,mark,area,12,0,outline);
+            Check(single.X==24 && multi.X==24 && !new D.Rectangle(single,mark).IntersectsWith(word) &&
+                !new D.Rectangle(multi,mark).IntersectsWith(outline.Value),
+                "reverse word and multi-line drags keep the entire icon clear of the selection at 200 percent");
+            Check(UI.BadgePosition(new D.Point(688,551),mark,area,12,0,new D.Rectangle(104,520,582,56))==new D.Point(700,471) &&
+                UI.BadgePosition(upper,mark,area,12,0,null)==new D.Point(116,472),
+                "preserve the familiar diagonal icon when it already fits or no outline is available");
+            var crowded=new D.Rectangle(8,5,2529,80);
+            var under=UI.BadgePosition(new D.Point(16,45),mark,area,12,-1,crowded);
+            Check(under.Y>=crowded.Bottom+12 && area.Contains(new D.Rectangle(under,mark)),
+                "at the top left, flipping across a wide selection must not cover the word");
+            var tall=new D.Rectangle(800,15,380,1500);
+            Check(UI.BesideText(upper,size,area,12,tall).X==56 &&
+                  UI.BesideText(new D.Point(1180,200),size,area,12,tall).X==1192,
+                "place the result beside a full-height column at the nearer end");
+            Check(UI.BesideText(new D.Point(2556,1518),size,area,12,null)==new D.Point(1828,1156) &&
+                  UI.BesideText(upper,size,area,12,new D.Rectangle(-600,0,600,350))==new D.Point(92,564),
+                "preserve edge placement when no geometry touches the current monitor");
+            var forward=new Candidate {Start=upper,End=lower};
+            reverse.Probe=null;
+            Check(reverse.SelectionBounds==forward.SelectionBounds && reverse.SelectionBounds.Value.Contains(lower) &&
+                  reverse.SelectionBounds.Value.Contains(upper) && !new Candidate {Keyboard=true,End=lower}.SelectionBounds.HasValue &&
+                  !new Candidate {CopiedPdf=2,End=lower}.SelectionBounds.HasValue &&
+                  !new Candidate {Start=lower,End=lower}.SelectionBounds.HasValue,
+                "drag endpoints provide a symmetric fallback only for real drags");
+            foreach(int scale in new[]{100,125,150,175,200,225,250,300}) {
+                var work=new D.Rectangle(-1950*scale/100,-300*scale/100,1920*scale/100,1040*scale/100);
+                var popup=new D.Size(366*scale/100,212*scale/100);
+                int gap=6*scale/100;
+                bool good=true;
+                foreach(int x in new[]{work.Left,work.Left+work.Width/2,work.Right-1}) {
+                    foreach(int y in new[]{work.Top,work.Top+work.Height/2,work.Bottom-1}) {
+                        var target=new D.Rectangle(x-95,y-80,190,160);
+                        var pos=UI.BesideText(new D.Point(x,y),popup,work,gap,target);
+                        var result=new D.Rectangle(pos,popup);
+                        good &= work.Contains(result) && !target.IntersectsWith(result);
+                    }
+                }
+                Check(good,"selection avoids covered text on a negative-coordinate monitor at "+scale+"%");
+            }
+            var margin=new Candidate {Start=new D.Point(500,815),End=new D.Point(473,762),WordPane=true};
+            var row=new Rect(537,737,594,54);
+            Check(Selection.Touches(margin,row) && !Selection.Touches(margin,new Rect(537,790,628,54)),
+                "match the Word selection bar to the actual selected row, not its neighbour");
+            margin.WordPane=false;
+            Check(!Selection.Touches(margin,row),"the margin rule cannot admit a distant selection in other applications");
+            margin.WordPane=true; margin.LineClick=true; margin.Start=margin.End;
+            Check(Selection.RangeAnchor(margin,new[]{row},out anchor,out outline) && outline==new D.Rectangle(537,737,594,54) &&
+                !Selection.RangeAnchor(margin,new Rect[0],out anchor) &&
+                !Selection.Touches(margin,new Rect(810,737,82,54)) && !Selection.Touches(margin,new Rect(404,737,232,54)),
+                "a single Word click needs a nearby visible line to its right");
+            margin.Adobe=true;
+            Check(!Selection.Touches(margin,row),"never use the selection bar rule in a PDF");
+            var small=new D.Rectangle(0,0,800,450);
+            var large=new D.Rectangle(40,0,760,420);
+            var limited=UI.BesideText(new D.Point(790,60),size,small,12,large);
+            Check(limited==new D.Point(0,100),
+                "oversized selection keeps controls visible and reduces obstruction");
+        }
         static void AcrobatTests() {
             var pdfHost=new IntPtr(101); var bubble=new IntPtr(102);
             Check(Acrobat.KeepFocus(pdfHost,bubble,bubble) && Acrobat.KeepFocus(pdfHost,bubble,pdfHost) &&
@@ -43,7 +124,53 @@ namespace QuickGloss {
             Check(UI.NextToSelection(new D.Point(5,300),icon,screen,6,-1).X==11 &&
                 UI.NextToSelection(new D.Point(1191,300),icon,screen,6,1).X==1151,
                 "PDF icon switches sides at either screen edge");
-            var pdf=new Candidate{Start=a,End=b,Adobe=true,PdfPage=true};
+            var pdf=new Candidate{Start=a,End=b,Adobe=true,PdfPage=true,Window=pdfHost,Focus=bubble};
+            var copied=new Candidate{Window=pdfHost,Focus=bubble,Start=b,End=b,PdfPage=true,CopiedPdf=32};
+            var repeated=new Candidate{Window=pdfHost,Focus=bubble,Start=b,End=b,PdfPage=true,CopiedPdf=33};
+            Check(copied.InheritPdfGeometry(pdf)==-1 && copied.SelectionBounds==pdf.SelectionBounds &&
+                repeated.InheritPdfGeometry(copied)==-1 && repeated.SelectionBounds==pdf.SelectionBounds &&
+                copied.Probe==null && copied.Start==b && copied.CopiedPdf==32,
+                "PDF manual copy retains only the prior drag geometry and side across notifications");
+            var other=new Candidate{Window=new IntPtr(201),Focus=bubble,PdfPage=true,CopiedPdf=41};
+            Check(other.InheritPdfGeometry(pdf)==1 && !other.SelectionBounds.HasValue,
+                "copy in a different PDF window cannot inherit a drag");
+            other.Window=pdfHost;other.Focus=new IntPtr(203);
+            Check(other.InheritPdfGeometry(pdf)==1 && !other.SelectionBounds.HasValue &&
+                !UI.PdfClearance(null,2.0).HasValue,"a different PDF pane or keyboard copy has no stale geometry");
+            bool free=true;
+            foreach(double factor in new[]{1,1.25,1.5,1.75,2,2.5,3}) {
+                int half=(int)Math.Round(20*factor);
+                var area=UI.PdfClearance(copied.SelectionBounds,factor);
+                var work=new D.Rectangle(-500,-900,2300,1960);
+                var size=new D.Size((int)(365*factor),(int)(160*factor));
+                var where=UI.BesideText(b,size,work,(int)(6*factor),area);
+                free &= !new D.Rectangle(where,size).IntersectsWith(new D.Rectangle(b.X,b.Y-half,a.X-b.X,2*half))
+                    && area.Value.Contains(a) && area.Value.Contains(b);
+            }
+            Check(free,"PDF popup leaves the selection clear on scaled screens, even without accessible text bounds");
+            bool wordClear=true;
+            foreach(double scale in new[]{1,1.25,1.5,1.75,2,2.25,2.5,3}) {
+                var work=new D.Rectangle(-2350,-877,2280,1960);
+                foreach(int px in new[]{work.Left+5,work.Right-5,work.Left+230})
+                foreach(int py in new[]{work.Top+6,work.Bottom-2,work.Top+533}) {
+                    var point=new D.Point(px,py);
+                    var box=UI.PdfWordArea(point,scale);
+                    int half=(int)(21*scale);
+                    var word=new D.Rectangle(px-104,py-half,214,2*half);
+                    foreach(var dims in new[]{new D.Size((int)(20*scale),(int)(20*scale)),new D.Size((int)(365*scale),(int)(134*scale))}) {
+                        var placement=UI.BesideText(point,dims,work,(int)(6*scale),box);
+                        var shown=new D.Rectangle(placement,dims);
+                        wordClear &= work.Contains(shown) && !shown.IntersectsWith(word);
+                    }
+                    wordClear &= box==UI.PdfResultArea(point,null,scale,false);
+                }
+            }
+            Check(wordClear,"PDF double click and manual-copy icon and popup clear zoomed text at any screen edge");
+            var retained=new D.Rectangle(215,751,812,43);
+            Check(UI.PdfResultArea(new D.Point(215,763),retained,2,true).Bottom>909 &&
+                UI.PdfResultArea(b,retained,2,false)==UI.PdfClearance(retained,2) &&
+                UI.PdfResultArea(b,new D.Rectangle(215,751,812,125),2,true)==UI.PdfClearance(new D.Rectangle(215,751,812,125),2),
+                "Reserve a second Acrobat line only for a short drag yielding a multiline copy");
             Check(pdf.TextGesture && Selection.Eligible(pdf,State.Empty) && Selection.Eligible(pdf,State.Unsupported) &&
                 Selection.SplitRange(pdf)==State.Unsupported,"Acrobat copy fallback for missing, collapsed or fragmented ranges");
             Check(!Selection.Eligible(pdf,State.Protected) && !Selection.Eligible(pdf,State.Oversize) &&
@@ -107,6 +234,84 @@ namespace QuickGloss {
             var tick=new DispatcherTimer {Interval=TimeSpan.FromMilliseconds(115)};
             tick.Tick+=delegate {tick.Stop();frame.Continue=false;};
             tick.Start(); Dispatcher.PushFrame(frame);
+        }
+        static void SavePanel(FrameworkElement el,string name) {
+            string dir=Environment.GetEnvironmentVariable("QG_PANEL_RENDER");
+            if(String.IsNullOrEmpty(dir)) return;
+            System.IO.Directory.CreateDirectory(dir);
+            foreach(int dpi in new[]{96,120,144,192}) {
+                var bmp=new RenderTargetBitmap((int)Math.Ceiling(el.ActualWidth*dpi/96),
+                    (int)Math.Ceiling(el.ActualHeight*dpi/96),dpi,dpi,PixelFormats.Pbgra32);
+                bmp.Render(el);
+                var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
+                using(var dest=System.IO.File.Create(System.IO.Path.Combine(dir,name+"-"+dpi+".png"))) png.Save(dest);
+            }
+        }
+        static void PanelChoices(Window w,string name) {
+            QuietTests.Verify();
+            w.WindowStartupLocation=WindowStartupLocation.CenterScreen;
+            w.ShowActivated=false;w.ShowInTaskbar=false;
+            w.Show();w.UpdateLayout();FinishFrame();
+            var root=(FrameworkElement)w.Content;
+            SavePanel(root,name);
+            int i=0;
+            foreach(var box in System.Linq.Enumerable.ToArray(ChildrenOfType<ComboBox>(root))) {
+                if(!box.IsVisible) continue;
+                string key=name+(++i);
+                box.IsDropDownOpen=true;FinishFrame();
+                var popup=(System.Windows.Controls.Primitives.Popup)box.Template.FindName("PART_Popup",box);
+                var menu=(FrameworkElement)popup.Child;
+                var origin=box.PointToScreen(new Point());
+                var end=box.PointToScreen(new Point(box.ActualWidth,box.ActualHeight));
+                var start=menu.PointToScreen(new Point());
+                var far=menu.PointToScreen(new Point(menu.ActualWidth,menu.ActualHeight));
+                Console.WriteLine("Panel {0} field {1} {2} popup {3} {4}",key,origin,end,start,far);
+                Check(popup.IsOpen && Math.Abs(origin.X-start.X)<=2 && Math.Abs(end.X-far.X)<=2 &&
+                    Math.Min(Math.Abs(origin.Y-far.Y),Math.Abs(end.Y-start.Y))<=10,"menu aligns with field "+key);
+                var arrow=(FrameworkElement)box.Template.FindName("Arrow",box);
+                var middle=arrow.TranslatePoint(new Point(0,arrow.ActualHeight*.5),box);
+                Check(Math.Abs(middle.Y-box.ActualHeight*.5)<1.2,"dropdown icon vertically centered "+key);
+                SavePanel(menu,key);box.IsDropDownOpen=false;FinishFrame();
+            }
+            Check(i==(name=="advanced"?2:0),"all secondary dropdowns opened "+name);
+        }
+        static void SharedDictionaryCheck(Window owner) {
+            string prior=Catalog.Data;
+            Lexicon.Close();
+            Catalog.Data=System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"dictionary-"+Guid.NewGuid().ToString("N"));
+            try {
+                using(var db=new Lite(System.IO.Path.Combine(Catalog.Data,"Terms.db"))) {
+                    db.Query("CREATE TABLE terms(doc TEXT,word TEXT,gloss TEXT,PRIMARY KEY(doc,word))");
+                    db.Query("INSERT INTO terms VALUES('','alpha','用户译名'),('1','alpha','旧译名'),('1','beta','较早译名'),('2','beta','最近译名'),('1','gamma','待删译名')");
+                }
+                var entries=Lexicon.Entries();
+                Check(entries.Count==3 && entries[0][1]=="用户译名" && entries[1][1]=="最近译名","legacy terms merge with user priority then newest");
+                Lexicon.Change(new[]{new[]{"gamma",""},new[]{"beta","改后译名"}});
+                Lexicon.Change(new[]{new[]{"alpha","分享文件中的译名"}},false);
+                Lexicon.Close();entries=Lexicon.Entries();
+                Check(entries.Count==2 && entries[0][1]=="用户译名" && entries[1][1]=="改后译名","restart respects shared edits, import conflicts and deletion");
+                var options=new Options();
+                string key=options.CacheId;
+                bool updated=Panels.Terms(owner,"river bank",w=>{
+                    ((TextBox)w.FindName("TermGloss")).Text="河岸";
+                    var root=(FrameworkElement)w.Content;
+                    ArrangeWindow(w,575);
+                    var save=System.Linq.Enumerable.First(ChildrenOfType<Button>(root),b=>Equals(b.Content,"保存词条"));
+                    save.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    ArrangeWindow(w,575);SavePanel(root,"dictionary");w.Close();
+                });
+                Check(updated && options.CacheId!=key,"reader edit refreshes cache version");
+                foreach(var doc in new[]{"pdf-a","web-b",""}) {
+                    options.Document=doc;
+                    Check(Lexicon.Find(options,"river bank").Primary.StartsWith("河岸") &&
+                        Language.Prepare(options,"Near the river bank.",TranslationMode.Auto).Terms["river bank"]=="河岸",
+                        "one user dictionary for reader, selections and phrases "+doc);
+                }
+                Panels.Terms(owner,"river bank",w=>{
+                    Check(((TextBox)w.FindName("TermGloss")).Text=="河岸","reader opens existing user translation");
+                    w.Close();
+                });
+            } finally {Lexicon.Close();Catalog.Data=prior;}
         }
         static void CheckHost(Window w) {
             // Exercise only this test process's own offscreen, non-activating window.

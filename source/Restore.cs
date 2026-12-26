@@ -26,8 +26,14 @@ static class Restore {
                 string target=Path.Combine("lib",name);
                 bool loader=name=="WebView2Loader.dll";
                 if(loader) target=Path.Combine("lib",Path.GetFileName(directory)+"."+name);
-                using(var input=zip.GetEntry(directory+"/"+name).Open())
-                using(var output=File.Create(target)) input.CopyTo(output);
+                var entry=zip.GetEntry(directory+"/"+name);
+                // Reuse byte-identical assemblies if another local build has them open.
+                bool cached=false;
+                if(File.Exists(target) && new FileInfo(target).Length==entry.Length)
+                    using(var input=entry.Open()) using(var prior=File.OpenRead(target))
+                        cached=BitConverter.ToString(sha.ComputeHash(input))==BitConverter.ToString(sha.ComputeHash(prior));
+                if(!cached) using(var input=entry.Open())
+                    using(var output=File.Create(target)) input.CopyTo(output);
                 if(loader) { references.WriteLine("/res:"+target+","+Path.GetFileName(target)); continue; }
                 references.WriteLine("/r:"+target);
                 if(name.EndsWith(".dll")) references.WriteLine("/res:"+target+","+name);

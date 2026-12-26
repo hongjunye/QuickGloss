@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>QuickGloss $version · 开始使用</title>
+<style>
+:root{font:15px/1.75 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;color:#292720;background:#f6f5f1;--ink:#292720;--weak:#665f56;--line:#e6e2db;--accent:#ac420c}
+*{box-sizing:border-box}body{margin:0;overflow-wrap:anywhere;background:radial-gradient(58rem 28rem at 85% 3%,#ffead7b3,transparent)}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{color:#732c06;text-decoration:underline}a:focus-visible,summary:focus-visible{outline:3px solid #e06a25;outline-offset:4px}
+header,main,footer{max-width:1132px;padding-inline:36px;margin:auto}
+header,.brand,.actions,.topline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;padding-block:27px 25px}
+.brand{font-size:21px;font-weight:650;gap:9px;letter-spacing:-.65px}
+mark{display:grid;place-items:center;background:#ef7127;color:white;width:33px;height:33px;border-radius:10px;font:700 24px "Segoe UI",sans-serif;box-shadow:inset 0 0 0 1px #cc570333}
+header span{color:var(--weak);font-size:13px;letter-spacing:.1px;font-weight:500}
+.hero,section{border:1px solid var(--line);border-radius:21px;background:#fffffff2;padding:24px 30px;box-shadow:0 5px 20px #62452b06;margin:0 0 20px}
+.hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:center;gap:25px;padding-block:32px}
+small,.label{color:var(--weak);font-size:13px;line-height:1.7}h1,h2,h3,p{margin:0}
+h1{font-size:33px;line-height:1.32;margin:6px 0 11px;letter-spacing:-.8px}
+h2{font-size:20px;line-height:1.5;margin-bottom:10px}h3{font-size:16px}p+p{margin-top:10px}
+p{line-height:1.82}.hero p,.hint,footer{color:var(--weak)}.hero .label{color:var(--accent);font-weight:600}
+.actions{margin:20px 0 0;gap:9px}.actions a{padding:9px 16px;text-decoration:none;font-size:14px;border-radius:11px;font-weight:600;color:var(--ink);background:#f4f2eb}
+.actions a:first-child{background:#bb480d;color:white}.actions a:hover{box-shadow:inset 0 0 0 2px #d5622190}
+aside{border-radius:17px;padding:20px;background:#fff5ec;color:#55351f}
+aside b{display:block;margin:6px 0;color:#312b26;font-family:Consolas,monospace;font-weight:600;font-size:17px}
+aside code{display:block;background:none;padding:0;font-size:13px}
+nav{display:flex;gap:8px 23px;flex-wrap:wrap;font-size:14px;padding:1px 8px 18px}nav a{text-decoration:none;color:#544e46}
+.files{display:grid;gap:11px;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0}
+.files article{padding:14px 16px 16px;border:1px solid var(--line);border-radius:14px}
+.files strong{font:600 24px/1.4 "Segoe UI",sans-serif;display:block;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.files a{font-size:14px}.files code{display:block;background:none;font-size:12px;color:#645c52;margin-top:9px;padding:0;user-select:all}
+code,pre{font-family:Consolas,monospace;font-size:13px}code{background:#f8f4ec;padding:2px 5px;border-radius:4px}
+ul{margin:14px 0 2px;padding-left:1.25em}li{padding:2px 0}li::marker{color:#d55d20}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:16px 0}th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #eeeae4}
+th{font-size:13px;color:var(--weak);font-weight:600;background:#f7f6f2}td:first-child{font-weight:500}tr:last-child td{border-bottom:0}td a{display:inline-block;margin-block:2px}
+pre{padding:12px;background:#f6f5f1;border-radius:8px;white-space:pre-wrap;word-break:break-all}
+footer{font-size:13px;padding-bottom:34px}summary{cursor:pointer;font-weight:600}details[open] summary{margin-bottom:12px}
+section{scroll-margin-top:12px}.external::after{content:" ↗"}
+@media(max-width:780px){header,main,footer{padding-inline:16px}.hero{grid-template-columns:minmax(0,1fr);padding-block:23px;gap:16px}
+h1{font-size:27px}section,.hero{padding:20px;border-radius:17px}.files{grid-template-columns:1fr}
+.files strong{font-size:20px}.files .topline{justify-content:space-between}.files code{margin-top:6px}
+table{font-size:13px}th,td{padding:8px 5px}header{padding-block:17px}.brand{font-size:19px}nav{gap:6px 15px;padding-inline:3px}
+#pdf table,#pdf tbody,#pdf tr,#pdf td{display:block}#pdf thead{display:none}
+#pdf tr{border-bottom:1px solid #e3ded5;padding:9px 0}#pdf td{border:0;padding:2px 0}
+#pdf td:not(:first-child)::before{content:attr(data-label)"　";color:var(--weak)}}
+@media(max-width:430px){body{font-size:14px}header,main,footer{padding-inline:12px}h1{font-size:24px}section,.hero{padding:16px}header{gap:4px}.actions a{padding-inline:12px}aside{padding:13px 14px}}
+@media print{body{background:white}header,main,footer{max-width:none;padding:0}.hero,section{break-inside:avoid;box-shadow:none}nav,.actions{display:none}}
+</style>
+</head>
+<body>
+<header><div class="brand"><mark>Q</mark>QuickGloss <span>$version</span></div><span>Windows x64　·　本地验收版　·　未签名</span></header>
+<main>
+<div class="hero">
+<div><div class="label">开始使用</div><h1>这台电脑可以直接运行</h1>
+<p>先从托盘退出旧版，再打开程序目录中的 <b>QuickGloss.exe</b>。选中单词或句子，点击橙色图标即可翻译。</p>
+<div class="actions"><a href="$folder/">查看程序目录</a><a href="$report">查看测试报告</a></div></div>
+<aside><span class="label">已解压的程序</span><code>$folder /</code><b>QuickGloss.exe</b><small>请保留旁边的 Resources 文件夹。首次启动默认使用极速档，查词和双向翻译都能离线完成。</small></aside>
+</div>
+<nav aria-label="本页导航">$nav</nav>
+<section id="install"><h2>安装或升级，三选一</h2>
+<div class="files">$artifacts</div><p class="hint">$upgrade 若浏览器提示另存，可在此页面所在的文件夹中直接找到同名文件。</p></section>
+$details
+</main>
+<footer>需要 .NET Framework 4.8，内置浏览器还会使用 Microsoft Edge WebView2。此页从本地读取，无需联网。带 ↗ 的链接指向外部网站。</footer>
+</body>
+</html>

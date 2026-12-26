@@ -1,0 +1,61 @@
+id	set	control	source
+C01	context	C	The slope of {v1} increased after calibration.
+C02	context	C	We next calculated the mean value of {v3} for the entire group.
+C03	context	C	The original model explains the difference between {v2} and {v5}.
+C04	context	C	The authors used the square root of {v1} rather than the logarithm of {v2}.
+C05	context	C	In this case, the variance of {v8} is zero.
+C06	context	C	A high score did not reduce the uncertainty of {v9}.
+C07	context	C	An increase in the RX-{v1}K signal did not imply a change in the RX-{v2}K response.
+C08	context	C	The agreement was independent of the BZ-{v1}P pathway in both groups.
+C09	context	C	The measurement was divided by the {v1}-component of the signal.
+C10	context	C	We estimated the magnitude of {v8}from the recorded values.
+C11	context	C	The variance of {v1} and {v2} was estimated from repeated observations.
+C12	context	C	The two means are shown in the {v1} column.
+C13	context	C	A score of {v2} or higher was required, but a score of {v3} was not.
+C14	context	C	For each time point, the value of {v1} was divided by the sum of {v2} and {v3}.
+C15	context	C	The components of {v7}and {v9}are not independent.
+C16	context	C	The direction of {v1} was retained after 3 iterations.
+C17	context	C	The difference in slopes was expressed as a function of {v5}.
+C18	context	C	We measured the duration of {v12} and the distance to the first point.
+C19	context	C	The average score was lower in the {v1} group than in the {v2} group.
+C20	context	C	The number of cases with the {v1} label fell from 32 to 11.
+C21	context	C	The upper boundary of {v3} was less than 2.5%.
+C22	context	C	The first estimate was lower than the {v4} value, but the second was higher.
+C23	context	C	The fraction of {v1} that was retained was not reported.
+C24	context	C	The effect on {v1} remained small even after the change.
+P01	control	P	The mean was 1{v1}.35, with a range of 0{v2}.2 to 3{v3}.8.
+P02	control	P	The authors verified the code for <b2>all</b2> four data sets.
+P03	control	P	There was no indication of a change in the QZA value {v3}.
+P04	control	P	The sample size was n {v1} 18.
+P05	control	P	The two values are {v3} and {v4}, respectively.
+P06	control	P	We cite the original sources here {v1}, {v2}, {v3}.
+P07	control	P	{v3} and {v6}
+P08	control	P	The rate increased by 3% ({v1}) and decreased by 4% ({v2}).
+P09	control	P	The full report is available at https://example.org/study/{v1}.
+P10	control	P	<b1>Table 2.</b1> The results for the {v1} category.
+P11	control	P	The report lists the time for each visit.
+P12	control	P	The rate was below 7{v2}.12% in the {v3} subset.
+V01	independent	V	The sign of {v4} remains negative at all three depths.
+V02	independent	V	The slope for the {v2} region was 0.4, not 4.0.
+V03	independent	V	The distribution of {v3} differed from the distribution of {v4}.
+V04	independent	V	We cannot exclude an effect of {v5} on the final estimate.
+V05	independent	V	An increase in {v4} does not necessarily imply an increase in {v5}.
+V06	independent	V	All values above the {v6} threshold were excluded from the comparison.
+V07	independent	V	The association between {v5} and {v6} was not significant.
+V08	independent	V	The upper limit of {v1} was smaller than the lower limit of {v2}.
+V09	independent	V	A change in the ZX-{v1}R transcript was noted only in the second group.
+V10	independent	V	The position of {v5}depends on the value of {v6}.
+V11	independent	V	The distance from {v2} to {v3} remained unchanged.
+V12	independent	V	The effect of {v1} was evaluated in 17 of the 29 centers.
+V13	independent	V	The variance of {v1} was estimated at 3.8%; the variance of {v2} was smaller.
+V14	independent	V	A decrease in the XR-{v3}B signal was recorded only at baseline.
+V15	independent	V	We measured the load on {v1} before and after the change.
+V16	independent	V	We did not find a difference in the {v2} score between the two samples.
+V17	independent	V	As a function of {v2}, the result is independent of {v3}.
+V18	independent	V	The parameters of {v5} are unknown; those of {v7} are fixed.
+V19	independent	V	The total is the sum of {v1}, {v2}, and {v3}.
+V20	independent	V	A higher value of {v4} was linked to a shorter delay.
+V21	independent	V	The level of {v12} remained above 2.5 mg/L for 8 h.
+V22	independent	V	The map of {v2} was derived from {v8} using linear interpolation.
+V23	independent	V	The first endpoint was reached. The length of {v9} was not reported.
+V24	independent	V	A second correction for the {v3} factor had little effect.

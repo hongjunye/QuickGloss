@@ -1,0 +1,23 @@
+{
+  "frozen": "2026-12-24T02:24:57.379197+00:00",
+  "before": {
+    "Glossary.tsv": "d57cc36c1ab9601c40684fba7b3cca94f91c2cfa0b6c3eb3fb394544e7845020",
+    "HyTranslation.cs": "387d080e3f910d1bfe314918fffedcf2b013e2c0bb665ad524e2a1dfa3b7fc18",
+    "Lexicon.cs": "16bc9dc221409d718b791c3caea1a44dc32c45351e546f675ddca4ba7e70481f",
+    "LocalEngine.cs": "7d320e5092af33af7aabcc024b7ae53b51decf60a6c9b07bdf303ca69e1afbde",
+    "Magnitude.cs": "5098077e115b89fe56aa18087639e6907eebbc3a0616be420c3adfa32d5573d2",
+    "StatisticalValues.cs": "3d4109b6b90a6c2557e33500305cde2fbd6560edbd09349d8bea0f9efc708e80",
+    "TranslationAudit.cs": "9d90b68b9f52eba159dfceccbba3c31e17ff3474a28b68480702f0a05ce263c6"
+  },
+  "after": {
+    "Glossary.tsv": "8ef302aba576ae3db2872ab0b5f9e0c549f096cf914ab4caaf5ea4106d9d0c67",
+    "HyTranslation.cs": "42a8ac7278e096d71cdcbe48447a35b489b938d460d054566dc4bb811fff91b3",
+    "Lexicon.cs": "cb2376d35662a77deda985cbc8371c5a979eb4cfa56915090f2fa0d64958c257",
+    "LocalEngine.cs": "a10245c0365bb595eaf0127b2d975e0bf42660fc28fba011f55d6899059e18b6",
+    "Magnitude.cs": "531742e265902c176cee5055094097e854bbdde355fc2a5ea00acb2cece14a52",
+    "StatisticalValues.cs": "4e81c9e8455f4d4b532576f21574f83de1e643a1aefea5423120a3971bd96a70",
+    "TranslationAudit.cs": "5a0d6fa9ddad7582c3367d40be80c60ce971e81e602086ee9e7f0ffb07dbbf17"
+  },
+  "inputSha": "8e7df56f44bc443b96beced1ed9f6d4408b0b299b09b2670e692b1b81e945005",
+  "created": "2026-12-24T02:26:18.832891+00:00"
+}

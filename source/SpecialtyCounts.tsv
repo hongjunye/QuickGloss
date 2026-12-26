@@ -1,0 +1,49 @@
+id	split	category	source	target
+C01	count	clinicians	I interviewed six oncologists during the visit.	六名肿瘤科医生
+C02	count	clinicians	The committee included five neonatologists.	五名新生儿科医生
+C03	count	clinicians	Only 27 pulmonologists completed the second form.	27名呼吸内科医生
+C04	count	clinicians	We sent an invitation to nine internists.	九名内科医生
+C05	count	clinicians	On Friday, eleven geriatricians attended a workshop.	十一名老年医学科医生
+C06	count	clinicians	The two thoracic surgeons arrived late.	两名胸外科医生
+C07	count	clinicians	He asked three clinical pharmacists for a second opinion.	三名临床药师
+C08	count	clinicians	The editor contacted 14 neurosurgeons by phone.	14名神经外科医生
+C09	count	clinicians	They chose eight psychiatrists for the panel.	八名精神科医生
+C10	count	clinicians	One oral surgeon reported a scheduling conflict.	一名口腔外科医生
+C11	count	clinicians	The interviewers contacted ten orthopedists from different clinics.	十名骨科医生
+C12	count	clinicians	Our group includes twelve urologists and several residents.	十二名泌尿外科医生
+C13	count	clinicians	The letter thanked 3 family physicians for their time.	3名家庭医生
+C14	count	clinicians	After the meeting, seven radiologists volunteered.	七名放射科医生
+C15	count	clinicians	We received feedback from 20 pathologists.	20名病理医师
+C16	count	clinicians	Did the two paediatric surgeons read the same report?	两名小儿外科医生
+C17	count	departments	The two vascular surgery departments merged in May.	两个血管外科
+C18	count	departments	A survey reached 18 dental departments.	18个口腔科
+C19	count	departments	The authors contacted 17 oncology departments.	17个肿瘤科
+C20	count	departments	Six pediatric departments published their annual reports.	六个儿科
+C21	count	departments	Two neurology departments share the same printer.	两个神经内科
+C22	count	departments	The project now includes 32 surgery departments.	32个外科
+C23	count	departments	Eight rehabilitation medicine departments joined this year.	八个康复医学科
+C24	count	departments	Training was offered to four pathology departments.	四个病理科
+C25	count	departments	Which of the three urology departments responded?	三个泌尿外科
+C26	count	departments	Our network has 15 geriatric medicine departments.	15个老年医学科
+C27	count	departments	The team consulted nine gynecology departments.	九个妇科
+C28	count	departments	The forms came from 11 haematology departments.	11个血液科
+C29	count	departments	Seven nephrology departments submitted reports.	七个肾内科
+C30	count	departments	We heard back from five intensive care medicine departments.	五个重症医学科
+C31	count	departments	Did ten dermatology departments decline?	十个皮肤科
+C32	count	departments	The sample was drawn from 16 emergency departments.	16个急诊科
+C33	count	control	The university recruited three economists.	-
+C34	count	control	The train stopped at two stations.	-
+C35	count	control	The city has eleven fire departments.	-
+C36	count	control	The agency invited two political scientists.	-
+C37	count	control	An artist visited the waiting room at the airport.	-
+C38	count	control	The hotel employed 12 receptionists.	-
+C39	count	control	About 130 chemists attended the meeting.	-
+C40	count	control	The grant supports three basic science departments.	-
+C41	count	control	Two clinical trials shared a statistical plan.	-
+C42	count	control	The hospital ordered 12 surgical instruments.	-
+C43	count	control	Three hearing aids were left at the station.	-
+C44	count	control	We compared 7.5 units with 8 units.	-
+C45	count	control	The editor spoke to two veterinary students.	-
+C46	count	control	Every contestant received two entry forms.	-
+C47	count	control	She works in one of the three engineering departments.	-
+C48	count	control	The editorial board decided to hire a translator.	-

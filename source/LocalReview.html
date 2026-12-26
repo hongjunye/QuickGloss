@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>逐句复核 · QuickGloss 1.40.0</title>
+<style>
+<!--STYLE-->
+:root{--page:1200px}
+header{position:static}
+main{padding-top:24px}
+h1{font-size:clamp(24px,3.1vw,32px);margin:0}
+h2 span{font-weight:400}
+button,select,input[type=search]{min-height:38px}
+#filters{display:grid;grid-template-columns:minmax(125px,1fr) minmax(105px,.9fr) minmax(166px,1.4fr) minmax(160px,2fr) auto;gap:11px;align-items:end;margin:15px 0}
+#filters>*{min-width:0}
+.control,select{width:100%}
+.counter{font-size:14px;color:#645747}
+.hit{font-weight:700;color:#ae430a}
+#record{min-width:0;overflow-wrap:anywhere}
+#record .source{padding:0;background:none;line-height:1.78;margin:11px 0 6px;font-size:17px}
+#record .answer{margin-top:14px;line-height:1.78}
+.details{border-top:1px solid var(--line);margin-top:15px;padding:10px 0 0;color:#685b50}
+.flag{font-size:13px;padding:9px 12px;background:#fff6ed;color:#884116;border-radius:10px;margin-top:10px}
+.sourceline{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#record h2{font-size:17px}
+#record .compare{gap:15px}
+#record .compare .box{border-top:3px solid #ea813e}
+#record .compare .tier-hy3{border-top-color:#17826e}
+#record .compare.blind .box{border-top-color:#c8c1b9}
+#record .compare.blind h2{color:#514a43}
+#record .answer,#record .translation,#record .source,pre{user-select:text}
+#record .error{color:#aa2e21}
+.meta{overflow-wrap:anywhere}
+.review-button[aria-pressed=true]{background:#ffeddc;color:#a3410a;border-color:#f3bb8a}
+.review-button{font-size:13px;padding:6px 10px}
+#notice{font-size:14px;color:#6a615a}
+#empty{margin-top:18px}
+#cites{margin-top:8px;margin-bottom:20px}
+#cites ul{font-size:14px;line-height:1.85}
+#cites pre{max-height:225px}
+#history-view{font-size:13px;line-height:1.75;color:#705f52}
+#navigate{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#position{padding:0 2px;font-weight:600;white-space:nowrap;min-width:70px;text-align:center}
+#topic{margin:0}
+#criteria{margin:16px 0 13px}
+#match-info{margin:0 0 11px}
+#match-info[hidden],#empty[hidden]{display:none}
+#pagehead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:880px){
+#filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+#filters .query{grid-column:1/3}
+#record .compare{gap:0}
+}
+@media(max-width:600px){
+#filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+#filters .query,#filters .criterion{grid-column:1/-1}
+#filters #reset{grid-column:1/-1;min-height:32px;padding:4px}
+#record .source{font-size:15px}
+#navigate{justify-content:space-between;flex:1 1 100%;gap:6px}
+#criteria{margin-top:10px}
+#match-info,#history-view{font-size:12px}
+#notice{font-size:13px}
+.top .offline{font-size:0}
+.top .offline:after{content:"仅本机";white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<header><div class="top">
+<div class="brand"><img width="32" height="32" alt="" src="data:image/png;base64,<!--LOGO-->"><b>QuickGloss</b><span class="version">1.40.0</span></div>
+<span class="offline">仅供本机核对 · 含第三方测试文本</span>
+</div></header>
+<main>
+<div id="pagehead"><h1>逐句对照</h1>
+<div class="row"><button class="review-button" id="blind" aria-pressed="false">隐藏档位</button><button class="review-button" id="history" aria-pressed="false">显示上轮译文</button></div></div>
+<noscript>离线对照需要 JavaScript。也可在交付清单中打开原始 JSONL 文件。</noscript>
+<div id="filters">
+<label class="control"><span class="label">语料</span><select id="dataset"><option value="all">全部语料</option><option value="medical">BioWMT 临床</option><option value="external">FLORES 通用</option></select></label>
+<label class="control"><span class="label">翻译方向</span><select id="direction"><option value="all">双向</option><option value="1">英译中</option><option value="2">中译英</option></select></label>
+<label class="control criterion"><span class="label">核对范围</span><select id="filter">
+<option value="all">全部样本</option>
+<option value="changed">与上轮译文不同</option>
+<option value="echo">曾检出提示词</option>
+<option value="flag">程序有核对提示</option>
+<option value="numbers">数字字面不同</option>
+<option value="carry">译文保留原文片段</option>
+<option value="trial">中译英漏译试验</option>
+<option value="marked">本次标记</option>
+</select></label>
+<label class="control query"><span class="label">搜索原文、译文或参考句</span><input id="query" type="search" placeholder="输入关键词或样本编号，如 #81" maxlength="180" autocomplete="off" spellcheck="false"></label>
+<button id="reset" type="button">重置</button>
+</div>
+<div class="between" id="criteria">
+<div class="row">
+<span id="hits" class="counter" role="status"></span>
+<button class="review-button" id="mark" aria-pressed="false" title="标记只在当前页面保留">标记待查</button>
+<span class="small" id="markCount"></span>
+</div>
+<div id="navigate">
+<button id="previous" aria-keyshortcuts="ArrowLeft">上一条</button>
+<span id="position"></span>
+<button id="next" class="primary" aria-keyshortcuts="ArrowRight">下一条</button>
+</div>
+</div>
+<p id="match-info" class="hint" hidden></p>
+<section id="empty" class="box" hidden><h2>没有符合条件的记录</h2><p class="hint">请调整筛选条件，或点「重置」查看全部样本。</p></section>
+<div id="record"></div>
+<p id="notice">左右方向键切换样本。标记只在当前页面保留，刷新或关闭会清空。页面读取内嵌记录，不连接网络。</p>
+<details id="cites"><summary>读表方法、语料来源与校验值</summary>
+<ul>
+<li>英译中和中译英分别对同一语料的两侧进行测试。参考句是数据集配对的另一侧，可以有多种正确译法。分组和自动筛选均不代表人工质量评分。</li>
+<li>上轮和本轮对同一组原文各译一次。不同只表示返回文字发生变化，标点、空格或分词变化也会计入。数字仅比较字面和出现次数，全角数字先转为半角。单位换算、数词改写都可能影响判断。仍需核对归属、单位和逻辑。</li>
+<li>耗时来自应用测试，含分句和重试。两档的首次加载和背景负载可能不同。模型逐次返回可能包含分段、占位符、重试和修正前的输出，完整记录保留于本机。</li>
+<li>隐藏档位时，按条目随机排列两份译文。点击「显示档位」可在原位置核对两档名称、原始回复及上轮结果。当前页面的切换和标记不会修改测试记录。</li>
+<li>医学部分取自 BioWMT20_zh2en 公开镜像的 127 对临床与统计片段。显示样本编号及原始行号。参考资料为 huggingface.co/datasets/higgood/BioWMT20_zh2en 和 aclanthology.org/2020.wmt-1.76/。请保留在本机核对。</li>
+<li>FLORES-200 devtest 包含 1,012 对英中语料，来自 Meta FAIR 和 NLLB Team。原始行链接、主题和领域见每条的参考信息。原语料及 QuickGloss 机器译文依 CC BY-SA 4.0 提供。许可见 creativecommons.org/licenses/by-sa/4.0/，原项目见 github.com/facebookresearch/flores/tree/main/flores200。提供者未参与本次评测。</li>
+</ul><pre id="checksums"></pre></details>
+</main>
+<footer><div>QuickGloss <span>·</span> Windows x64</div><div>本机复核页不随程序或公开测试数据分发。</div></footer>
+<script type="application/json" id="results"><!--DATA--></script>
+<script><!--SCRIPT--></script>
+</body></html>

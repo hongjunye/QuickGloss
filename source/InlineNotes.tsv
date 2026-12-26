@@ -1,0 +1,49 @@
+id	split	category	source	expected
+R01	format	bracket	The first survey showed a similar trend[12,14].	[12,14]
+R02	format	bracket	There was no change in the group assigned to standard care [7].	[7]
+R03	format	bracket	The youngest participants missed two visits[11–13].	[11–13]
+R04	format	bracket	The difference was considered clinically relevant [2, 6, 9].	[2, 6, 9]
+R05	format	bracket	The instrument with the highest error rate was later retired[3,8].	[3,8]
+R06	format	bracket	The maps now contain only confirmed locations [34-39].	[34-39]
+R07	format	bracket	Cardiac events were rare[5]. Bleeding was more common[6].	[5]|[6]
+R08	format	bracket	The estimate changed little over time [1,2]. No benefit was demonstrated [3,4].	[1,2]|[3,4]
+R09	format	bracket	Some families needed additional support[7][9].	[7]|[9]
+R10	format	bracket	The policy is consistent with the original proposal.[19]	[19]
+R11	format	bracket	Do the estimates agree with earlier results [24]?	[24]
+R12	format	bracket	Only one of the two studies used a blinded assessment[21, 23–25].	[21, 23–25]
+R13	format	caption	The survey covered 19 cities (Figure 3).	图3
+R14	format	caption	Serious events were not increased (Fig. 4B).	图4B
+R15	format	caption	Mean follow-up was 11 months (Table 5).	表5
+R16	format	caption	The final estimates are shown below (Tables 6–8).	表6–8
+R17	format	caption	A similar difference was reported elsewhere (Supplementary Table 10).	补充表10
+R18	format	caption	The results were unchanged (Supplemental Figure S3).	补充图S3
+R19	format	caption	The results were sensitive to the cutoff value (Fig. S6A).	图S6A
+R20	format	caption	Not all predictors were retained (Appendix Table A2).	附录表A2
+R21	format	caption	The estimated cost doubled over the year (Figure 2.1).	图2.1
+R22	format	caption	The two methods agreed (Fig. 2). The third method did not (Fig. 3).	图2|图3
+R23	format	linked	The chart is also available in color (Supplementary Figure 12, https://example.org/chart).	补充图12|https://example.org/chart
+R24	format	linked	The raw counts are reported separately (Table S5, https://example.org/items/2)	表S5|https://example.org/items/2
+R25	format	linked	The distribution remained skewed (Fig. 3C, https://example.org/data?part=1&view=fig).	图3C|https://example.org/data?part=1&view=fig
+R26	format	linked	The report was revised in July (Supplemental Table S2, https://example.org/sales/2023/index.html).	补充表S2|https://example.org/sales/2023/index.html
+R27	format	linked	The number of visits declined in both regions (Appendix Figure A1, https://example.org/reports/a-1.pdf).	附录图A1|https://example.org/reports/a-1.pdf
+R28	format	linked	The annual totals could not be reconciled (Supplementary Table 4a, https://example.org/table4). More data are needed.	补充表4a|https://example.org/table4
+R29	format	body	Figure 3 shows the two routes to the city center.	图3
+R30	format	body	The estimates in Table 5 are unadjusted.	表5
+R31	format	body	For the full list of variables, see Supplementary Table S1.	补充表S1
+R32	format	body	Data from the third trial [17] were excluded from this analysis.	[17]
+R33	format	body	See Fig. 2 for an explanation of the symbols in the chart.	图2
+R34	format	body	Early results [4,5] indicated an increase rather than a decline.	[4,5]
+R35	format	body	Neither study [2, 3] measured quality of life.	[2, 3]
+R36	format	body	The association with age (Table 2) was not significant.	表2
+R37	format	control	Patients were contacted 2 days after discharge.	=
+R38	format	control	Their table seats four people.	=
+R39	format	control	We took the figure of 25 percent from a public report.	=
+R40	format	control	The final score was 47 out of 100.	=
+R41	format	control	The median was 3.2 years (95% CI, 1.8–4.6).	=
+R42	format	control	A group of 5 students chose table 3 at the restaurant.	=
+R43	format	control	There were 2 tables in the room, each with 4 chairs.	=
+R44	format	control	Please read the supplementary material before the meeting.	=
+R45	format	control	The tabulated value was 0.65 (SD 0.08).	=
+R46	format	control	The website contains archived files at https://example.org/v2/data.	=
+R47	format	control	If we figure 2 more hours for traffic, we should arrive by noon.	=
+R48	format	control	The total is below the figure reported in the previous survey.	=

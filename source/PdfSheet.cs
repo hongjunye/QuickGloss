@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -73,11 +72,12 @@ namespace QuickGloss {
                         if(item!=null) item.ClearValue(FrameworkElement.MarginProperty);
                     }
                 }
-                Items.ItemTemplate=(DataTemplate)reader.Window.FindResource(reader.facsimile?"PdfPage":"Pair");
+                Items.ItemTemplate=(DataTemplate)reader.Window.FindResource(reader.facsimile?"PdfPage":"PdfPair");
                 Items.Tag=reader.facsimile?"facsimile":"paired";
                 if(reader.facsimile && Lines!=null) ReadImage();
             }
             internal void Release() {
+                Highlight(null);
                 if(reader.selectedSheet==this) reader.ClearSelection();
                 if(Overlay.IsMouseCaptured) Overlay.ReleaseMouseCapture();
                 removed=true;
@@ -85,6 +85,7 @@ namespace QuickGloss {
                 reader.pages.Children.Remove(card);
                 reader.textPages.Children.Remove(text);
                 Items.ItemsSource=null;
+                if(Lines!=null) foreach(var row in Lines) if(row.HasFigure) row.Figure.Set(null,"正在载入原图…");
                 Paper.Source=null;
                 marks.Clear(); Overlay.Children.Clear();
             }
@@ -93,9 +94,16 @@ namespace QuickGloss {
                     var positions=new List<PdfRun>();
                     var list=await reader.book.Page(Number,stop.Token,positions);
                     if(removed) return;
+                    ReadingMemory.Restore(reader.book,list,Number,reader.options);
                     Runs=positions;
                     Lines=list;
+                    PdfSheet other;
+                    if(reader.sheets.TryGetValue(Number-1,out other))
+                        PageJoin.Link(other.Lines,Lines,Number);
+                    if(reader.sheets.TryGetValue(Number+1,out other))
+                        PageJoin.Link(Lines,other.Lines,Number+1);
                     Items.ItemsSource=Lines;
+                    foreach(var row in Lines) if(row.HasFigure) { ReadImage(); BindImages(); break; }
                     empty.Visibility=Visible(Lines.Count==0);
                     empty.Text=Scan;
                     foreach(var row in Lines) {
@@ -115,6 +123,16 @@ namespace QuickGloss {
                 if(reader.index==Number) reader.SelectSheet(this);
                 reader.QueuePdfLayout();
             }
+            void BindImages() {
+                var page=Paper.Source as BitmapSource;
+                if(page==null || Lines==null || removed) return;
+                foreach(var row in Lines) if(row.HasFigure && row.Figure.Picture==null) {
+                    var fig=row.Figure;
+                    var image=PdfSource.CropFigure(page,fig);
+                    fig.Set(image,image==null?"无法显示插图，请查看原版":null);
+                }
+            }
+            internal void RetryImage() { ReadImage(); }
             async void ReadImage() {
                 if(rendering || Paper.Source!=null || removed) return;
                 rendering=true;
@@ -123,26 +141,17 @@ namespace QuickGloss {
                 try {
                     await reader.renderSlots.WaitAsync(token);
                     try {
-                        var image=await Task.Run(()=>{
-                            byte[] png=pdf.Render(Number,token);
-                            token.ThrowIfCancellationRequested();
-                            using(var stream=new MemoryStream(png,false)) {
-                                var bitmap=new BitmapImage();
-                                bitmap.BeginInit();
-                                bitmap.CacheOption=BitmapCacheOption.OnLoad;
-                                bitmap.StreamSource=stream;
-                                bitmap.EndInit();
-                                bitmap.Freeze();
-                                return bitmap;
-                            }
-                        },token);
-                        if(removed) return;
+                        var image=await Task.Run(()=>pdf.PageImage(Number,token,false),token);
+                    if(removed) return;
                         reader.ratios[Number]=(double)image.PixelHeight/image.PixelWidth;
                         Paper.Source=image;
+                        BindImages();
                         progress.Visibility=Visibility.Collapsed;
                         reader.QueuePdfLayout();
                     } finally { reader.renderSlots.Release(); }
                 } catch(Exception) {
+                    if(!removed && Lines!=null) foreach(var row in Lines) if(row.HasFigure)
+                        row.Figure.Set(null,"原图加载失败，点击重试");
                     if(!removed) progress.Text="第 "+(Number+1)+" 页原图无法显示。可用「分段对照」阅读文字。";
                 } finally { rendering=false; }
             }
@@ -240,6 +249,21 @@ namespace QuickGloss {
                 SetHighlight(row,true);
             }
             void SetHighlight(Passage row,bool active) {
+                if(row==null) return;
+                PaintHighlight(row,active);
+                PdfSheet other;
+                if(row.Preceding!=null) {
+                    if(reader.sheets.TryGetValue(Number-1,out other)) other.PaintHighlight(row.Preceding.First,active);
+                    if(row.Preceding.IsCaption) PaintContinuation(row.Preceding,active);
+                }
+                if(row.Following!=null && reader.sheets.TryGetValue(Number+1,out other))
+                    other.PaintContinuation(row.Following,active);
+            }
+            void PaintContinuation(PageJoin link,bool active) {
+                PaintHighlight(link.Second,active);
+                if(link.Extra!=null) foreach(var panel in link.Extra) PaintHighlight(panel,active);
+            }
+            void PaintHighlight(Passage row,bool active) {
                 List<Border> areas;
                 if(row==null || !marks.TryGetValue(row,out areas)) return;
                 foreach(var mark in areas) mark.Opacity=active ? .26 : 0;

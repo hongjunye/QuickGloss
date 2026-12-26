@@ -1,0 +1,31 @@
+id	split	focus	source	criterion
+p01a	paired	接收者与报告者	The investigators notified the monitors of the discrepancy before the database was locked.	通知由研究者发给监察员，在数据库锁定之前。
+p01b	paired	接收者与报告者	The monitors notified the investigators of the discrepancy before the database was locked.	通知由监察员发给研究者，在数据库锁定之前。
+p02a	paired	缺失与未发生	No relapses were reported in the second month.	第二个月没有复发报告，限定在报告层面。
+p02b	paired	缺失与未发生	No reports were available for the second month.	第二个月缺少报告，不能据此断言未复发。
+p03a	paired	均值与中位数	The mean wait was 14 days, whereas the median was 9 days.	均值 14 天，中位数 9 天。
+p03b	paired	均值与中位数	The median wait was 14 days, whereas the mean was 9 days.	中位数 14 天，均值 9 天。
+p04a	paired	比较方向	The proportion of missing records was lower in the registry than in the survey.	登记系统的记录缺失比例更低。
+p04b	paired	比较方向	The proportion of missing records was lower in the survey than in the registry.	调查的记录缺失比例更低。
+p05a	paired	区间是否跨越零	The 95% confidence interval for the difference extended from −0.8 to 1.6 days and included zero.	区间下界为负 0.8，上界 1.6 天，包含零。
+p05b	paired	区间是否跨越零	The 95% confidence interval for the difference extended from 0.8 to 1.6 days and excluded zero.	区间下界为正 0.8，上界 1.6 天，排除零。
+p06a	paired	结论强度	The apparent benefit of CAR-T therapy could be explained entirely by differences at enrollment.	入组时的差异可能完全解释表观获益。
+p06b	paired	结论强度	The apparent benefit of CAR-T therapy could not be explained entirely by differences at enrollment.	入组时的差异不能完全解释表观获益。
+p07a	paired	相对变化与百分点	The response rate fell by 5% from a baseline of 40%.	下降幅度是相对的 5%，基线 40%。
+p07b	paired	相对变化与百分点	The response rate fell by 5 percentage points from a baseline of 40%.	下降幅度是 5 个百分点，基线 40%。
+p08a	paired	否定范围	Only the antibody results, not the imaging findings, were withheld from the panel.	专家组未获知的是抗体结果。
+p08b	paired	否定范围	Only the imaging findings, not the antibody results, were withheld from the panel.	专家组未获知的是影像结果。
+p09a	paired	先后顺序	The mRNA study was registered before the first participant gave consent.	注册发生在首位参与者同意之前。
+p09b	paired	先后顺序	The mRNA study was registered after the first participant gave consent.	注册发生在首位参与者同意之后。
+p10a	paired	专利限定范围	The sensor of claim 4, wherein the cap is removable without detaching the housing.	取下盖子时无需拆下外壳，保留对权利要求 4 的引用。
+p10b	paired	专利限定范围	The sensor of claim 4, wherein the cap is removable only after detaching the housing.	须先拆下外壳才能取下盖子，保留对权利要求 4 的引用。
+p11a	paired	证据与因果	研究人员认为，现有数据不足以证明两种事件之间存在因果关系。	证据不足以证明存在因果关系。
+p11b	paired	证据与因果	研究人员认为，现有数据不足以排除两种事件之间存在因果关系。	证据不足以排除存在因果关系。
+p12a	paired	对象数量与分母	观察组 62 人中有 7 人失访，对照组 59 人中有 3 人失访。	观察组失访 7/62，对照组失访 3/59。
+p12b	paired	对象数量与分母	观察组 62 人中有 3 人失访，对照组 59 人中有 7 人失访。	观察组失访 3/62，对照组失访 7/59。
+p13a	paired	统计显著性	校正年龄后，组间差异仍有统计学意义。	校正后依然显著。
+p13b	paired	统计显著性	校正年龄后，组间差异不再有统计学意义。	校正后不再显著。
+p14a	paired	数量下限与上限	综述纳入了至少 18 篇讨论脂质纳米颗粒（LNP）的论文。	18 篇为下限，保留 LNP。
+p14b	paired	数量下限与上限	综述纳入了至多 18 篇讨论脂质纳米颗粒（LNP）的论文。	18 篇为上限，保留 LNP。
+p15a	paired	日常双重否定	我没说她拒绝了这个提议。	否定的是说话行为。
+p15b	paired	日常双重否定	我说她没拒绝这个提议。	否定的是拒绝行为。

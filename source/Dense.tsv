@@ -1,0 +1,33 @@
+id	split	category	source
+d01	regression	paired-counts	Of 408,009 records, 12,407 (3.0%) were duplicates and 395,602 (97.0%) were retained.
+d02	regression	paired-counts	Among participants aged ≥50 years, 81,704 completed the survey, including 71,204 (87.1%) online and 10,500 (12.9%) by mail.
+d03	regression	statistics	The response rate was 43% (95% CI = 39%–47%) after 2–4 weeks, 55% (95% CI = 48%–62%) after 5–8 weeks, and 61% (95% CI = 54%–68%) after 9–12 weeks.
+d04	regression	group-size	After excluding 204,401 participants aged <21 years and 18,397 participants aged ≥70 years, 684,092 remained eligible.
+d05	regression	statistics	The absolute difference was −2.3% (95% CI, −6.7% to 2.1%), and the result was not statistically significant (P = 0.27).
+d06	regression	matched-groups	At 6 months, 1,009 (11%) of 9,173 patients in group A and 2,090 (22%) of 9,500 in group B reported a new symptom.
+d07	regression	statistics	Rates declined from 51.8% in 2018–2019 to 40.3% in 2021–2022, but only in adults aged 45–54 years.
+d08	regression	mixed-measurements	Median follow-up was 27 months (IQR, 21–36 months). Mean age was 62 years, and the adjusted HR was 0.89 (95% CI, 0.77–1.04).
+d09	regression	quantity	Annual sales rose from 1,209,084 units in 2022 to 1,703,941 in 2023, but the share of exports fell from 31% to 28%.
+d10	regression	range	The assay gave readings of 2.4 mg/L, 4.0 mg/L, and 7.9 mg/L at 24, 48, and 72 hours, respectively.
+d11	regression	time	The analysis excluded records if 1) follow-up lasted <30 days, 2) more than 2 visits were missing, or 3) age was ≥80 years at baseline.
+d12	regression	article-format	The effect at 12 months was smaller (RR = 0.95; 95% CI, 0.79–1.14).† Results for the first 3 months were not available (Table 4).
+d13	regression	identifier	The registry included 29,045 MRI and 105,200 CT scans, of which 1,408 (4.8%) and 7,008 (6.7%) were reviewed independently.
+d14	regression	statistics	Mortality was lower for participants aged 55–64 years (HR = 0.72; 95% CI = 0.61–0.84) but not for those aged ≥65 years (HR = 1.02; 95% CI = 0.93–1.14).
+d15	regression	alternatives	At sites in CA and NY, 4,158 cases (31.2%) were reported in 2020 and 9,169 cases (68.8%) in 2021.
+d16	regression	paired-counts	在两组共 125,600 人中，10,048 人（8%）失访，115,552 人（92%）完成了 12 个月的随访。
+h01	holdout	paired-counts	The archive contained 52,608 images, of which 13,152 (25%) were annotated twice and 39,456 (75%) were annotated once.
+h02	holdout	ranges	The median delay decreased from 38 days (IQR, 29–56 days) in 2017 to 24 days (IQR, 13–42 days) in 2020.
+h03	holdout	statistics	Cases were less frequent in rural areas (OR, 0.78; 95% CI, 0.60–1.02), but the interval included 1.
+h04	holdout	time	Inspectors reviewed 47,912 files. They excluded 143 files that were <10 days old and 6,208 files with no update for ≥18 months.
+h05	holdout	statistics	In the subgroup analysis, the risk difference was −1.4% (95% CI = −5.2% to 2.4%) before adjustment and −0.8% (95% CI = −3.0% to 1.4%) afterward.
+h06	holdout	engineering	The first sensor measured 23.8 °C at 11:15 and 21.3 °C at 14:45, whereas the reference sensor recorded 24.0 °C and 21.4 °C.
+h07	holdout	paired-counts	Only 405 (4.5%) of 9,000 applications arrived by post. The remaining 8,595 (95.5%) were submitted online.
+h08	holdout	patent	According to claim 17, a first layer comprises 0.8% to 1.2% by weight of the additive, and the second layer contains at most 0.05%.
+h09	holdout	news	By June 30, 2026, the city had issued 19,876 passes, up 6.3% from the previous year, despite a 2.1% drop in population.
+h10	holdout	clinical	A total of 2,844 participants aged 35–49 years and 4,671 aged 50–69 years contributed data to the first analysis.
+h11	holdout	identifier	Expression of CD19 and CD22 was detected in 68% and 54% of specimens, respectively, but fewer than 20% expressed both markers.
+h12	holdout	groups	The gap narrowed by 4.2 percentage points in group A, from 22.7% to 18.5%, but widened by 1.6 percentage points in group B.
+h13	holdout	zh-en	2023 年共核验 827,614 份记录，其中 23,915 份缺少日期；2024 年的缺失比例从 2.9% 降至 1.7%。
+h14	holdout	zh-en	两组的中位随访时间均为 14 个月。试验组有 18 例（6%）复发，对照组有 30 例（10%）复发。
+h15	holdout	zh-en	在 12 周时，两组均值之差为 −0.6 分，95% 置信区间为 −1.2 至 0.1 分，差异无统计学意义。
+h16	holdout	zh-en	2022 年第四季度的营业收入为 1,607 万元，同比增长 7.8%，但净利润同比下降了 3.2%。

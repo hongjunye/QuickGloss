@@ -26,7 +26,7 @@ namespace QuickGloss {
             saveTimer.Tick+=delegate { AutoSave(); };
             Btn("Library").Click+=delegate { ToggleLibrary(false); };
             Btn("Bookmark").Click+=delegate { ToggleLibrary(true); };
-            Btn("RefreshTranslations").Click+=delegate { if(IsWeb) Translate(true,null,true); };
+            Btn("RefreshTranslations").Click+=delegate { if(book!=null) Translate(true,null,true); };
             Btn("CloseShelf").Click+=delegate { HideShelf(); };
             Btn("CancelFavorite").Click+=delegate { ExitEditor(); };
             Btn("DeleteFavorite").Click+=delegate { RemoveFavorite(); };
@@ -51,7 +51,7 @@ namespace QuickGloss {
             star.Content=saved?"\uE735":"\uE734";
             star.ToolTip=saved?"编辑收藏  Ctrl+D":"收藏此网页  Ctrl+D";
             var update=Btn("RefreshTranslations");
-            update.Visibility=Visible(IsWeb && book.AllRows.Any(r=>r.Done));
+            update.Visibility=Visible(book!=null && book.AllRows.Any(r=>r.Done && r.InArticle));
             update.IsEnabled=loading==null && translation==null && !paused;
         }
         void ScheduleSave() {
@@ -108,7 +108,7 @@ namespace QuickGloss {
                 Queue<Passage> found;
                 if(!matches.TryGetValue(new {row.Source,row.HasFigure},out found) || found.Count==0) continue;
                 var old=found.Dequeue();
-                if(old.Done) row.Set(old.Output,true);
+                if(old.Done) {row.RestoreOutput(old.Output);row.TranslatedBy=old.TranslatedBy;}
                 row.Marks=old.Marks;
             }
         }

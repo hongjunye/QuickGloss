@@ -1,0 +1,161 @@
+{
+  "initial": {
+    "utc": "2026-12-24T06:50:13.537839+00:00",
+    "code": {
+      "Offline.cs": "cc910715eb0fa1fcfc45b22ce34f0389237f6b0e047ca4be25e9e7304254a001",
+      "LocalEngine.cs": "9e6834eedab28501d470bdc48e804546a3e5360ba78063769ac105d18a1d5b8a",
+      "Lexicon.cs": "ba0ed4a47b080d57c8f745034f1cde4712c4f61ce8c1aab75d56675b4825e42f",
+      "CompoundName.cs": "3b8945e42bb973051ec319666aa1177f4135b720ca41c4bbe6e714fc6f7641b7",
+      "BenchmarkApp.cs": "c89c8417c708c694dc0cc76e6cd4d351777a242e8fae1f6360c6c1cfa3115c22"
+    },
+    "fixtures": {
+      "FileLabels.tsv": "5a90d52ce07a28e03706ecd165d2e1b379b744f34d09af066894a50432af8390",
+      "FileAttachments.tsv": "7a062a652f802085f0964e55699ce0d35c1d93c72fdbe0dda8f15a1ef5dfd27f"
+    }
+  },
+  "complete": {
+    "utc": "2026-12-24T06:50:56.602272+00:00",
+    "code": {
+      "Offline.cs": "defaed2775e7adbb7fbbe5850b73396f83014556eb1f444916f70d42c0e832f5",
+      "LocalEngine.cs": "b2ab1f787062ba838cc88cae405b1861906afc188e308327a1238eea07f444ac",
+      "Lexicon.cs": "ba0ed4a47b080d57c8f745034f1cde4712c4f61ce8c1aab75d56675b4825e42f",
+      "CompoundName.cs": "3b8945e42bb973051ec319666aa1177f4135b720ca41c4bbe6e714fc6f7641b7",
+      "BenchmarkApp.cs": "c89c8417c708c694dc0cc76e6cd4d351777a242e8fae1f6360c6c1cfa3115c22"
+    },
+    "fixtures": {
+      "FileLabels.tsv": "5a90d52ce07a28e03706ecd165d2e1b379b744f34d09af066894a50432af8390",
+      "FileAttachments.tsv": "7a062a652f802085f0964e55699ce0d35c1d93c72fdbe0dda8f15a1ef5dfd27f"
+    }
+  },
+  "files": {
+    "F": [
+      {
+        "batch": "names-64a",
+        "file": "punctuation-20261224-064907.jsonl",
+        "sha": "05f91feaafb6b54b7b7fc6f87176521133363159dc5bf759ba4f274f91216849"
+      },
+      {
+        "batch": "names-64b",
+        "file": "punctuation-20261224-064914.jsonl",
+        "sha": "fe0fa79058151bbe6a44173b0470fbc2b67ed2a0c064337efa3b68dc830528eb"
+      },
+      {
+        "batch": "names-64c",
+        "file": "punctuation-20261224-065104.jsonl",
+        "sha": "4ff64445f37bd6dd02d87e6103609c1026523fa56fd783538a16ea7b4ea6ca92"
+      }
+    ],
+    "W": [
+      {
+        "batch": "files-64a",
+        "file": "punctuation-20261224-065016.jsonl",
+        "sha": "1bc57c0a07e6cd1dcbee85cc41928b129a2f30ca5475b767836f61bdb066695b"
+      },
+      {
+        "batch": "files-64b",
+        "file": "punctuation-20261224-065023.jsonl",
+        "sha": "9355f1b5618cb703297d99e339afa4392d9ae254e035e1921b4472fed114e32a"
+      },
+      {
+        "batch": "files-64c",
+        "file": "punctuation-20261224-065111.jsonl",
+        "sha": "f2e6ecb8f7c38c7088ecb82cb0e230d4e373e3e5aa771d20c9c0ccd5d83274ac"
+      }
+    ]
+  },
+  "recheck": {
+    "d": {
+      "batch": "confirm-64-d",
+      "file": "punctuation-20261224-065138.jsonl",
+      "sha": "48afc769723f1e6179297c9bf262ada20cf4888974a0239a4c61acf0d5ee2818",
+      "previous": "punctuation-20261224-063757.jsonl",
+      "previous_sha": "29521baf0e7e614d225ca5b82689a12354c34c1aaac89b2b15fc563dd4d8c7fd",
+      "previous_archive": "diagnosis-D-m"
+    },
+    "t": {
+      "batch": "confirm-64-t",
+      "file": "punctuation-20261224-065144.jsonl",
+      "sha": "5748d226c96e71f3a1805bfaab9e4faba123314c7e1aa2e31ea12176232641e7",
+      "previous": "punctuation-20261224-063803.jsonl",
+      "previous_sha": "d5031a2878943a62b52d7eebea25930f9140bf3f2bf9f03f75f6fcb6d0a95234",
+      "previous_archive": "diagnosis-T-m"
+    },
+    "v": {
+      "batch": "confirm-64-v",
+      "file": "punctuation-20261224-065150.jsonl",
+      "sha": "db217339ff4b48b01762a249661a525c6cfff4648b5fec13da1cbfb23349be71",
+      "previous": "punctuation-20261224-063809.jsonl",
+      "previous_sha": "f3b5b8b35880da5463c1f52abeda78c0ffca49c54e088b9bc7bb5707a3c08377",
+      "previous_archive": "diagnosis-V-m"
+    },
+    "z": {
+      "batch": "confirm-64-z",
+      "file": "punctuation-20261224-065157.jsonl",
+      "sha": "a84df4b3a55b5750c99625922f06c723862e1fba5b3a7a50630cc7e1a0431524",
+      "previous": "punctuation-20261224-063902.jsonl",
+      "previous_sha": "ca97875a1001c900866aef9763cad51a262d852286d46a9a33f38506e5c9c95e",
+      "previous_archive": "diagnosis-Z-n"
+    },
+    "punct": {
+      "batch": "confirm-64-punct",
+      "file": "punctuation-20261224-065210.jsonl",
+      "sha": "b3ccf40ca6216007c712f7056428940dbce07b57665ec38d8e187a599e5a6a91",
+      "previous": "punctuation-20261224-034321.jsonl",
+      "previous_sha": "8d3491d254d033b3b80826d43fb99dc7c3937808117a32c4c67761d56387698f",
+      "previous_archive": "format-release"
+    },
+    "ind": {
+      "batch": "confirm-64-ind",
+      "file": "punctuation-20261224-065216.jsonl",
+      "sha": "a39f99958e1981fda72cfa7ebbf153c87c5a9a8d7b920b44dddda68b947c37d1",
+      "previous": "punctuation-20261224-034315.jsonl",
+      "previous_sha": "7ed055ec5296d276d9fca9d01cc4d810bd5d579ec13b8c9f52b91fb0e3fad09d",
+      "previous_archive": "format-repair"
+    },
+    "mix": {
+      "batch": "confirm-64-mix",
+      "file": "punctuation-20261224-065223.jsonl",
+      "sha": "a3b94ea855e8800ad56111ede46f13be340bf5f4caf875db741fe14eb877cada",
+      "previous": "punctuation-20261224-034309.jsonl",
+      "previous_sha": "7ecc5265d0dee40da50ac65ecd34f723d7f4429ac7491bac857e1abf75d562a4",
+      "previous_archive": "format-button"
+    },
+    "r": {
+      "batch": "confirm-64-r",
+      "file": "punctuation-20261224-065203.jsonl",
+      "sha": "2f3208f7cf1d2c985104a5b92277ec8b86cbe3c881752ffb0d08e755ce2bd8a9",
+      "previous": "punctuation-20261224-064438.jsonl",
+      "previous_sha": "299aea9632540ce5168c1d6df12e88df5cf8d40116d6713ffe44b7d31f05734f",
+      "previous_archive": "rechecked-r"
+    },
+    "y": {
+      "batch": "extra-64c",
+      "file": "punctuation-20261224-065118.jsonl",
+      "sha": "cb108f4ed70bae8b9925913a55d006989bbfd51fe98d27e448170300797ebd27",
+      "previous": "punctuation-20261224-064445.jsonl",
+      "previous_sha": "53e771fd3de5796c4bae719fdf8851afa909e6555db7d9c56c0df04262721e87",
+      "previous_archive": "rechecked-y"
+    },
+    "b": {
+      "batch": "confirm-64-b",
+      "file": "relations-check-20261224-065231.jsonl",
+      "sha": "a18454ac51e702b7ad223f4d67db6514afc4b1f0adb6515b8bcd33bff1d3cc07",
+      "previous": "relations-check-20261224-064452.jsonl",
+      "previous_sha": "281ba623b5e2d59593a30e26f830aaba0d81fc60e95417e8512bc2820d98f1b2",
+      "previous_archive": "rechecked-b"
+    },
+    "g": {
+      "batch": "confirm-64-g",
+      "file": "relations-check-20261224-065331.jsonl",
+      "sha": "a48c59c06731885cd52d41673ab8495b9e4a76efb966f9ef854d2c9616485730",
+      "previous": "relations-check-20261224-064602.jsonl",
+      "previous_sha": "b08b813df14bdfc9ab68bbd8e29ab032c53989f9b83bc59071e0e4ea98403ed4",
+      "previous_archive": "rechecked-g"
+    }
+  },
+  "probe": {
+    "batch": "extra-64b",
+    "file": "punctuation-20261224-064921.jsonl",
+    "sha": "b899682159e511dde6c6755d707fccd19a689f20bebf344d93f07075905788f3"
+  }
+}

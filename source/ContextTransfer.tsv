@@ -1,0 +1,65 @@
+id	split	category	source	criterion
+G01	freshsenses	shopping	Sign up for our newsletter and get 5% off your first order.	注册邮件简报后首笔订单享 5% 优惠
+G02	freshsenses	shopping	There is no delivery charge on your second order.	第二笔订单免配送费
+G03	freshsenses	shopping	A customer asked whether the third order was eligible for a refund.	顾客询问第三笔订单可否退款
+G04	freshsenses	shopping	Free shipping applies to the first order, not the second.	首单免运费，第二单不免
+G05	freshsenses	shopping	Please enter the promo code before placing your first order.	首次下单之前输入促销代码
+G06	freshsenses	shopping	The replacement arrived before the first order was shipped.	换货品先到，首笔订单后发出
+G07	freshsenses	shopping	I tried to pay for my first order twice.	尝试为首单付款两次
+G08	freshsenses	shopping	The store refused to cancel the second order.	店方拒绝取消第二单
+G09	freshsenses	shopping	You can still add the book to your first order at checkout.	结账时仍可将书加入首笔订单
+G10	freshsenses	shopping	She placed her third order through the app.	通过应用第三次下单
+G11	freshsenses	shopping	新会员首单可享八折优惠。	新会员首次下单减价 20%
+G12	freshsenses	shopping	今天下单立省 36 元，每人限购两件。	今天下单省 36 元，每人最多两件
+G13	freshsenses	shopping	第一笔订单包邮，后续订单按重量收费。	首次免运费，以后按重量收费
+G14	freshsenses	shopping	本月下单，最高可节省 100 元。	本月下单最多省 100 元
+G15	freshsenses	shopping	首次下单即享七折，不可与其他优惠叠加。	首笔订单优惠 30% 且不可叠加
+G16	freshsenses	shopping	我在订单中填写的省份有误。	填写省份错误，与优惠无关
+G17	freshsenses	order	The committee's second order of business was to approve the minutes.	第二项议程是批准会议记录
+G18	freshsenses	order	The court withdrew its initial ruling before issuing a second order.	法院先撤销原裁定再作第二份裁定
+G19	freshsenses	order	The first order from the captain was to turn back.	船长首道命令要求返回
+G20	freshsenses	order	The judge signed the third order on Tuesday morning.	周二早上法官签署第三份裁定
+G21	freshsenses	order	Ignoring the second order term can change the estimate.	忽略二阶项可能改变估计
+G22	freshsenses	order	This method gives a first order approximation to the solution.	给出解的一阶近似
+G23	freshsenses	order	The first order coefficient was not zero.	一阶系数非零
+G24	freshsenses	order	Can a third order equation have a constant solution?	询问三阶方程能否有常数解
+G25	freshsenses	order	Both functions have the same first-order derivative at the origin.	两个函数在原点的一阶导数相同
+G26	freshsenses	order	The error in the first order approximation grew with time.	随时间增加的是一阶近似的误差
+G27	freshsenses	order	The graph illustrates a second-order polynomial.	图中为二次多项式
+G28	freshsenses	order	The revised classification places these two families in the third order.	新分类中这两个科被归到第三个目
+G29	freshsenses	order	In this class, the first order includes seven families.	该纲中首个目包含七个科
+G30	freshsenses	order	The class covers the history of the first order of monks.	课程讲述宗教团体的历史，与生物分类无关
+G31	freshsenses	order	The names were entered in reverse chronological order.	按时间倒序录入
+G32	freshsenses	order	I added a new shelf in order to store the remaining files.	加架子是为了存放剩余文件
+G33	freshsenses	center	We adjusted for sex, age, and study centre in the regression model.	回归校正性别、年龄及研究中心
+G34	freshsenses	center	After adjusting for center, the association was weaker.	校正中心后关联减弱
+G35	freshsenses	center	Randomization was stratified by centre in this trial.	试验按中心分层随机
+G36	freshsenses	center	The difference was no longer significant after adjustment for center and baseline age.	校正中心和基线年龄后差异不再显著
+G37	freshsenses	center	Each participating centre reported the number of withdrawals.	每个参加中心报告退出人数
+G38	freshsenses	center	Our analysis treated center as a random effect.	分析把中心视作随机效应
+G39	freshsenses	center	The model included age and center as fixed effects.	年龄和中心作为固定效应
+G40	freshsenses	center	The report compares loss to follow-up across study centers.	比较研究中心间的失访情况
+G41	freshsenses	center	Adjustment for the recruiting centre had little effect on survival estimates.	校正招募中心对生存估计影响很小
+G42	freshsenses	center	The distribution was symmetric about its center.	分布关于其中心对称
+G43	freshsenses	center	The sports centre now opens at 7 a.m.	体育中心早上 7 点开门
+G44	freshsenses	center	The photographer adjusted the focus at the center of the image.	摄影师在图像中心调整焦点
+G45	freshsenses	center	The center was replaced at half-time.	体育语境指中锋被换下
+G46	freshsenses	center	Adjust the height before you center the photograph.	先调高度再让照片居中
+G47	freshsenses	center	We measured the center of gravity in all participants.	对受试者测量重心
+G48	freshsenses	center	The medical center is a short walk from the city center.	医疗中心与市中心是不同地点
+G49	freshsenses	age	Visitors older than 15 years paid the adult fare.	严格大于 15 岁付成人票价
+G50	freshsenses	age	Participants no younger than 39 years could join the second group.	至少 39 岁可进入第二组
+G51	freshsenses	age	The new policy covers children no older than 16.	政策覆盖年龄不超过 16 岁的儿童
+G52	freshsenses	age	The survey excluded drivers younger than 25 years.	排除严格小于 25 岁的驾驶者
+G53	freshsenses	age	Only volunteers aged 30 years or younger were eligible.	只有不超过 30 岁的志愿者有资格
+G54	freshsenses	age	None of the patients were older than 87 years.	没有患者年龄严格大于 87 岁
+G55	freshsenses	age	Men who were older than 48 at enrollment completed a second questionnaire.	入组时严格大于 48 岁的男性又完成一份问卷
+G56	freshsenses	age	The study included infants younger than 6 months.	年龄严格小于 6 个月
+G57	freshsenses	age	The median age at diagnosis was 19.4 years in the first group.	第一组确诊时中位年龄 19.4 岁
+G58	freshsenses	age	The mean age at entry was 65 years, not 56.	入组均龄 65 岁，非 56 岁
+G59	freshsenses	age	At the clinic, the average age at enrollment was 47 years.	门诊入组时平均年龄 47 岁
+G60	freshsenses	age	The mean age at baseline was 2 years higher than in the other cohort.	平均年龄相差 2 岁，并非均龄只有 2 岁
+G61	freshsenses	age	Patients with files older than 8 years were contacted first.	超过 8 年的是档案，并非患者年龄
+G62	freshsenses	age	The mean follow-up time at the second center was 14 months.	第二个中心平均随访 14 个月
+G63	freshsenses	age	The report compares pupils aged 11 years with their older siblings.	比较 11 岁学生与其年长的兄弟姐妹
+G64	freshsenses	age	The city restored two buildings older than 100 years.	修复两座超过百年的建筑

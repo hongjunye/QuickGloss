@@ -178,8 +178,8 @@ namespace QuickGloss {
                 PropertyChanged(this,new PropertyChangedEventArgs(key));
         }
         object Styled(string text,bool right) {
-            if(Marks==null || text==null || !Marks.Any(m=>m.Start(right)>=0)) return text;
-            return new InkContent {Text=text,Marks=Marks,Right=right};
+            if(text==null || (EquationArt==null && (Marks==null || !Marks.Any(m=>m.Start(right)>=0)))) return text;
+            return new InkContent {Text=text,Marks=Marks,Right=right,Images=EquationArt};
         }
         public object SourceInk {get {return Styled(Source,false);}}
         public object TargetInk {get {return Styled(Output,true);}}
@@ -188,6 +188,7 @@ namespace QuickGloss {
     }
 
     internal sealed class InkContent {
+        internal Dictionary<string,ArticleFigure> Images;
         internal string Text;
         internal bool Right;
         internal List<TextMark> Marks;
@@ -201,24 +202,58 @@ namespace QuickGloss {
         public static object GetContent(DependencyObject obj) {return obj.GetValue(ContentProperty);}
         public static void SetContent(DependencyObject obj,object value) {obj.SetValue(ContentProperty,value);}
         static readonly Brush Yellow=new SolidColorBrush(Color.FromRgb(255,241,161));
+        // A formula marker stays a real, selectable text run. Its
+        // preview follows the same local picture as the thumbnail.
+        static void Piece(Paragraph p,InkContent data,string text,TextMark mark=null) {
+            if(text.Length==0) return;
+            int at=0;
+            if(data!=null && data.Images!=null && text.IndexOf('⟦')>=0) {
+                foreach(Match token in ReadingFormat.EquationReferences(text)) {
+                    ArticleFigure fig;
+                    if(!data.Images.TryGetValue(token.Value,out fig) || TextMark.Locate(data.Text,token.Value)<0) continue;
+                    if(token.Index>at) Plain(p,text.Substring(at,token.Index-at),mark);
+                    var run=new Run(token.Value){Foreground=Brushes.SaddleBrown,FontWeight=FontWeights.Medium};
+                    if(mark!=null) run.Background=Yellow;
+                    var tip=new System.Windows.Controls.ToolTip{Content=fig.Label};
+                    tip.Opened+=delegate {
+                        if(fig.Picture==null) tip.Content=fig.Message??"点击段落下方的编号查看公式";
+                        else tip.Content=new System.Windows.Controls.Image{Source=fig.Picture,Stretch=Stretch.Uniform,
+                            StretchDirection=System.Windows.Controls.StretchDirection.DownOnly,MaxWidth=420,MaxHeight=155};
+                    };
+                    tip.Closed+=delegate {tip.Content=fig.Label;};
+                    run.ToolTip=tip;
+                    System.Windows.Controls.ToolTipService.SetShowOnDisabled(run,true);
+                    System.Windows.Controls.ToolTipService.SetInitialShowDelay(run,220);
+                    p.Inlines.Add(run);
+                    at=token.Index+token.Length;
+                }
+            }
+            if(at<text.Length) Plain(p,at==0?text:text.Substring(at),mark);
+        }
+        static void Plain(Paragraph p,string text,TextMark mark) {
+            var run=new Run(text);
+            if(mark!=null) {
+                run.Background=Yellow;
+                if(!mark.LocalOnly && !mark.Complete)
+                    run.ToolTip="尚未配对。开启智能匹配后，选中标记，点链接图标，再在同段另一侧选词配对。";
+            }
+            p.Inlines.Add(run);
+        }
         static void Render(DependencyObject d,DependencyPropertyChangedEventArgs e) {
             var p=(Paragraph)d;
             var data=e.NewValue as InkContent;
             string text=data==null?(e.NewValue as string??""):data.Text;
             p.Inlines.Clear();
             int cursor=0;
-            if(data!=null) foreach(var mark in data.Marks.OrderBy(m=>m.Start(data.Right))) {
+            if(data!=null && data.Marks!=null) foreach(var mark in data.Marks.OrderBy(m=>m.Start(data.Right))) {
                 int start=mark.Start(data.Right),end=start+mark.Length(data.Right);
                 if(start<0 || end>text.Length || end<=cursor) continue;
-                if(cursor<start) p.Inlines.Add(new Run(text.Substring(cursor,start-cursor)));
+                if(cursor<start) Piece(p,data,text.Substring(cursor,start-cursor));
                 start=Math.Max(start,cursor);
-                var run=new Run(text.Substring(start,end-start)){Background=Yellow};
-                if(!mark.LocalOnly && !mark.Complete)
-                    run.ToolTip="尚未配对。开启智能匹配后，选中标记，点链接图标，再在同段另一侧选词配对。";
-                p.Inlines.Add(run);
+                Piece(p,data,text.Substring(start,end-start),mark);
                 cursor=end;
             }
-            if(cursor<text.Length) p.Inlines.Add(new Run(text.Substring(cursor)));
+            if(cursor<text.Length) Piece(p,data,text.Substring(cursor));
         }
     }
 }

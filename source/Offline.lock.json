@@ -1,0 +1,70 @@
+{
+  "native.zip": {
+    "url": "https://api.nuget.org/v3-flatcontainer/bergamottranslatorsharp/0.7.0/bergamottranslatorsharp.0.7.0.nupkg",
+    "sha256": "e5726c239305d6e867f183f6c96a16a25c9b86c5ecf258615ad47006c3ca2228"
+  },
+  "ecdict.csv": {
+    "url": "https://raw.githubusercontent.com/skywind3000/ECDICT/master/ecdict.csv",
+    "sha256": "d1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc"
+  },
+  "ecdict.license": {
+    "url": "https://raw.githubusercontent.com/skywind3000/ECDICT/master/LICENSE",
+    "sha256": "f8552dd246f61a4e064569eae6194a01c6b3d63b03bf27c6ca863593c549ed0f"
+  },
+  "mpl.txt": {
+    "url": "https://raw.githubusercontent.com/mozilla/translations/main/LICENSE",
+    "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+  },
+  "en-zh-lexicalShortlist.gz": {
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-zh/llmaat_finetune10M_qe8_f2_ByQcSxGXQRqGi-UTxYE43g/exported/lex.50.50.enzh.s2t.bin.gz",
+    "sha256": "806f75821c0b838f4a8f4afe5bab3db8289cb7e5187753ba04c3bceadd75687a"
+  },
+  "en-zh-model.gz": {
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-zh/llmaat_finetune10M_qe8_f2_ByQcSxGXQRqGi-UTxYE43g/exported/model.enzh.intgemm.alphas.bin.gz",
+    "sha256": "7f255403b3bb2502f08ac4d5ca397a8a5a13f899d2f2e987a4934e089d241d16"
+  },
+  "en-zh-srcVocab.gz": {
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-zh/llmaat_finetune10M_qe8_f2_ByQcSxGXQRqGi-UTxYE43g/exported/srcvocab.enzh.spm.gz",
+    "sha256": "7846e3c236388390f4e5d321f8413d67f34c1bab5f066165eeb673bfd07607cc"
+  },
+  "en-zh-trgVocab.gz": {
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-zh/llmaat_finetune10M_qe8_f2_ByQcSxGXQRqGi-UTxYE43g/exported/trgvocab.enzh.spm.gz",
+    "sha256": "4d641ce165b1f8478ee2ffb5149d2d46fab3779dc8fa1e9b97f9af1d2206c091"
+  },
+  "zh-en-lexicalShortlist.gz": {
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/zh-en/cjk_icu_base_LQeOIbF7Sbq3XA8lsRPotw/exported/lex.50.50.zhen.s2t.bin.gz",
+    "sha256": "b1bef5f75f5068877afdb2db0eeb670129165976bfa2af4889928f59c264b7b9"
+  },
+  "zh-en-model.gz": {
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/zh-en/cjk_icu_base_LQeOIbF7Sbq3XA8lsRPotw/exported/model.zhen.intgemm.alphas.bin.gz",
+    "sha256": "820f50dc36b1e25c97208fff0470bae7fda62bd6f371c4c4bf94947a9de58497"
+  },
+  "zh-en-vocab.gz": {
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/zh-en/cjk_icu_base_LQeOIbF7Sbq3XA8lsRPotw/exported/vocab.zhen.spm.gz",
+    "sha256": "fd0cc08ddcbe480e3be06e6a86cb8aaf75f946263a5d9fc7d2773a197990cfb2"
+  },
+  "medicine.csv": {
+    "url": "https://opendata.naer.edu.tw/%E5%AD%B8%E8%A1%93%E5%90%8D%E8%A9%9E/%E5%9C%8B%E5%AE%B6%E6%95%99%E8%82%B2%E7%A0%94%E7%A9%B6%E9%99%A2-%E9%86%AB%E5%AD%B8%E5%AD%B8%E8%A1%93%E5%90%8D%E8%A9%9E.csv",
+    "sha256": "513771c58cdf1be1e42539eb03a6bab8c250f9e1ac940119d7a19bc2fedcd3ac"
+  },
+  "pharma.csv": {
+    "url": "https://opendata.naer.edu.tw/%E5%AD%B8%E8%A1%93%E5%90%8D%E8%A9%9E/%E5%9C%8B%E5%AE%B6%E6%95%99%E8%82%B2%E7%A0%94%E7%A9%B6%E9%99%A2-%E8%97%A5%E5%AD%B8%E5%AD%B8%E8%A1%93%E5%90%8D%E8%A9%9E.csv",
+    "sha256": "d860186c9864624609f82751d398c1f0f1704eeaefb599e5ed633e7707cd9168"
+  },
+  "cross.csv": {
+    "url": "https://opendata.naer.edu.tw/%E5%AD%B8%E8%A1%93%E5%90%8D%E8%A9%9E/%E5%9C%8B%E5%AE%B6%E6%95%99%E8%82%B2%E7%A0%94%E7%A9%B6%E9%99%A2-%E5%85%A9%E5%B2%B8%E5%B0%8D%E7%85%A7%E5%90%8D%E8%A9%9E-%E9%86%AB%E5%AD%B8%E5%AD%B8%E8%A1%93%E5%90%8D%E8%A9%9E.csv",
+    "sha256": "242feb13d93913ebecccccf43ab0340dd5f75ed4c6d8e4044e16db60f85d54e9"
+  },
+  "life.csv": {
+    "url": "https://opendata.naer.edu.tw/%E5%AD%B8%E8%A1%93%E5%90%8D%E8%A9%9E/%E5%9C%8B%E5%AE%B6%E6%95%99%E8%82%B2%E7%A0%94%E7%A9%B6%E9%99%A2-%E7%94%9F%E5%91%BD%E7%A7%91%E5%AD%B8%E5%AD%B8%E8%A1%93%E5%90%8D%E8%A9%9E.csv",
+    "sha256": "d8d00e504e1e5feeeb5cad1464c1a1806963689dc43b398594d9e5bdce1556f0"
+  },
+  "wikidata.json": {
+    "url": "https://www.wikidata.org/w/api.php?action=wbgetentities&props=labels&languages=en|zh-cn|zh&format=json&ids=Q7187|Q8054|Q7430|Q79460|Q7868|Q11053|Q1390|Q16521|Q15252|Q189118|Q188874|Q42918|Q188008|Q128581|Q12136|Q83287|Q422649|Q40260|Q48318|Q133244|Q12187|Q169872|Q465968|Q79932|Q47113|Q7206|Q8065|Q165980|Q8047|Q43229|Q149400|Q4918|Q422248|Q7886|Q11068|Q18123741|Q215980|Q16387|Q844677|Q2393187|Q456|Q7365|Q7163|Q187852|Q79925|Q7942|Q188269|Q101405|Q898362|Q20747295",
+    "sha256": "1703e30c27111d80bc1a74398d8811ba42fbb83391d267c283f64a062d9ed2e6"
+  },
+  "opencc.txt": {
+    "url": "https://raw.githubusercontent.com/BYVoid/OpenCC/master/LICENSE",
+    "sha256": "b534e465949558eec2597b04f5092b5e161236a68dfbfd04d547592ac3964308"
+  }
+}

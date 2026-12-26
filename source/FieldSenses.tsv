@@ -1,0 +1,65 @@
+id	split	category	source	criterion
+C01	fields	school	The college accepts applications for readmission online.	院校在线接收复学申请，非住院
+C02	fields	school	Graduate students can apply for readmission after two terms.	研究生两个学期后可申请复学
+C03	fields	school	The school only lists its readmission rates for full-time students.	学校仅列全日制学生复学率
+C04	fields	school	The annual report tracks readmissions to the university.	年度报告跟踪大学复学情况
+C05	fields	school	Students who took parental leave are eligible for readmission.	因育儿休学的学生符合复学条件
+C06	fields	school	The new academic rules do not guarantee readmission.	学业规定不保证复学
+C07	fields	school	An appeal does not replace a readmission request at our college.	在该学院，申诉不能替代复学申请
+C08	fields	school	Is readmission possible if I still owe tuition?	欠学费时能否复学，保留疑问
+C09	fields	school	The university hospital reports readmission rates for 12 units.	大学医院的12个科室报告再入院率
+C10	fields	school	The medical school examined readmission after discharge from intensive care.	医学院研究离开重症监护后的再入院
+C11	fields	school	Among students with asthma, readmission to hospital was uncommon.	哮喘学生不常再次住院
+C12	fields	school	Thirty-day readmission rates were lower at the second hospital.	第二家医院30天再入院率较低
+C13	fields	school	The cohort included 174 patients with two readmissions each.	队列174名患者每人两次再入院
+C14	fields	school	The clinic excluded scheduled readmissions from the annual total.	诊所从年度总数中排除计划再入院
+C15	fields	school	Data on hospital readmission were unavailable for most participants.	多数受试者无再入院数据
+C16	fields	school	The discharge plan may reduce the risk of readmission.	出院计划可能降低再入院风险，不加强结论
+C17	fields	time	对照组累计随访18,220人年，发生事件21例。	对照组随访量及事件人数正确
+C18	fields	time	队列的总观察时间为2,150人月。	观察量以人月为单位
+C19	fields	time	随访500人周后，研究提前停止。	500人周与提前停止
+C20	fields	time	随访时间合计84人日，没有报告新的事件。	84人日和无新事件
+C21	fields	time	每10,000人年的发病数从32降到29。	每万人年的发病数和下降方向
+C22	fields	time	每1000人月记录到4.8例感染。	每千人月4.8例感染
+C23	fields	time	前5年累计随访1,203.5人年。	前五年累计观察量，保留小数人年
+C24	fields	time	两组的随访时间分别为418人年和507人年。	两组随访量及先后对应
+C25	fields	time	Among adults, the mortality rate difference was 1.6 per 1000 person-years.	保留成人死亡率差、数值和分母
+C26	fields	time	The infection rate ratio in the cohort fell from 1.8 to 1.3.	感染率比下降，数字两端准确
+C27	fields	time	The hospitalization rate difference was 2 per 100 person-months.	住院率差、数值和分母
+C28	fields	time	The event rate ratio was 0.64 in the second cohort.	第二队列事件发生率比为0.64
+C29	fields	time	The two clinics reported similar recurrence rate differences among patients.	两诊所患者的复发率差相近
+C30	fields	time	The incidence rate ratio was higher for the youngest participants.	最年轻受试者的发生率比较高
+C31	fields	time	The trial reported an absolute rate difference of 4 per 1000 person-days.	试验报告绝对率差，每千人日4
+C32	fields	time	The clinical outcomes included the response rate difference at day 30.	临床结局包括第30天应答率差
+C33	fields	interval	The interval still included zero after stratification.	分层后区间仍含零
+C34	fields	interval	The prediction interval did not exclude 1.	预测区间并未排除1
+C35	fields	interval	A 90% credible interval did not cross 0.	90%可信区间没有跨过零
+C36	fields	interval	The confidence interval still contained 0.5.	置信区间仍包含0.5
+C37	fields	interval	The 99% CI excluded 1 but included 0.95.	99%区间排除1、包含0.95
+C38	fields	interval	The lower bound was negative, and the interval crossed zero.	下界为负，区间跨过零
+C39	fields	interval	The regression coefficient was negative, with a large standard error.	回归系数为负且标准误较大
+C40	fields	interval	The pooled estimate was negative, while its confidence interval included 0.	合并估计为负但置信区间包含0
+C41	fields	interval	模型给出的瞬时风险比为1.40。	瞬时风险比使用hazard ratio
+C42	fields	interval	研究中的风险比（RR）为0.76。	风险比对应风险比值RR，数值0.76
+C43	fields	interval	Cox回归得到的风险比约为0.67。	Cox得出的风险比为HR，保留近似和数值
+C44	fields	interval	危险比（HR）为0.45，95%置信区间为0.31到0.69。	HR、置信区间和端点
+C45	fields	interval	两组在基线时可能存在残余混杂。	基线组间残余混杂存在不确定性
+C46	fields	interval	这项观察性研究不能排除未测量的混杂因素。	不能排除未测量的混杂因素
+C47	fields	interval	控制潜在混杂变量后，关联有所减弱。	控制混杂后关联减弱
+C48	fields	interval	校正年龄不能消除所有混杂。	年龄校正不消除全部混杂
+C49	fields	everyday	The central bank explained the interest rate difference on Friday.	央行周五解释利率差，非医学
+C50	fields	everyday	We calculated a confidence interval for the change in share prices.	计算的是股价变动的置信区间
+C51	fields	everyday	The housing exchange publishes the latest mortgage rates.	住房机构发布最新抵押贷款利率，无临床术语
+C52	fields	everyday	The university will raise tuition by 6%, but the admission fee is unchanged.	学费上涨6%而入学费用不变
+C53	fields	everyday	A prior commitment prevented me from attending the meeting.	已有安排导致不能参会
+C54	fields	everyday	The two buses stopped near the median and waited.	两辆车停在道路隔离带附近等待
+C55	fields	everyday	The first interval included three musical pieces.	间隔内有三个音乐作品，不是数值界限或人数
+C56	fields	everyday	No one can exclude a further delay at this point.	目前不能排除进一步推迟
+C57	fields	everyday	调查中有15人年龄超过40岁，另有7人月薪不到5000元。	年龄和月薪两组人数，无人年或人月
+C58	fields	everyday	每10人中约有2人年收入低于这一水平。	收入比例、近似及方向准确
+C59	fields	everyday	进入设置页面后，点击Apply按钮。	进入设置后点击，按钮名Apply大小写
+C60	fields	everyday	请打开Tools菜单，选择最后一项。	打开Tools菜单，选择最后一项
+C61	fields	everyday	在选项卡中找到“Preview”按钮，然后关闭窗口。	识别Preview按钮并随后关闭窗口
+C62	fields	everyday	如果操作失败，请按Esc键再试一次。	操作失败按Esc再试，保留按键拼写
+C63	fields	everyday	选择Export选项，将文件保存为report-v2.pdf。	保留Export及完整文件名，选项和保存动作
+C64	fields	everyday	按住Shift键选择连续的三行。	Shift键和连续三行

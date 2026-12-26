@@ -1,0 +1,8 @@
+{
+  "Id": "vulkan",
+  "Url": "https://github.com/ggml-org/llama.cpp/releases/download/b13638/llama-b13638-bin-win-vulkan-x64.zip",
+  "Name": "llama.cpp b13638 Vulkan",
+  "Bytes": 31158109,
+  "Hash": "3fcf65cb3fcf67e4d8f5aef195891af0b5f789bd2da34deddda16f36cd773b05",
+  "License": "MIT"
+}

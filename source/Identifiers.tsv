@@ -1,0 +1,17 @@
+id	split	category	source	required	forbidden
+n01	tune	clinical	The report listed IL-6 and IL-8 separately and did not give a pooled measurement.	IL-6;IL-8;未|没有|不	
+n02	tune	clinical	An association between PD-1 expression and survival was not confirmed.	PD-1;未|没有|不;生存	
+n03	tune	antibody	The antibody response to mRNA vaccines varied with age.	mRNA;抗体;年龄	
+n04	tune	genetics	There was no evidence that BRCA1 or BRCA2 explained the difference.	BRCA1;BRCA2;没有|无|未	
+n05	tune	clinical	The CAR-T cohort was younger at baseline than the comparison group.	CAR-T;基线;年轻|年龄	
+n06	tune	statistics	The odds ratio was 1.21 (95% CI, 0.97–1.52; P = 0.07).	1\.21;95%;CI;0\.97;1\.52;0\.07	
+n07	tune	genetics	The RNA data and the DNA data came from different participants.	RNA;DNA;不同	
+n08	tune	biomarker	The median CRP level was 1.8 mg/L, with an IQR of 1.0–2.9 mg/L.	CRP;IQR;1\.8;中位|中值	
+z01	confirm	clinical	A decline in TNF-α did not predict a decline in IL-1β.	TNF-α;IL-1β;不能|未|并非|没有|不	
+z02	confirm	clinical	All patients had a recorded HbA1c value, but only 63% had a second measurement.	HbA1c;63%	
+z03	confirm	clinical	The two groups had similar CD4+ and CD8+ T-cell counts at baseline.	CD4[⁺+];CD8[⁺+];基线	
+z04	confirm	genetics	The authors found little evidence for an interaction between EGFR and KRAS.	EGFR;KRAS;相互作用|交互作用	
+z05	confirm	immunology	The time to the first event was longer in the CAR-T group, but the mean was not reported.	CAR-T;平均|均值;未|没有|没	
+z06	confirm	methods	The reviewers compared MRI findings with CT reports and found no systematic difference.	MRI;CT;无|未|没有	
+z07	confirm	biomarker	Neither LDL-C nor HDL-C was associated with the secondary outcome.	LDL-C;HDL-C;无|未|没有|不;次要	
+z08	confirm	statistics	The adjusted HR was 0.87 (95% CI, 0.69–1.09), and the absolute difference was 2 percentage points.	HR;CI;0\.87;0\.69;1\.09;2;百分点	

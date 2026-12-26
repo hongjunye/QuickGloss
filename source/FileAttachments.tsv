@@ -1,0 +1,49 @@
+id	split	category	source	target
+W01	format	files	Have you seen the attachment chart.07.eps?	chart.07.eps
+W02	format	files	The full dataset is in run.2024.04.tsv, not run.2023.12.tsv.	run.2024.04.tsv run.2023.12.tsv
+W03	format	files	Don't rename case.09.dcm before the review.	case.09.dcm
+W04	format	files	Both p.1.jpeg and p.2.jpeg show the same panel.	p.1.jpeg p.2.jpeg
+W05	format	files	An old copy of review.5.rtf is still on the server.	review.5.rtf
+W06	format	files	The images are grouped in raw.1.tar.gz.	raw.1.tar.gz
+W07	format	files	Check the footnote at the end of reply.16.txt.	reply.16.txt
+W08	format	files	Open boxes.v2.3.yaml in the editor.	boxes.v2.3.yaml
+W09	format	files	The samples 2019.12.31.csv and 2020.01.01.csv were generated automatically.	2019.12.31.csv 2020.01.01.csv
+W10	format	files	Use the second layer from blend.4.png rather than blend.3.png.	blend.4.png blend.3.png
+W11	format	files	The index points to chapter-2.03.html.	chapter-2.03.html
+W12	format	files	A.23.DOC and B.41.DOC are both empty.	A.23.DOC B.41.DOC
+W13	format	files	I need copies of page.6.pdf, page.7.pdf and page.9.pdf.	page.6.pdf page.7.pdf page.9.pdf
+W14	format	files	The file matrix.7.json contains only 5 numbers.	matrix.7.json
+W15	format	files	Move item.91.cfg.txt into a new folder.	item.91.cfg.txt
+W16	format	files	A link to screen.001.webp is on the last slide.	screen.001.webp
+W17	format	files	请把今天的结果保存到 b.3.5.tsv 中。	b.3.5.tsv
+W18	format	files	第一个文档是原版 draft.v0.9.doc，第二个是修订版 draft.v1.0.doc。	draft.v0.9.doc draft.v1.0.doc
+W19	format	files	上传前先解压 package.7.0.tar.gz。	package.7.0.tar.gz
+W20	format	files	封面在 Cover.2022.pdf 中。	Cover.2022.pdf
+W21	format	files	请对照 marker.01.gif 和 marker.02.gif 的颜色。	marker.01.gif marker.02.gif
+W22	format	files	解压 bundle.02.zip 时不要覆盖原来的文件。	bundle.02.zip
+W23	format	files	请将编号分别写入 ids.1.csv 和 ids.2.csv。	ids.1.csv ids.2.csv
+W24	format	files	用浏览器打开 index.3.html 即可查看结果。	index.3.html
+W25	format	files	打开 exp.6.3.log 以后按回车键。	exp.6.3.log
+W26	format	files	研究数据另存为 registry.2024.09.xlsx。	registry.2024.09.xlsx
+W27	format	files	我收到的文件叫 notes.5.odt。	notes.5.odt
+W28	format	files	你能把 image.02.tif、image.03.tif 和 image.04.tif 都发过来吗？	image.02.tif image.03.tif image.04.tif
+W29	format	files	这次只更新了 table.5.xml。	table.5.xml
+W30	format	files	请勿将 page.1.png 与 page.10.png 混淆。	page.1.png page.10.png
+W31	format	files	这份报告使用 v3.5.0.md 作为目录。	v3.5.0.md
+W32	format	files	图像被保存为 g.204.BMP。	g.204.BMP
+W33	format	control	All additional data are shown in Fig.3 and Fig.4.	-
+W34	format	control	The ratio changed from 2.15 to 3.0.	-
+W35	format	control	See Supplementary Table 2.	-
+W36	format	control	The adjusted value was 0.06 (95% CI, 0.02–0.10).	-
+W37	format	control	Use version 3.1.0 or later.	-
+W38	format	control	Email support at office+notice@example.org.	-
+W39	format	control	Open https://example.org/archive.9.pdf to view the results.	-
+W40	format	control	One file contains 3.21 MB of data.	-
+W41	format	control	第7页上的图2需要调整大小。	-
+W42	format	control	用同样的方法测量了1.3和2.4两个数。	-
+W43	format	control	输出格式为 PDF，图像格式为 PNG。	-
+W44	format	control	单击“应用”保存本次更改。	-
+W45	format	control	所有人都使用了版本号为2.1.4的软件。	-
+W46	format	control	默认情况下会保留两位小数。	-
+W47	format	control	图6列出了最后一次访视的日期。	-
+W48	format	control	把文件名中的空格改成下划线。	-

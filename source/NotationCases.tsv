@@ -1,0 +1,49 @@
+id	source	answer	expect	category
+N01	Clock: 7 h	用时 7 小时	ok	duration
+N02	The walk lasted 3.5 hrs.	这次步行持续了 3.5 小时。	ok	duration
+N03	Wait for 16 min, then leave.	等 16 分钟再出发。	ok	duration
+N04	The file took 9s to load.	文件用了9秒才载入。	ok	duration
+N05	A delay of 20 s was recorded.	记录到 20 秒的延迟。	ok	duration
+N06	The screen was off for 100 sec.	屏幕关闭了100秒。	ok	duration
+N07	The trip lasted 6 d.	这段旅程持续了 6 天。	ok	duration
+N08	The leaves fell after 11 wks.	11 周后叶子掉落。	ok	duration
+N09	The house was sold after 4 yrs.	房子在 4 年后售出。	ok	duration
+N10	The battery lasted 18h.	电池用了18小时。	ok	duration
+N11	两次停留分别为 11 分钟和 31 秒。	The stops lasted 11 min and 31 s.	ok	duration
+N12	他出门 2 小时了。	He has been out for 2 hr.	ok	duration
+N13	They returned on 1 June 2024.	他们在2024年6月1日返回。	ok	date
+N14	On February 29, 2020, the library reopened.	图书馆于2020年2月29日重新开放。	ok	date
+N15	From Dec. 31, 1999 to Jan. 1, 2000	从1999年12月31日至2000年1月1日	ok	date
+N16	01 September 2018	2018 年 9 月 1 日	ok	date
+N17	Sept 30 , 2016	2016年9月30日	ok	date
+N18	2026 年 12 月 23 日发布。	Published on December 23, 2026.	ok	date
+N19	May 2, 1988	1988年5月2日	ok	date
+N20	On 03 Mar 2001, we sold 21 tickets.	2001年3月3日，我们卖出了21张票。	ok	date
+N21	FIGURE	图	ok	heading
+N22	TABLE:	表格：	ok	heading
+N23	SUPPLEMENTARY MATERIAL	补充材料	ok	heading
+N24	OPEN ACCESS	开放获取	ok	heading
+N25	Please set the alarm for 5 h.	请设置5分钟闹钟。	flag	changed
+N26	It lasted 26 s.	持续了26。	flag	changed
+N27	He worked for 19h.	他工作了17小时。	flag	changed
+N28	Wait 23 min.	等待23秒。	flag	changed
+N29	The birds returned after 2 wks.	鸟儿在2个月后归来。	flag	changed
+N30	6 hrs and 11 min	6 分钟和 11 小时	flag	changed
+N31	录音时长为 6 秒。	The recording is 6 min long.	flag	changed
+N32	The record is 6 d old.	这条记录已有6周。	flag	changed
+N33	They returned on 3 May 2022.	他们于2022年4月3日返回。	flag	changed
+N34	January 10, 1987	1988年1月10日	flag	changed
+N35	From 12 June 2008 to 14 June 2008	从2008年6月14日至2008年6月12日	flag	changed
+N36	The note from Feb 28, 2009 was missing.	缺少 2009 年 2 月的记录。	flag	changed
+N37	February 29, 2023	2023年2月29日	flag	changed
+N38	He bought 40 stamps on Dec 10, 2025.	他在2025年12月10日买了41张邮票。	flag	changed
+N39	FIGURE	表格	flag	changed
+N40	FIGURE 12	图13	flag	changed
+N41	SD	标准差	flag	safe
+N42	The report came out in the 1990s.	该报告发表于上世纪1990年代。	ok	safe
+N43	Keep file B14h.	保留文件 B14h。	ok	safe
+N44	The platform is 18 m high.	平台高18分钟。	flag	safe
+N45	The date was July 11, 2011.	日期是2011年11月7日。	flag	safe
+N46	It may take 8 min.	需要8分钟。	flag	safe
+N47	She did not wait for 15 min.	她等了15分钟。	flag	safe
+N48	Keep the name v3.2s.	保留名称 v3.2s。	ok	safe

@@ -25,9 +25,12 @@ namespace QuickGloss
             icon.Freeze();
             return icon;
         }
-        internal static void LoadStyles(Application app) {
+        internal static ResourceDictionary Styles() {
             using (var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("Scroll.xaml"))
-                app.Resources.MergedDictionaries.Add((ResourceDictionary)XamlReader.Load(s));
+                return (ResourceDictionary)XamlReader.Load(s);
+        }
+        internal static void LoadStyles(Application app) {
+            app.Resources.MergedDictionaries.Add(Styles());
         }
         internal static Window Load(string file) {
             using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream(file)) {
@@ -64,28 +67,116 @@ namespace QuickGloss
             bool useLeft=side<0 ? left>=area.Left : right+size.Width>area.Right;
             return Fit(new D.Point(useLeft?left:right,p.Y-size.Height/2),size,area);
         }
-        internal static void Place(Window w, D.Point p, bool small,int side=0)
+        // Keep the usual diagonal placement unless it would touch the
+        // text (particularly on reverse drags and at large browser zoom).
+        // Try the nearer lateral edge, then use the popup's four-side fit.
+        internal static D.Point BadgePosition(D.Point p,D.Size size,D.Rectangle area,int offset,int side,D.Rectangle? selected) {
+            D.Point at;
+            if(side!=0) at=NextToSelection(p,size,area,offset,side);
+            else {
+                int left=p.X+offset,top=p.Y-size.Height-offset;
+                if(left+size.Width>area.Right) left=p.X-size.Width-offset;
+                if(top<area.Top) top=p.Y+offset;
+                at=Fit(new D.Point(left,top),size,area);
+            }
+            if(!selected.HasValue || !new D.Rectangle(at,size).IntersectsWith(selected.Value)) return at;
+            var box=D.Rectangle.Intersect(area,selected.Value);
+            if(box.Width<=0 || box.Height<=0) return at;
+            int leftDistance=Math.Abs(p.X-box.Left),rightDistance=Math.Abs(p.X-box.Right);
+            bool leftSide=leftDistance<=rightDistance;
+            int edge=leftSide?box.Left-offset-size.Width:box.Right+offset;
+            if(Math.Min(leftDistance,rightDistance)<=size.Width+offset &&
+                edge>=area.Left && edge+size.Width<=area.Right)
+                return Fit(new D.Point(edge,p.Y-size.Height/2),size,area);
+            return BesideText(p,size,area,offset,box);
+        }
+        // The release point may be the upper end of a multi-line selection.
+        // Prefer the nearer vertical edge. Try the sides for a tall selection.
+        // If no free rectangle fits, keep the toolbar on this monitor.
+        internal static D.Point BesideText(D.Point p,D.Size size,D.Rectangle area,int offset,D.Rectangle? selected) {
+            int x=p.X-offset;
+            var box=selected.HasValue?D.Rectangle.Intersect(area,selected.Value):D.Rectangle.Empty;
+            if(box.Width<=0 || box.Height<=0) {
+                int y=p.Y+offset;
+                if(y+size.Height>area.Bottom) y=p.Y-size.Height-offset;
+                return Fit(new D.Point(x,y),size,area);
+            }
+            int above=box.Top-offset-size.Height,below=box.Bottom+offset;
+            bool up=p.Y<box.Top+box.Height/2-offset;
+            if(above>=area.Top && (up || below+size.Height>area.Bottom))
+                return Fit(new D.Point(x,above),size,area);
+            if(below+size.Height<=area.Bottom)
+                return Fit(new D.Point(x,below),size,area);
+            int left=box.Left-offset-size.Width,right=box.Right+offset;
+            if(left>=area.Left || right+size.Width<=area.Right) {
+                bool placeLeft=left>=area.Left && (right+size.Width>area.Right || p.X-box.Left<box.Right-p.X);
+                return Fit(new D.Point(placeLeft?left:right,p.Y-offset),size,area);
+            }
+            // Minimize the covered text when all four sides are constrained.
+            D.Point best=Fit(new D.Point(x,up?above:below),size,area);
+            long score=Overlap(best,size,box);
+            foreach(var candidate in new[]{new D.Point(x,up?below:above),new D.Point(left,p.Y-offset),
+                                           new D.Point(right,p.Y-offset),new D.Point(left,above),
+                                           new D.Point(left,below),new D.Point(right,above),new D.Point(right,below)}) {
+                var at=Fit(candidate,size,area);
+                long covered=Overlap(at,size,box);
+                if(covered<score) {score=covered;best=at;}
+            }
+            return best;
+        }
+        static long Overlap(D.Point at,D.Size size,D.Rectangle box) {
+            var common=D.Rectangle.Intersect(new D.Rectangle(at,size),box);
+            return (long)common.Width*common.Height;
+        }
+        internal static D.Rectangle? PdfClearance(D.Rectangle? selection,double scale) {
+            // Some PDF viewers expose no line rectangle. Leave room for
+            // zoomed glyphs on both sides of each drag endpoint, in device pixels.
+            if(!selection.HasValue) return null;
+            return D.Rectangle.Inflate(selection.Value,0,(int)Math.Ceiling(18*scale));
+        }
+        // Acrobat can supply a point (double-click or confirmed manual copy)
+        // without a text rectangle. Reserve room for a zoomed word on either
+        // side of the pointer. Keep this estimate out of the selection probe.
+        internal static D.Rectangle PdfWordArea(D.Point p,double scale) {
+            int x=(int)Math.Ceiling(76*scale),y=(int)Math.Ceiling(25*scale);
+            return new D.Rectangle(p.X-x,p.Y-y,2*x+1,2*y+1);
+        }
+        internal static D.Rectangle PdfResultArea(D.Point p,D.Rectangle? selected,double scale,bool multiline) {
+            if(!selected.HasValue) return PdfWordArea(p,scale);
+            var box=PdfClearance(selected,scale).Value;
+            // Starting a new drag inside an existing Acrobat highlight can
+            // keep that entire highlight. A single-row gesture can then
+            // yield several lines. Leave one extra line on each side.
+            if(multiline && selected.Value.Height<=24+12*scale)
+                box.Inflate(0,(int)Math.Ceiling(44*scale));
+            return box;
+        }
+        internal static void Place(Window w, D.Point p, bool small,int side=0,D.Rectangle? selected=null,bool pdf=false,bool multiline=false)
         {
             IntPtr hwnd = new WindowInteropHelper(w).Handle;
             D.Rectangle area = Forms.Screen.FromPoint(p).WorkingArea;
             var matrix = HwndSource.FromHwnd(hwnd).CompositionTarget.TransformToDevice;
             D.Size size=PixelSize(w);
-            int width=size.Width, height=size.Height;
-            int offset = (int)(matrix.M11*6);
-            int left = small ? p.X + offset : p.X - offset;
-            if (left + width > area.Right) left = small ? p.X-width-offset : area.Right-width;
-            int top = small ? p.Y-height-offset : p.Y+offset;
-            if (small && top < area.Top) top = p.Y+offset;
-            if (!small && top+height > area.Bottom) top = p.Y-height-offset;
-            D.Point at=small && side!=0?NextToSelection(p,size,area,offset,side):Fit(new D.Point(left,top),size,area);
+            int offset = Math.Max(1,(int)(matrix.M11*6));
+            D.Point at;
+            if(!small) at=BesideText(p,size,area,offset,pdf?PdfResultArea(p,selected,matrix.M22,multiline):selected);
+            else if(pdf && !selected.HasValue) at=BesideText(p,size,area,offset,PdfWordArea(p,matrix.M22));
+            else at=BadgePosition(p,size,area,offset,side,selected);
             Native.SetWindowPos(hwnd, new IntPtr(-1), at.X,at.Y,0,0,0x11);
         }
-        internal static void Reveal(Window w, D.Point p, bool small,int side=0) {
+        internal static void Reveal(Window w, D.Point p, bool small,int side=0,D.Rectangle? selected=null,bool pdf=false) {
             if (!w.IsVisible) {
                 w.Opacity = 0; w.Show();
             }
             w.UpdateLayout();
-            Place(w,p,small,side); w.Opacity=1;
+            var scale=HwndSource.FromHwnd(new WindowInteropHelper(w).Handle).CompositionTarget.TransformToDevice;
+            Place(w,p,small,side,selected,pdf);
+            // The move can synchronously change device units on another
+            // monitor. Finish layout before revealing the transparent window.
+            if(scale!=HwndSource.FromHwnd(new WindowInteropHelper(w).Handle).CompositionTarget.TransformToDevice) {
+                w.UpdateLayout();Place(w,p,small,side,selected,pdf);
+            }
+            w.Opacity=1;
         }
     }
 
@@ -215,11 +306,11 @@ namespace QuickGloss
             };
             Window.Content=tile; UI.Prepare(Window,true);
         }
-        internal void Show(D.Point p,int side=0) { UI.Reveal(Window,p,true,side); }
+        internal void Show(D.Point p,int side=0,D.Rectangle? selected=null,bool pdf=false) { UI.Reveal(Window,p,true,side,selected,pdf); }
         internal void Hide() { if (Window.IsVisible) Window.Hide(); }
     }
 
-    internal sealed class ResultView
+    internal sealed partial class ResultView
     {
         internal Window Window = UI.Load("Popup.xaml");
         internal Action Dismiss, OpenSettings, Retry;
@@ -244,6 +335,13 @@ namespace QuickGloss
         }
         D.Point anchor, press, origin;
         D.Point? moved;
+        D.Rectangle? selection;
+        bool pdfDrag,pdfLines;
+        internal void PdfSource(string text) {
+            if(!pdfDrag || !selection.HasValue || String.IsNullOrEmpty(text)) return;
+            var value=text.Trim();
+            pdfLines=value.IndexOf('\r')>=0 || value.IndexOf('\n')>=0 || value.IndexOf('\u2028')>=0 || value.IndexOf('\u2029')>=0;
+        }
         bool tracking;
         readonly IntPtr handle;
         readonly SmoothWheel wheel;
@@ -257,6 +355,7 @@ namespace QuickGloss
             literal=(RadioButton)Window.FindName("Literal");
             extended=(RadioButton)Window.FindName("Extended");
             literal.Checked+=PickMode; extended.Checked+=PickMode;
+            InitTools();
             SetMode(TranslationMode.Literal);
             manual=(StackPanel)Window.FindName("ManualBox");
             input=(TextBox)Window.FindName("ManualText");
@@ -295,6 +394,9 @@ namespace QuickGloss
             };
             Window.LostMouseCapture+=delegate { if (tracking && !Window.IsMouseCaptured) EndMove(); };
             Window.SizeChanged+=delegate { Reposition(); };
+            Window.DpiChanged+=delegate {
+                Window.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded,new Action(Reposition));
+            };
         }
         void StartMove(object sender,MouseButtonEventArgs e) {
             if (tracking || e.ButtonState!=MouseButtonState.Pressed) return;
@@ -324,7 +426,7 @@ namespace QuickGloss
         }
         void Reposition() {
             if (tracking || !Window.IsVisible) return;
-            if (!moved.HasValue) { UI.Place(Window,anchor,false); return; }
+            if (!moved.HasValue) { UI.Place(Window,anchor,false,0,selection,pdfDrag,pdfLines); return; }
             // While streaming, grow at the chosen position and move only to keep the result visible.
             var size=UI.PixelSize(Window);
             var area=Forms.Screen.FromRectangle(new D.Rectangle(moved.Value,size)).WorkingArea;
@@ -332,10 +434,13 @@ namespace QuickGloss
             moved=fit;
             Native.SetWindowPos(handle,IntPtr.Zero,fit.X,fit.Y,0,0,0x15);
         }
-        internal void Show(D.Point p) {
+        internal void Show(D.Point p,Candidate from=null) {
             moved=null;
+            selection=from==null?null:from.SelectionBounds;
+            pdfLines=false;
+            pdfDrag=from!=null && from.PdfPage && (from.Probe==null || !from.Probe.Bounds.HasValue);
             anchor=p; SetSource(""); SetText("正在取词…","",false,false);
-            UI.Reveal(Window,p,false);
+            UI.Reveal(Window,p,false,0,selection,pdfDrag);
         }
         internal void Manual(bool pdf=false) {
             SetSource(""); SetText("粘贴原文","",false,false);
@@ -345,10 +450,11 @@ namespace QuickGloss
             manual.Visibility=Visibility.Visible;
         }
         internal void ResetManual() { manual.Visibility=Visibility.Collapsed; input.Clear(); }
-        internal void SetSource(string s) {
+        internal void SetSource(string s,bool keepWord=false) {
             Source.Text=s.Replace('\n',' ').Replace('\r',' ').Replace('\t',' ');
             Source.Visibility=s.Length==0?Visibility.Collapsed:Visibility.Visible;
             modeSwitch.Visibility=Source.Visibility;
+            if(!keepWord) ResetTools();
         }
         internal void SetText(string status,string text,bool done,bool canRetry) {
             bool hasMode=modeSwitch.Visibility==Visibility.Visible;
@@ -375,6 +481,7 @@ namespace QuickGloss
             displayed=text;
             Translation.Visibility=text.Length==0?Visibility.Collapsed:Visibility.Visible;
             Translation.Foreground=status=="Couldn’t translate" ? new SolidColorBrush(Color.FromRgb(146,53,35)) : new SolidColorBrush(Color.FromRgb(53,33,20));
+            Tool("Star").IsEnabled=done && text.Length>0;
             copy.Content="复制";
             copy.Visibility=done?Visibility.Visible:hasMode && !canRetry?Visibility.Hidden:Visibility.Collapsed;
             retry.Visibility=canRetry?Visibility.Visible:Visibility.Collapsed;
@@ -391,16 +498,15 @@ namespace QuickGloss
         internal readonly Window Window = UI.Load("Settings.xaml");
         internal Action<D.Point,TranslationMode> Preview;
         readonly RadioButton defaultLiteral,defaultExtended;
-        TranslationMode SelectedMode { get { return defaultExtended.IsChecked==true?TranslationMode.Extended:TranslationMode.Literal; } }
+        TranslationMode SelectedMode { get { return ((RadioButton)Window.FindName("DefaultAuto")).IsChecked==true?TranslationMode.Auto:defaultExtended.IsChecked==true?TranslationMode.Extended:TranslationMode.Literal; } }
         internal Func<Options,bool> Commit;
         internal Action Closed;
         readonly PasswordBox key;
         readonly TextBlock hint,notice;
         readonly Button forget,save,keyPage,check;
-        readonly TextBlock keyLabel,addressHint,destination;
+        readonly TextBlock keyLabel,addressHint;
         readonly StackPanel addressGroup;
         readonly TextBox address;
-        readonly RadioButton[] tabs;
         Provider service;
         bool changing;
         int serial;
@@ -413,7 +519,7 @@ namespace QuickGloss
         readonly ComboBox direction;
         readonly CheckBox fallback,remember;
         Options current;
-        internal Preferences(Options o, TranslationClient client=null) {
+        internal Preferences(Options o, TranslationClient client=null,bool selectionOnly=false) {
             Window.MaxHeight=Math.Max(300,SystemParameters.WorkArea.Height-28);
             Glass.Attach(Window);
             ((Button)Window.FindName("Dismiss")).Click+=delegate { Window.Close(); };
@@ -430,16 +536,14 @@ namespace QuickGloss
                 e.Handled=true;
                 if(e.LeftButton==MouseButtonState.Pressed) Window.DragMove();
             };
-            Window.PreviewKeyDown+=(s,e)=> { if(e.Key==Key.Escape && !model.IsDropDownOpen && !direction.IsDropDownOpen) Window.Close(); };
+            Window.PreviewKeyDown+=(s,e)=> { if(e.Key==Key.Escape && !model.IsDropDownOpen && !direction.IsDropDownOpen && !accounts.IsDropDownOpen) Window.Close(); };
             check=(Button)Window.FindName("Check");
             address=(TextBox)Window.FindName("Address");
             addressGroup=(StackPanel)Window.FindName("AddressGroup");
-            destination=(TextBlock)Window.FindName("Destination");
+
             addressHint=(TextBlock)Window.FindName("AddressHint");
             keyPage=(Button)Window.FindName("KeyPage");
             keyLabel=(TextBlock)Window.FindName("KeyLabel");
-            tabs=new[]{(RadioButton)Window.FindName("SelectOpenAI"),(RadioButton)Window.FindName("SelectDeepSeek"),
-                (RadioButton)Window.FindName("SelectCustom")};
             var lifetime=new System.Threading.CancellationTokenSource();
             Window.Closed+=delegate { serial++; lifetime.Cancel(); lifetime.Dispose(); };
             check.Click+=async delegate {
@@ -451,6 +555,8 @@ namespace QuickGloss
                 using(var ct=System.Threading.CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token)) {
                     ct.CancelAfter(TimeSpan.FromSeconds(14));
                     try {
+                        if(profile.Service==Provider.Custom)
+                            ApiProfile.CheckEndpoint(current,key.Password.Trim(),profile.Root);
                         await (client??new TranslationClient()).Check(profile,ct.Token);
                         if(Window.IsVisible && stamp==serial) Note("已连接 "+new Uri(profile.Root).Host,true);
                     } catch(Exception ex) {
@@ -480,7 +586,8 @@ namespace QuickGloss
             modelInfo=(TextBlock)Window.FindName("ModelInfo");
             refresh=(Button)Window.FindName("RefreshModels");
             catalog=client;
-            refresh.Click+=delegate { RefreshModels(); };
+            BindPlan();
+            refresh.Click+=delegate { RefreshModels(true); };
             Window.Loaded+=delegate {
                 if (!opened) LoadSavedModels();
                 opened=true;
@@ -499,19 +606,14 @@ namespace QuickGloss
                 bool hadInput=key.SecurePassword.Length!=0;
                 key.Clear();
                 var saved=current.For(service);
-                model.Text=MatchesAddress(saved)?saved.Model:"";
+                model.Text=MatchesAddress(saved)?EditorProfile(service).Model:"";
                 changing=false;
                 ShowKeyState(); Presets();
                 if(hadInput) Note("地址已变更，请重新输入密钥。");
             };
-            foreach(var tab in tabs) {
-                tab.Checked+=delegate(object sender,RoutedEventArgs args) {
-                    if(!changing) Switch((Provider)Array.IndexOf(tabs,(RadioButton)sender));
-                };
-            }
             keyPage.Click+=delegate {
                 string url=service==Provider.DeepSeek?"https://platform.deepseek.com/api_keys":"https://platform.openai.com/api-keys";
-                if (service==Provider.Custom) return;
+                if (service==Provider.Custom || PlanTab) return;
                 try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute=true }); }
                 catch { Note("请打开 "+url); }
             };
@@ -521,6 +623,7 @@ namespace QuickGloss
             RoutedEventHandler sample=delegate {
                 preview.ToolTip=TextRules.Sample+"\n"+TextRules.SampleTranslation(SelectedMode);
             };
+            ((RadioButton)Window.FindName("DefaultAuto")).Checked+=sample;
             defaultLiteral.Checked+=sample;
             defaultExtended.Checked+=sample;
             preview.Click += delegate {
@@ -530,26 +633,52 @@ namespace QuickGloss
             };
             save.Click+=delegate {
                 try {
-                    var next=current.Select(SelectedProfile(true));
+                    var next=BuildScenes();
+                    ReadLocal(next.Local);
                     next.Direction=direction.SelectedIndex; next.CopyFallback=fallback.IsChecked==true;
                     next.DefaultMode=SelectedMode;
-                    if (Commit(next)) Window.Close();
+                    if(Commit(next)) {
+                        RememberPlans(next);
+                        Saved(next);
+                    }
                 } catch(Problem ex) { Note(ex.Message); }
             };
             forget.Click+=delegate {
                 var saved=current.For(service);
                 if(!MatchesAddress(saved) || String.IsNullOrEmpty(saved.Key)) return;
-                if (MessageBox.Show(Window,"移除 "+new Uri(saved.Root).Host+" 的密钥？",
-                        "QuickGloss",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes) return;
-                var next=current.Forget(service);
-                if (Commit(next)) {
-                    Load(next);
-                    Note("已移除 "+saved.Name+" 密钥。",true);
-                }
+                if(!Panels.Confirm(Window,"移除 "+new Uri(saved.Root).Host+" 的密钥？",
+                    "移除密钥","移除")) return;
+                var next=original.Forget(service);
+                if(!next.Ready) next.Local.Tier=Tier.Fast;
+                try {
+                    if (Commit(next)) {
+                        local=next.Local.Copy();
+                        ResetScenes(next);
+                        RefreshSceneTier();
+                        Load(next);
+                        Note("已移除 "+saved.Name+" 密钥。",true);
+                    }
+                } catch(Problem ex) {Note(ex.Message);}
             };
             Window.Closed+=delegate { changing=true; key.Clear(); if (Closed!=null) Closed(); };
+            InitScenes(o,selectionOnly);
+            InitLocal(o);
             Load(o);
             InitUpdates();
+        }
+        void Saved(Options next) {
+            // Keep the current tab, scroll offset, account and loaded models.
+            // Reset the baseline and remove the typed key without triggering a
+            // second catalog request or showing the key on screen.
+            ResetScenes(next);
+            current=next.Select(next.Snapshot());
+            local=next.Local.Copy();
+            changing=true;
+            try {key.Clear();} finally {changing=false;}
+            if(!PlanTab) ShowKeyState();
+            notice.Visibility=Visibility.Collapsed;
+            if(onlySelection) Note("已保存，关闭此窗口后继续划词翻译。",true);
+            Panels.SavedPulse(save,Window);
         }
         bool MatchesAddress(ApiProfile saved) {
             if (service!=saved.Service) return false;
@@ -568,20 +697,16 @@ namespace QuickGloss
             hint.Visibility=key.SecurePassword.Length>0?Visibility.Hidden:Visibility.Visible;
             forget.Visibility=available?Visibility.Visible:Visibility.Collapsed;
             keyPage.Visibility=custom?Visibility.Collapsed:Visibility.Visible;
-            string recipient=profile.Name;
-            if (custom) {
-                try { recipient=new Uri(ApiProfile.Normalize(address.Text)).Host; }
-                catch (Problem) { recipient="自定义接口"; }
-            }
-            destination.Text="选文发送至 "+recipient+"  ·  API 另计费";
-            destination.ToolTip=destination.Text+"\n划词译文仅在内存中保留 10 分钟。";
+
         }
         ApiProfile SelectedProfile(bool needModel) {
+            if(PlanTab) return ChosenPlan(needModel);
             var p=current.For(service);
             bool reuse=MatchesAddress(p);
             if (service==Provider.Custom) p.BaseUrl=ApiProfile.Normalize(address.Text);
             p.Key=key.SecurePassword.Length>0 ? key.Password.Trim() : reuse?p.Key:"";
             p.Model=model.Text.Trim();
+            p.FastTier=speed.Selected(service,"",p.Model);
             p.Remember=remember.IsEnabled && remember.IsChecked==true;
             p.Validate(needModel);
             current.CheckDestination(p);
@@ -594,17 +719,25 @@ namespace QuickGloss
             StopModels(); notice.Visibility=Visibility.Collapsed;
         }
         void Switch(Provider next) {
+            CancelPlan();
             NewDestination();
             changing=true; service=next;
-            var profile=current.For(service);
-            tabs[(int)next].IsChecked=true;
+   check.Visibility=EditingCloud && !PlanTab?Visibility.Visible:Visibility.Collapsed;
+            var profile=EditorProfile(service);
+            services[(int)next].IsChecked=true;
             addressGroup.Visibility=service==Provider.Custom?Visibility.Visible:Visibility.Collapsed;
             address.Text=profile.BaseUrl??"";
             key.Clear();
             remember.IsChecked=remember.IsEnabled && profile.Remember;
             model.ItemsSource=null; model.Text=profile.Model;
+            model.IsReadOnly=PlanTab;model.IsEnabled=true;
+            model.ToolTip=PlanTab?"从此账户允许使用的模型中选择":"选择模型或直接输入模型 ID";
+            Field<StackPanel>("PlanPanel").Visibility=PlanTab?Visibility.Visible:Visibility.Collapsed;
+            Field<StackPanel>("ApiFields").Visibility=PlanTab?Visibility.Collapsed:Visibility.Visible;
             changing=false;
-            ShowKeyState(); Presets();
+            if(PlanTab) SelectAccount(profile.PlanId);
+            else {ShowKeyState(); Presets();}
+            ShowSpeed();
             if (opened) LoadSavedModels();
         }
         void Presets() {
@@ -617,6 +750,11 @@ namespace QuickGloss
             modelInfo.Visibility=String.IsNullOrEmpty(message)?Visibility.Collapsed:Visibility.Visible;
         }
         void LoadSavedModels() {
+            if(!EditingCloud) return;
+            if(PlanTab) {
+                if(Account!=null && Account.Granted && !Account.Paused) RefreshModels();
+                return;
+            }
             if (catalog!=null && current.For(service).Key.Length>0 && key.SecurePassword.Length==0) RefreshModels();
         }
         void StopModels() {
@@ -630,7 +768,7 @@ namespace QuickGloss
             model.SelectedIndex=items==null?-1:items.FindIndex(entry=>entry.Name==selection);
             model.Text=selection;
         }
-        async void RefreshModels() {
+        async void RefreshModels(bool clicked=false) {
             StopModels();
             ApiProfile profile;
             try { profile=SelectedProfile(false); }
@@ -642,24 +780,28 @@ namespace QuickGloss
             try {
                 var models=await (catalog??new TranslationClient()).ListModels(profile,ct.Token);
                 if (loading!=ct) return;
+                if(PlanTab) {PlanModels(models,clicked);return;}
                 if (models.Count>0) UpdateList(models);
                 if(models.Count==0) ModelMessage("未找到模型，可手动输入模型 ID。");
                 else refresh.ToolTip="已加载 "+models.Count+" 个模型";
             } catch (Exception ex) {
-                if (loading==ct) ModelMessage(ex is Problem ? ex.Message : TranslationClient.Describe(ex));
+                if (loading==ct) {
+                    if(PlanTab) signIn.Visibility=Visibility.Visible;
+                    ModelMessage(ex is Problem ? ex.Message : TranslationClient.Describe(ex));
+                }
             } finally {
                 if (loading==ct) { loading=null; refresh.IsEnabled=true; refresh.Content="刷新"; }
                 ct.Dispose();
             }
         }
         void Load(Options o) {
-            current=o;
+            current=o.Select(o.Snapshot());
             remember.IsEnabled=Options.CanProtect();
             if (!remember.IsEnabled) remember.Content="仅本次使用";
             direction.SelectedIndex=o.Direction; fallback.IsChecked=o.CopyFallback;
-            (o.DefaultMode==TranslationMode.Extended?defaultExtended:defaultLiteral).IsChecked=true;
-            save.Content=o.Key.Length!=0?"保存设置":"保存并启用";
-            Switch(o.Service);
+            (o.DefaultMode==TranslationMode.Auto?(RadioButton)Window.FindName("DefaultAuto"):o.DefaultMode==TranslationMode.Extended?defaultExtended:defaultLiteral).IsChecked=true;
+            save.Content="保存设置";
+            Switch(drafts[0].Service);
         }
         internal void Note(string s,bool ok=false) {
             notice.Foreground=new SolidColorBrush(ok?Color.FromRgb(104,62,24):Color.FromRgb(161,43,15));

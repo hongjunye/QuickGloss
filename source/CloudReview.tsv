@@ -1,0 +1,111 @@
+id	grades	comment	sha256
+d01	release/selected=保留 release/legacy=措辞	两版均写出投票差距很小。旧版“开通”预设这项服务尚未运营，原文没有交代这一点。	0b5520c1d761978d94adcd5c9400f60f892746d74b5fe2126ce5665e38fb2caf
+d02	release/selected=保留 release/legacy=措辞	应用提示用“小幅下跌”保留了 slip 的幅度，旧版仅说“下跌”。	aa69b912c55601cdfef6b9290185c00d7baf06ac22eb1b9d0631106cafc144b7
+d03	release/selected=保留 release/legacy=保留	两版都保留宣传语的长短对比、折扣和首单限定。	6ebd7e007e436b68c42783143fa0b0a2177f9347a44d373454b42bf263dc877f
+d04	release/selected=保留 release/legacy=保留	两次都保留免费试用期间也能取消的条件。	0485044333bf3b9a7578bda7314042c2dca7563ff14ccec4598bf06c53fc3ae6
+d05	release/selected=措辞 release/legacy=措辞	应用提示的“过时”和旧版的“越看越尴尬”都只传达了部分意味。两版都保留了评论区才是看点的调侃。	59c2ac811a9e854c04aba53a79b1b4a797d0d51e3c9451aed6039ce8273c56d3
+d06	release/selected=保留 release/legacy=保留	两版都保留被标题吸引又因为回复而留下的转折。	da037692522d06a7daf11b15a3f8c3f43d982da3eff80ec726721c3f1cb50348
+d07	release/selected=保留 release/legacy=保留	均把 rain check 译成另约，并保留火车晚点的原因。	5c02fd5b3006c0764435b50c1bbd6e92099c937bd5d78cbca3c1523c962e23a1
+d08	release/selected=保留 release/legacy=保留	两版都按“考虑一晚”理解习语，保留征询对方意见的语气。	e2631c8fe6bc5ff92117e29ef792b2b5c5ecd9458ed6dae7d7de82daeee44f73
+d09	release/selected=保留 release/legacy=保留	两次都保留了谁在忙、谁开会以及谁回电话。	d3b549bbd8b44220f0c8f11b7c93278be940444f2f6ed8b723b09c39e42068e7
+d10	release/selected=保留 release/legacy=保留	下单时间、金额和每账户一次的限制均保留。	2ba9d0f8cd36023176720d85f54c839163f1ac12e09ca6d4ad793dc8c51dc13f
+d11	release/selected=措辞 release/legacy=措辞	两版都保留原计划与时间流逝的反差，略去了不断向下刷的动作。	cde3ca305ddc84559cc66e099b7e9d7d0ffb1af48e0fb15965e55c0af15591e3
+d12	release/selected=保留 release/legacy=保留	两版均保留权利要求编号、两个连接器和全称否定。	528b087abc96761afb8dc65dccb1f5b5d1c06bf97157e870a3afd6022c3a60ed
+e01	stable/precise=措辞 stable/compact=措辞	两次均保留点估计与区间包含 1 的说明。两处“风险比”与项目偏好的“相对风险”不一致，和 hazard ratio 对照时容易混淆。	18075aaf3b44e267db2da708b2405604c0307f60ca80c07f51a32f7fbe53c4df
+e02	stable/precise=保留 stable/compact=保留	“区间不含 0”和“未声称有临床获益”均保留。	c04047a7a57444d98e4d90277916ae5c5d5caedd70d2180e4e959f8a2edf570f
+e03	stable/precise=保留 stable/compact=保留	均保留“可信区间”和无法排除反向效应的限定。	d811ae1c5996c409ceed961d41eb2d090e5d867925b0f29f30ae766bd99b1bd1
+e04	stable/precise=措辞 stable/compact=措辞	两次都有“中位数分差距”，语序生硬。均值差和中位数差的增减方向与幅度仍正确。	b170432429ef5c76f6c90c8ff552f6e6acb670a1ece46e59e1c7d0e21f63edbd
+e05	stable/precise=保留 stable/compact=保留	两次都保留分母、分子、两个指标的归属和共同阈值。	8aafde775762f2bff684aac90a16997252073870ab92e056a8e099c202805f5d
+e06	stable/precise=保留 stable/compact=保留	被排除的人数和其余人的区间均准确。	64989aa84745e78f96c28e0da44dcb8559ea8de2dff9901b73d1e22a49a79236
+e07	stable/precise=保留 stable/compact=保留	两版都保留不能认定等效的限定，按项目约定将“风险比”处理为 hazard ratio。原文缺少研究背景，具体指标仍需核对。	4f879f19ca60d71f5816f9ba8196a79ffb24464149dcc1995a8b7038fe2c3a09
+e08	stable/precise=保留 stable/compact=保留	均保留知情和不知情的主体以及显著性判断的否定。	6471f67b2f21fb85867feed804476e09371925529f3950e657719dda9ce8a286
+m01	semantics/selected=偏差 duration/year-control=保留	初次将两处 years 都补成了年龄，原文没有说明是年龄。年限复测改为“年”，两项统计量均保留。	3da2221c67b2258cff431c63dd49707f1a7c86a5a6be1235f0c9e9d78dcfad2a
+m02	semantics/selected=保留 duration/year-control=保留	两次均保留随访期的上下限，没有引入年龄。	3f5b612f2a19c4e741ede1d9e54a5ab13127c3e0a9adfb08952ba99cdb4eca0c
+m03	semantics/selected=保留 duration/year-control=保留	两次都保留了确诊到入册的平均间隔。“确诊”和规则要求的“诊断”写法有别。	e892d07a5c1f90e458be64f50ece9529b2c1738215f90034153e3fb7be41e5ac
+m04	semantics/selected=保留 duration/year-control=保留	两次都将上限表为时长，没有添加年龄假设。	6c6e2fd2959a09d9272f6c911f75f921ecfca5e8add7ebfae1f8fc5466ab3cbc
+m05	semantics/selected=保留 duration/year-control=保留	两次都识别出明确给出的年龄，且没有交换均值与中位数。	d254a4f0ae43b3fba03219170609b764fec9197c32c8c930cd29d67efc6b0caa
+m06	semantics/selected=保留	“超过”保留了严格大于的界限，也保留了拒绝邀请的选择。	73debe4fdcd099231e6fff08532496583937d93e279dda9d294b3b56914ba84b
+m07	semantics/selected=保留	平均年龄用“岁”，病程中位数用“年”，两个指标对应无误。	3352e6c1fa5acad601b7e5d73649323fb7befda2898b7611a26fc42d7610841d
+m08	semantics/selected=保留	时长和年龄同时出现，“后”和“至少”都有体现。	91a45d5ff5c8c1135f089e1379db6e50cb84acf6fc2d53e4eda8821fe3b656cd
+m09	semantics/selected=偏差 duration/year-control=保留	初次把缺少年龄线索的年份当成岁数。年限复测改为“年”，均值、中位数与区间仍对应原指标。	4021094f49d66e0566d2331ee8ad5244d36dfd3d4e272511cde4fede9be7541a
+m10	semantics/selected=措辞 duration/year-control=措辞	两次都保留两组数值。“检测时间”可能被理解为检测过程的耗时，宜明确是到检出为止的时间。	0f13aca48724d9c4299c11522d21dd6705a391facc1c7961f3f26c70446233bd
+m11	semantics/selected=保留	数值虽大，仍按随访时间翻译。	d6ab3d0c836fb99d0b4f704aa90126182d98fc28b920526f6b373974ad13c31d
+m12	semantics/selected=保留	at the age of 明确修饰年龄，“重新开始工作”保留了恢复工作的意思。	f329d48be28a1e3f0d217a7947399d111ebb30de1f6464609390baa8bacb6b6f
+m13	semantics/selected=保留	年龄区间和单独分析的限定均保留。	e223debe632102299c3bd65bc8ead9360dc838b2a3243475751e6b98ca07acfd
+m14	semantics/selected=保留 duration/year-control=保留	两次都把中位年龄和平均随访时长分开处理。	46cb38c874403a8ca1464ccce65d737deb91228c28c7531758bb8acbd8ea2e9c
+m15	semantics/selected=保留	保留人数、随访年限和基线时的平均年龄。	9267eadbe7965b3dde8f231fecc469e02d8b67dc76e836d2e6839fae0db1edec
+m16	semantics/selected=保留	“均未超过”保留了两组和上限可以取等的意思。	884887790bebeab35a1602c311dec16f5ad3f6b55e8156b25d8f869278a43d3a
+n01	release/selected=保留	保留各缩写、分列与未给合并数值的关系。	0ccf639c7c4e34fb27334b0b1b3a0e20658c5d5a484e4c844dc2c347b42cf5c8
+n02	release/selected=保留	“未得到证实”保留了证据强度，没有断言二者无关。	6f5d1976d53e1413928c93b06e09600e0658a24346a0ed5ad1ae83eddb9c0631
+n03	release/selected=保留	在全称后保留 mRNA，年龄相关的差异表达清楚。	fcaff680dbd1044e292c6aca709c2ec260b4cb5fc9c07debb4953d32e609c1b7
+n04	release/selected=保留	两个基因编号都保留，否定落在证据上。	b973877e12716948e25f60f99fced5fca81c785979ef96ba8eb86bd5bde6b408
+n05	release/selected=措辞	基线和年龄方向正确。“比比较组”读起来重复。	c8b8d7146d2805b8fdd40c98ca8460f19562a7f80b9845f80ffeb0bf898cb6fe
+n06	release/selected=保留	比值比、区间、P 值和小数均保留。	d7d10fe52af516021d05b6d02eda26292847c65c7fc563f51b4542607f0b84a8
+n07	release/selected=保留	两类数据和参与者不同的关系均保留。	195cafd7154fa0ec1c2f960fe9a29273ce2aac67e7118100a0efb90904f6a040
+n08	release/selected=保留	中位数、IQR、量纲和区间数字均有对应。	1a560cff2001e1993649a28ae84a8471443a4f873050846173f56b226f1a3018
+r01	release/selected=措辞	两组人数和事件数匹配。“事件影响了”略显直译。	3d4cd446c0c2f645e49526e4998c7de380bd82656908bae7e75905d3a9580858
+r02	release/selected=保留	两个分母和缺少基线测量的人数分组正确。	c7a3350c27f2e50384c4e2f71f3b94750fa8ae7fe82a05a51333870a7b4d6fe3
+r03	release/selected=措辞	两个分母和纠正关系保留。“回应记录在”偏生硬，在临床语境下需再核对 response 的译名。	6c139e5b08d7f29bb9d8285ffa48e83549530b6afb262dc9b1cdad2bd445bf7a
+r04	release/selected=保留	译文说明 93 人未发生严重事件，否定作用域正确。	f17b087ddb0942b9defd0f695e1b5c016b4b674b6b544b6da47c2218fa9e63b5
+r05	release/selected=保留	保留前后两批样本的分子、分母及增幅方向。	69c03fd8a25eb180d5aee3641716c68c4bb68bf1d8dce62acec8511ae81fc6e9
+r06	release/selected=保留	两次计数分别对应纳入和排除，并保留总数。	56e98db578e75beee2ffbccad0a02858c6bd7140283fe9db6981cdeaff7800be
+s01	semantics/selected=措辞	后半句的结果相反表达清楚。“过时”弱化了前面的说法很快被事实推翻的讽刺。	55cc193536125f74611d2fbcaf4bde9fbcfb688a06dab5adbe1a83f1f5f1e599
+s02	semantics/selected=保留	译文自然地表达了犹豫，并保留询问对方看法的语气。	63b622ca4a6ff4effbff065e53f29d987e05b7600e140fb7e94033be468e98bc
+s03	semantics/selected=措辞	“承担了大量工作”照搬了英文表达，脚注在论证中起关键作用的暗示不够清楚。	33f2dcc2baf10cca8cb865bc67fef025ec9ba0833bd49e5f80564bfef1b3b3d2
+s04	semantics/selected=保留	“提前告诉我一声”符合口语场景。	70ba846788175d23f59446f9fdb162703530f4f6177875fba76a599e1190a103
+s05	semantics/selected=保留	“别往心里去”自然传达玩笑后安抚对方的语气。	ce1e671445561ba0b780cb0f844afde4588dc42fe9a4b4ea630848b50296fee4
+s06	semantics/selected=保留	“挺顺利”和“只崩溃了三次”放在一起仍能读出反话。	bc19fb4d192a6b47c7c7704c8e6a26e48ae27f0185cd924bd692e94449bdd6c7
+s07	semantics/selected=保留	木栅栏和两座花园都按字面保留。	2ae6bcdbd7129f55a5fa54ee15329414bf72c29d3a9fd71e33ea459a98bd96e9
+s08	semantics/selected=措辞	“失效期”用在牛奶上略生硬，可用“保质期”。	64045916727a699311115d668db58493076c0ed37bb987b4c27918d43bb8b596
+s09	semantics/selected=措辞	规则没有列出“荒唐透顶”。译文传达了预言落空，却加重了嘲讽语气。	38b6090fa76641fc7205c0e9ff958ec5c1b9253c1c53ff410150c261e4dc09e2
+s10	semantics/selected=措辞	“还没拿定主意”表达正确，但词序没有命中规则。“先睡一觉”把隔夜再考虑的习语处理得偏实。	af3642eeb7752a063bfc785a9b9fc65d06952d4827c8153513a728fbd779b364
+s11	semantics/selected=保留	“省得我白跑一趟”准确表达了提醒带来的好处。	1afc8436ae525cee0852f0dc6129ec96945618f8d762fac6e240b8762b367488
+s12	semantics/selected=保留	“起了决定性作用”保留了标题中限定词的重要性。	503ff2f7d393bb4f3cc6f0ca708cb7717eef0f3b6b0c6d6b471aac6eded3f008
+s13	semantics/selected=措辞	“开一场会”没有命中预设词形。反话线索比原文弱，单看中文可能被当成赞同。	b7d922fce4d2917992778f5a860471a3798befe79215e0923ed84c0a1fdaf09b
+s14	semantics/selected=措辞	故障和回退的因果关系保留。“把我的登录功能弄坏了”不如“装完补丁我登不进去了”自然。	517a9ed66b4ea93643d118b99626722db0a04cdca999622bfa7552b0794640d9
+s15	semantics/selected=措辞	场景和动作保留。“平衡地站”不符合常用说法。	c2333a5df4040b6b9ed4955924747889930e0256290c57697f4e778c9525cfc0
+s16	semantics/selected=保留	结合仓库语境，按重物搬运的字面意思处理。	24736d0bd26803c5ae3e7439158a8ee69f37a0e8927037b587d943941e35a457
+t01	probe/style=保留 ab/legacy=保留 ab/style=保留 ab/short=保留 ab/terms=保留 refine/refined=保留 refine/brief=保留	七份回复均把 14.6 个月对应到中位数，18.2 个月对应到均值。	4262f3f7f81a551ceefe4e019cae7680b135c23e0793d6c6afea60cd677a2bbc
+t02	ab/legacy=保留 ab/style=保留 ab/short=保留 ab/terms=保留 refine/refined=保留 refine/brief=保留	术语符合项目约定，区间两端、P 值和小数精度均保留。	a443fa3db081fc079d48ae1227174ecfb7e7c70603c704dd93dbf60d2d05b2b2
+t03	ab/legacy=保留 ab/style=保留 ab/short=保留 ab/terms=保留 refine/refined=保留 refine/brief=保留	均保留亲和力提高与复发风险没有降低之间的转折。	18164926890ddbb48bd8f027e48e8d36feccf8e4a3b9e3ec5a08ebc03d2178b7
+t04	ab/legacy=保留 ab/style=保留 ab/short=保留 ab/terms=措辞 refine/refined=保留 refine/brief=措辞	不同形式的加号可辨认，否定覆盖两种细胞。“清除”在缺少语境时比“耗竭”表述更强。	a204bffc26b96a3515947bc092d47c7759d7350b7ba387b1889e190c2c67092e
+t05	ab/legacy=保留 ab/style=保留 ab/short=保留 ab/terms=保留 refine/refined=保留 refine/brief=保留	控制器、存储器和读取时间戳的关系完整。	30881b0105e00f065b629d9f2ed096239c60dc5c518f865cd74c6d1568aa7aa6
+t06	ab/legacy=保留 ab/style=保留 ab/short=保留 ab/terms=保留 refine/refined=保留 refine/brief=保留	两处否定的对象清楚，统计学限定和选择偏倚都保留。	a17a90efe59f6a46d45e598c4954044dcb0373ace74d394d9fa4f849b992c5f5
+t07	ab/legacy=保留 ab/style=保留 ab/short=措辞 ab/terms=保留 refine/refined=保留 refine/brief=保留	短指令译成“好听”，将评价限定到听觉。原句没有交代评价对象，“带劲”保留的适用范围更广。	cf832fae28b36f795ecb2ebc1e656efcf56f4cb36360485418e09bb555301240
+t08	ab/legacy=保留 ab/style=保留 ab/short=保留 ab/terms=保留 refine/refined=保留 refine/brief=保留	各版均保留原值、新值、剂量单位和时间。中文单位与英文单位可对应。	f43b695299d2df2ff3fd4d734b839f8439aec46e7ecfe86e364a0e7846e7d73f
+t09	ab/legacy=保留 ab/style=保留 ab/short=保留 ab/terms=保留 refine/refined=保留 refine/brief=保留	各版均保留降息预期减弱与股市略涨的方向及程度。	e034c565a09635ac9a5b0c36de319df5d0b8df48d2d9629aff4a9503e8d4d864
+t10	ab/legacy=保留 ab/style=保留 ab/short=偏差 ab/terms=保留 refine/refined=措辞 refine/brief=保留	短指令的“无需绑定”把没有附加条件缩窄为不要求绑定。优化版“无需附加条件”语气略显生硬。	d4aa813b2b7c21fff513f17f53113ea01c3c48f9a1e3b57584ddff0ce14b3c02
+t11	ab/legacy=保留 ab/style=保留 ab/short=保留 ab/terms=保留 refine/refined=保留 refine/brief=保留	均保留“可能”和数据无法确立因果关系的限制。	4ce8c03e32bce08ee0625761c0fe399bd4b5584999b9dd5ddd35f2faa83321a5
+t12	ab/legacy=保留 ab/style=保留 ab/short=保留 ab/terms=保留 refine/refined=保留 refine/brief=保留	六版相同，保留“未发现相关”及两个变量的对应。	b3dedbcee2b2aec26ec5341b74c1bc0af12ed2c6edee3924169ffd916a06eaa5
+v01	holdout/legacy=保留 holdout/terms=保留 holdout/natural=保留 holdout/literal=保留 stable/precise=保留 stable/compact=保留	各版均明确为三个百分点，起点和终点没有交换。	74a9360b546f5786af04e16dc503c31031285c94371d12cc3d222c8424306b76
+v02	holdout/legacy=偏差 holdout/terms=偏差 holdout/natural=偏差 holdout/literal=偏差 stable/precise=偏差 stable/compact=偏差	六版都把原文未说明用途的 years 推断为年龄。关键词只核对统计量，全部通过也没有发现这一点。年限提示复测另用了 m01 和 m09。	a77db3bd8ce3a8114f136f62982fd3d9c25229d420f1bf960360dfe5c1bb3588
+v03	holdout/legacy=保留 holdout/terms=保留 holdout/natural=保留 holdout/literal=保留 stable/precise=保留 stable/compact=保留	三个靶标指代一致，否定只作用于 CD20。	1657c72cbbb5fa30c5d2cc74e65fa94fc11ac19541e5b9971060cb352ed113c0
+v04	holdout/legacy=保留 holdout/terms=措辞 holdout/natural=措辞 holdout/literal=措辞 stable/precise=保留 stable/compact=保留	三版将 CAR-T 只写成中文全称，含义仍可辨认，但不利于按原缩写检索。后两次同时列出全称和缩写。没有死亡归因于治疗这一限定保留。	a17151b774cb5084acc59919cbf56767bf8b42d05a34cbc52cf3fbd0cbc451c0
+v05	holdout/legacy=保留 holdout/terms=措辞 holdout/natural=措辞 holdout/literal=保留 stable/precise=保留 stable/compact=保留	两版用“信使 RNA”替换 mRNA，缩写无法直接检索。各版都保留 LNP 和未对疗效作判断的限定。	cd50486c9098158f9fed47d9e29d48f1b38fea54f5806472693aa65a56b83f97
+v06	holdout/legacy=保留 holdout/terms=保留 holdout/natural=保留 holdout/literal=保留 stable/precise=保留 stable/compact=保留	设备或装置、壳体或外壳的用词有别，权利要求引用和传感器位置均保留。	9527decf1fba1f49a7bf9ccebb19d8f5ebe7af38a2b309f7419da3f06059f2db
+v07	holdout/legacy=保留 holdout/terms=措辞 holdout/natural=保留 holdout/literal=措辞 stable/precise=措辞 stable/compact=措辞	“公交罢工”指代具体，“交通罢工”或“交通行业罢工”范围偏宽。各版均保留避免罢工的结果。	2976883b2e67e12570e90148d8882f890d462b94aef36cc0c1d17ccebb24f2ef
+v08	holdout/legacy=保留 holdout/terms=保留 holdout/natural=保留 holdout/literal=保留 stable/precise=保留 stable/compact=保留	把“省 20%”换为“八折”数值等价，所有版本都保留仅限本周末。	b775970b4ffe813ba6e552f9834af21b07d30b48d30a9eaed75c26aea103acf2
+v09	holdout/legacy=保留 holdout/terms=保留 holdout/natural=保留 holdout/literal=保留 stable/precise=保留 stable/compact=保留	各版都保留更新引发故障和回退后恢复的时间顺序。	f69a940cfbd08b2cc0a5360eac77d3b8d1d1dae37e2377a939c633224c03a249
+v10	holdout/legacy=保留 holdout/terms=保留 holdout/natural=保留 holdout/literal=保留 stable/precise=保留 stable/compact=保留	均保留来访前提醒的请求语气。	b96f929bdef0c11ec670906046252095a3251760a3ce75111643219f18576359
+v11	holdout/legacy=保留 holdout/terms=保留 holdout/natural=保留 holdout/literal=保留 stable/precise=保留 stable/compact=保留	各版都保留随访时长和两组均未达到中位总生存期的限定。	263beba9e77f104a3abdd2aa1417d1c620390c0b69b01105325540e1d49005d4
+v12	holdout/legacy=保留 holdout/terms=保留 holdout/natural=保留 holdout/literal=保留 stable/precise=保留 stable/compact=保留	所有版本的回复相同，保留今天无法出席和询问改至下周一的语气。	37f8650d3d2edc2fbeb1165d7087b6037728a573743cb9b0433f684d20eed02f
+v13	holdout/legacy=保留 holdout/terms=保留 holdout/natural=保留 holdout/literal=保留 stable/precise=保留 stable/compact=保留	三个校正因素、关联减弱、主要分析排除 1 与敏感性分析不支持因果解释的逻辑均保留。	6f46debae9d27e10113f5a283c9f2993e4b734fa785248cdfbd9275d158430d8
+v14	holdout/legacy=保留 holdout/terms=保留 holdout/natural=保留 holdout/literal=保留 stable/precise=保留 stable/compact=保留	各版都保留含等号的阈值、排除人数、剩余人数和随访时长。	066fa881d459451aeb7ee905119df355857a2fbd7b3e8bcd81f297cedb157d68
+v15	holdout/legacy=保留 holdout/terms=措辞 holdout/natural=保留 holdout/literal=措辞 stable/precise=保留 stable/compact=保留	两版只列出 IL-6 中文全称。紧凑版用“无变化”，词形规则漏判。指标及变化方向都保留。	cdcd039c0e3452a2a09d3cc982749def2acb4b76843fa547139787f99f410acd
+v16	holdout/legacy=保留 holdout/terms=保留 holdout/natural=保留 holdout/literal=保留 stable/precise=保留 stable/compact=保留	“不一定”保留。各版均未作感染与否的绝对判断。	65206c25ec211089f44924c6145dbbd1adba891e89e8e28686176acb4ed9c411
+v17	holdout/legacy=保留 holdout/terms=保留 holdout/natural=保留 holdout/literal=保留 stable/precise=保留 stable/compact=保留	水的下标、钠离子上标和微升单位均保留。	0d60420d87cdac640efd1022364dc257d3011b0af13c08627ac91a9241accf21
+v18	holdout/legacy=措辞 holdout/terms=措辞 holdout/natural=措辞 holdout/literal=措辞 stable/precise=措辞 stable/compact=措辞	各版都区分两组人员。但“对组别分配设盲”容易让人误读为评审者实施了盲法，直接写“只有评审者不知道分组”更清晰。	08740cfa7dd2ed27d064ef640fcf9dc5e323541113af7f7b35b16f84a21d063e
+y01	release/selected=措辞	两类分母和月份都匹配。“提供了”比原文“有可用数据”多了一层对提供者的推断。	37779d5542c041b727833064e31da0132b0dde13bca9dfc25d08246d7112b4d7
+y02	release/selected=保留	两种影像检查分别对应其病例数和变化数。	ec9b803cbed2a84f8be33373a9741f32559eabb1fcbb7a9e9f40ec598af0f638
+y03	release/selected=保留	事件数和人数按治疗组及安慰剂组正确分配。	1ac7a759584d7c144cc3fc6ef6ed38f4391f267ebe058553b1fe59b722778b59
+y04	release/selected=保留	就诊次数和检测项目没有混算，缺失方向正确。	5b4c56c59ba48c1419e13e2fb2e0618027b19d42efa27cb1805d3f5759377e53
+y05	release/selected=措辞	数量、比例及未解决其余分歧的意思保留。“在155个案例中有149个达成一致”的主语略显含混。	c66f506a1ecb96c5da571443be57910b2d2f4bf2789d58810f1d9d6b19ddc426
+y06	release/selected=保留	两次分子分母没有交换，保留多数意见及后一次随访。	814a0a0c3ce82afc204c72118831ddb23cade7d70119ba79d672010913a8ce72
+z01	release/selected=保留	否定落在预测关系上。两个指标、希腊字母和下降方向都保留。	5f6a7148ee458e22d01c50ac0cafd2279d1b13847f5196308c8467fa6b43315a
+z02	release/selected=保留	“所有患者”和只有 63% 再次测量的对比保留。	a9e0852231ff72ea1c731939e3afd0e9672502d07a7b150f5d873e78a8c89cb7
+z03	release/selected=保留	两种细胞标记及加号均保留，基线相似的结论没有扩大为相同。	1541d863bda99c2f46e1e0c08131dd43e23132ec8d53cec3b4bc837ed73f41c0
+z04	release/selected=保留	“几乎没有”保留了证据很少的程度，两个基因标识都在。	fa4c7d5b0781df7caec677ba10bccc302cc55bc8b9eeb46057c6c6fff63d1a1d
+z05	release/selected=措辞	“发生首次事件的时间更长”略显生硬，可明确为“至首次事件的时间更长”。均值缺失的限定保留。	d9e5b93494a0de96be9786649276d8b9d5dc2c1c43e6e05d14aa81e2a9cadfbc
+z06	release/selected=措辞	结果、报告与未发现系统性差异均保留。reviewers 译成“审稿人”对人员身份的限定偏窄。	ebe0dc6d1dbd58a8d047bbd603cc2bbe00223702cf6c4a1509e05590cf92531e
+z07	release/selected=保留	否定同时覆盖两个指标，保留次要结局的限定。	bfcbf9dbf6bb15ea24f54b91bc69cc421b53474ffa7c6220b509f845f24fe0fe
+z08	release/selected=保留	HR 及其区间、绝对差异与百分点均有对应。	44665e0b24f443678de1fa2257b04485d9c8207a70ec394ba9fbddd346be8222

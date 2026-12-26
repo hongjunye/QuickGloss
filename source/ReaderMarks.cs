@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -27,18 +28,20 @@ namespace QuickGloss {
             Btn("Marker").Click+=delegate { ApplyMark(false); };
             Btn("LinkMark").Click+=delegate { ApplyMark(true); };
             var toggle=Find<CheckBox>("AutoMatch");
-            toggle.IsChecked=history.Smart;
+            toggle.IsChecked=false;
             toggle.Checked+=delegate {
-                history.Smart=true;
-                RepairMarks();
-                PersistHistory();
+                if(options==null) toggle.IsChecked=false;
+                else {
+                    history.Smart=true;
+                    RepairMarks();
+                }
                 matchTipTimer.Stop();
                 Find<Border>("MatchTip").Visibility=Visibility.Visible;
                 matchTipTimer.Start();
             };
             toggle.Unchecked+=delegate {
                 history.Smart=false;
-                EndMatching(); PersistHistory();
+                EndMatching();
             };
             matchTipTimer.Tick+=delegate { HideMatchTip(); };
             Btn("CloseMatch").Click+=delegate { HideMatchTip(); };
@@ -153,13 +156,25 @@ namespace QuickGloss {
             row.NotifyMarks();
         }
         void Pair(Passage row,TextMark mark) {
+            if(!history.Smart || options==null) return;
             mark.Match(row.Source,row.Output);
             if(!mark.Complete) MatchKnownPhrase(row,mark);
             if(mark.Complete) return;
             pendingRow=row; pendingMark=mark;
-            if(paused || options.Key.Length==0 || row.Source.Length+row.Output.Length>12000) return;
+            if(paused || row.Source.Length+row.Output.Length>12000) return;
             if(matching==null) matching=new CancellationTokenSource();
             SmartMatch(row,mark,matching.Token);
+        }
+        // Local dictionary alignment is exact and conservative. If the two
+        // sides contain several plausible senses, leave the link to the reader.
+        internal static string DictionaryMatch(Options profile,string phrase,string other) {
+            if(phrase.Length<2 || phrase.Length>100 || other.Length==0) return null;
+            var card=Lexicon.Find(profile,phrase);
+            if(card==null) return null;
+            var senses=card.CustomTerm && !String.IsNullOrWhiteSpace(card.ReadingTerm)?card.ReadingTerm:card.Primary;
+            var candidates=senses.Split(new[]{'；',';','\n','\r'},StringSplitOptions.RemoveEmptyEntries)
+                .Select(s=>s.Trim()).Where(s=>s.Length>=2 && TextMark.Locate(other,s)>=0).Distinct().Take(2).ToArray();
+            return candidates.Length==1?candidates[0]:null;
         }
         // Rapid strokes queue independently. Switching off or leaving the document
         // cancels the queue. Only the specific unchanged mark can receive the result.
@@ -172,6 +187,18 @@ namespace QuickGloss {
                 try {
                     if(token.IsCancellationRequested || row.Output!=old || !row.Marks.Contains(mark) || mark.Complete) return;
                     MatchKnownPhrase(row,mark);
+                    if(!mark.Complete) {
+                        int pos=mark.Start(right),len=mark.Length(right);
+                        if(pos<0 || len<1 || len>a.Length-pos) return;
+                        var local=new Options {Local=options.Local.Copy()};
+                        string phrase=a.Substring(pos,len);
+                        string sense=await Task.Run(()=>DictionaryMatch(local,phrase,b),token);
+                        if(token.IsCancellationRequested || row.Output!=old || !row.Marks.Contains(mark) || mark.Complete ||
+                            mark.Start(right)!=pos || mark.Length(right)!=len || !history.Smart) return;
+                        int hit=TextMark.Locate(b,sense);
+                        if(hit>=0) mark.Put(!right,hit,sense.Length);
+                        else if(paused || !options.Cloud || !options.Ready) return;
+                    }
                     if(!mark.Complete) using(var op=CancellationTokenSource.CreateLinkedTokenSource(token)) {
                         op.CancelAfter(TimeSpan.FromSeconds(25));
                         string answer=(await api.MatchPhrase(options,a,b,mark.Start(right),mark.Length(right),op.Token)).Trim();
@@ -182,8 +209,10 @@ namespace QuickGloss {
                     if(pendingMark==mark) DismissMatch();
                     MarkChanged(row);
                 } finally { aligner.Release(); }
-            } catch(Exception) {
-                // Keep the initial mark. Its link action still permits manual pairing.
+            } catch(Exception e) {
+            if(!token.IsCancellationRequested && PlanAccess.Limited(options,e))
+                Note("订阅额度已用完，智能匹配已暂停。可手动关联两侧选文，或在设置中切换阅读模型。");
+            // Keep the initial mark. Its link action still permits manual pairing.
             }
         }
 

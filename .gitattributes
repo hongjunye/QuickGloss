@@ -1,3 +1,9 @@
 * text=auto eol=lf
 *.cmd text eol=crlf
 *.png binary
+
+# Keep archived builds reproducible. The loader, resource catalog, fixtures
+# and embedded UI depend on byte-for-byte source and notice files.
+/source/** -text whitespace=cr-at-eol
+/README.txt -text whitespace=cr-at-eol
+/ThirdParty.txt -text whitespace=cr-at-eol

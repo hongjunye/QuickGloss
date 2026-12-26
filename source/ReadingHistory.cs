@@ -14,7 +14,9 @@ namespace QuickGloss {
     // Reader preferences are deliberately separate from credentials and documents.
     internal sealed class ReadingHistory {
         public int Limit=5;
-        public bool Smart;
+        // Matching is an explicit opt-in for this reader window. Never
+        // restore consent from an earlier session or a legacy preference.
+        internal bool Smart;
         public List<string> Links=new List<string>();
         internal static ReadingHistory Load(string path) {
             try {
@@ -48,9 +50,8 @@ namespace QuickGloss {
             string temp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
             try {
                 File.WriteAllText(temp,Serializer().Serialize(this),new UTF8Encoding(false));
-                if(File.Exists(path)) File.Replace(temp,path,null);
-                else File.Move(temp,path);
-            } finally {if(File.Exists(temp)) File.Delete(temp);}
+                LocalWrite.Commit(temp,path);
+            } finally {if(File.Exists(temp)) LocalWrite.Retry(()=>File.Delete(temp));}
         }
     }
     internal sealed partial class DocumentReader {
@@ -69,7 +70,7 @@ namespace QuickGloss {
             catch(Exception) { Note("无法保存阅读偏好和最近访问记录。"); }
         }
         void RememberPage() {
-            if(book.ArticleUrl==null || book.Shared || history.Limit==0) return;
+            if(options.Local.Private || book.ArticleUrl==null || book.Shared || history.Limit==0) return;
             try { TextRules.CheckSecrets(book.ArticleUrl.AbsoluteUri,options); }
             catch(Problem) {return;}
             history.Visit(book.ArticleUrl); PersistHistory();

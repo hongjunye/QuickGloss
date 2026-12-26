@@ -1,0 +1,49 @@
+id	split	category	source	target
+F01	format	files	Please attach report.1.pdf to your reply.	report.1.pdf
+F02	format	files	Compare panel.3.png with panel.4.png.	panel.3.png panel.4.png
+F03	format	files	Use draft.010.docx instead of draft.009.docx.	draft.010.docx draft.009.docx
+F04	format	files	The results are in table.v2.5.csv.	table.v2.5.csv
+F05	format	files	Save both input.0.tsv and input.1.tsv.	input.0.tsv input.1.tsv
+F06	format	files	The file called appendix.22.pdf is missing.	appendix.22.pdf
+F07	format	files	We renamed the plot a.5.jpg.	a.5.jpg
+F08	format	files	The image 04.tif is from Monday.	04.tif
+F09	format	files	Open 2024.08.11.pdf in a separate window.	2024.08.11.pdf
+F10	format	files	These images are scan.9.JPG, scan.10.JPG and scan.11.JPG.	scan.9.JPG scan.10.JPG scan.11.JPG
+F11	format	files	I could not read atlas.2.nii.gz.	atlas.2.nii.gz
+F12	format	files	Read the note in session.01.log before closing this window.	session.01.log
+F13	format	files	Do not overwrite export-1.009.JSON.	export-1.009.JSON
+F14	format	files	The figure source was stored in fig.2.SVG.	fig.2.SVG
+F15	format	files	The email lists test_1.4.5.xlsx, test_2.5.6.xlsx and final_10.csv.	test_1.4.5.xlsx test_2.5.6.xlsx final_10.csv
+F16	format	files	Only the first page of data.1.0.pdf was translated.	data.1.0.pdf
+F17	format	files	Use summary.01.txt for the first part and summary.02.txt for the rest.	summary.01.txt summary.02.txt
+F18	format	files	Select File and open x.png.	x.png
+F19	format	files	The latest presentation is slides.q3.2.pptx.	slides.q3.2.pptx
+F20	format	files	No changes were made to index.003.xml.	index.003.xml
+F21	format	files	请打开第一个附件 note.4.pdf。	note.4.pdf
+F22	format	files	图片保存在 image.02.tiff 中。	image.02.tiff
+F23	format	files	请比较表格 data.19.csv 和 data.20.csv。	data.19.csv data.20.csv
+F24	format	files	将 v0.4.2.zip 解压到同一个目录。	v0.4.2.zip
+F25	format	files	请勿删除 07.jpg。	07.jpg
+F26	format	files	把清单另存为 list.10.tsv。	list.10.tsv
+F27	format	files	这个附件名为 test.6.docx。	test.6.docx
+F28	format	files	先读 readme.v1.9.md，再打开 code.3.json。	readme.v1.9.md code.3.json
+F29	format	files	对照图像 plot.1.png、plot.2.png 和 plot.3.png 的区别。	plot.1.png plot.2.png plot.3.png
+F30	format	files	编号是 Fig.3.pdf，不是 Fig.4.pdf。	Fig.3.pdf Fig.4.pdf
+F31	format	files	请把 draft.1.0.pptx 发给审阅人。	draft.1.0.pptx
+F32	format	files	文件 data_1.01.xlsx 只包含第一列。	data_1.01.xlsx
+F33	format	control	The mean score was 3.14, with a standard deviation of 0.08.	-
+F34	format	control	See Fig. 3 and Table 2 for details.	-
+F35	format	control	The dotted line in Fig.2 shows the control group.	-
+F36	format	control	The 95% confidence interval was 0.49–1.01.	-
+F37	format	control	The path was closed for repairs.	-
+F38	format	control	Version 2.3.4 was released today.	-
+F39	format	control	This method was proposed by Lee et al. in 2021.	-
+F40	format	control	The value was lower than 0.05 mg/L.	-
+F41	format	control	The file size is 7.4 MB.	-
+F42	format	control	The average age was 23.9 years.	-
+F43	format	control	这组数据的中位数是3.5。	-
+F44	format	control	版本号为1.2.3。	-
+F45	format	control	参考图4和表5。	-
+F46	format	control	我们对两组分别测量了3次。	-
+F47	format	control	下载后请先打开文件夹。	-
+F48	format	control	这份PDF共有42页。	-

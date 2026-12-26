@@ -1,0 +1,23 @@
+{
+  "frozen": "2026-12-24T04:15:02.889686+00:00",
+  "candidate": {
+    "BenchmarkApp.cs": "4b9cd953669856c0e94c8cf7a3c264b9d09c1eaadc489ab3a407d75ee84053f9",
+    "LocalEngine.cs": "eb45342a9a3d8db742b0d12789e53742ae463c275972efbdd63f920d61e510d5",
+    "Offline.cs": "31d99c7b54bf2c3beef613d911310ef29779aaf5c194f2bfff56f4ce48db29bc"
+  },
+  "baseline": {
+    "BenchmarkApp.cs": "e894da082ca25f3d9b8f96d5c121a54bf38ea8aac4de584fc7c05222259be668",
+    "LocalEngine.cs": "9651c38704a291bbe6a8d394d60dcec4d8f17bb60f09a07240e78d14f916f3ca",
+    "Offline.cs": "d408b70333f26cf92a947e07dd7d2e60b184f0ac8374fd74b9ba8fa465120922"
+  },
+  "devSha": "3cea6a1f80b0aefadc1caeaa2ff43afa07e85a1ec3d9eafec2e15e3324db46d0",
+  "holdoutSha": "2a8189cb91a5396c55d78fc2c0bdb50bb18b4f83679470758370d07e9223a34f",
+  "created": "2026-12-24T04:15:38.978542+00:00",
+  "adopted": "2026-12-24T04:23:01.406901+00:00",
+  "release": {
+    "BenchmarkApp.cs": "a59833c27667555990ad37c9be4ff0cd33996ae13bc2af98faea4be01aca1760",
+    "LocalEngine.cs": "b4ae17a0b09dbfbf92b8c1700f5e2db42247094aada0ac06398e1d568b109908",
+    "Offline.cs": "31d99c7b54bf2c3beef613d911310ef29779aaf5c194f2bfff56f4ce48db29bc",
+    "V140Tests.cs": "a63a08143171ecba8cbc4976fcaf0dbac9a5670185709765fa97eeae22ea0982"
+  }
+}

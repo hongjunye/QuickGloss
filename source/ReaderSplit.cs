@@ -17,6 +17,14 @@ namespace QuickGloss {
 
         void InitSplit() {
             readingArea=Find<Grid>("ReadingArea");
+            SetMetric("FigurePreviewHeight",660.0);
+            SetMetric("TablePreviewHeight",520.0);
+            scroll.SizeChanged+=(s,e)=>{
+                if(e.HeightChanged && e.NewSize.Height>0) {
+                    SetMetric("FigurePreviewHeight",Math.Min(660.0,Math.Max(152.0,Math.Floor(e.NewSize.Height)-82)));
+                    SetMetric("TablePreviewHeight",Math.Min(700.0,Math.Max(150.0,Math.Floor(e.NewSize.Height)-161)));
+                }
+            };
             divider=Find<Thumb>("Divider");
             splitGuide=Find<Border>("SplitGuide");
             splitGuide.RenderTransform=guideOffset;

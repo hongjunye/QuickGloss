@@ -1,0 +1,5 @@
+id	answer_sha256	score	why
+S11	d940754848eec95a34dfccc334c8c865ce75dd4fa5e56bf5ab236ec8ce89b4f1	保留	随访总量不足60人月，保留不良事件仍可能发生。
+S11	352ab2219b9fe4bdb7090e230e8f0db1cee24e2db979505941a5f6aa82ce65cb	保留	随访总量不足60人月，保留不良事件仍可能发生。
+S32	36b98283d1bfd76ffaec4c9e474458234db66462159700933bd9d0fbae1407d3	保留	23名驾驶者的中位年龄为46岁。
+S23	bc56076f023a3f505b0a81b0391d5fc027abb9e49adcc6b5c01c31bd88f9d480	保留	两个亚组的置信区间均包含1，未附加量词。

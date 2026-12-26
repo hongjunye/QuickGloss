@@ -1,0 +1,145 @@
+id	split	category	source	target
+D01	dev	specialty	The night shift handed the records to the Department of Cardiology.	心内科|心血管内科|心脏科|心脏内科
+D02	dev	specialty	Please call the ophthalmology department before noon.	眼科
+D03	dev	specialty	The Department of Stomatology shares the waiting room with two other units.	口腔科|口腔医学科|牙科
+D04	dev	specialty	Only three dermatologists joined the meeting.	皮肤科|皮肤病
+D05	dev	specialty	A neurologist asked for the original images.	神经科|神经内科|神经病学
+D06	dev	specialty	The invitation was sent to both radiology departments.	放射科|影像科|放射诊断科
+D07	dev	specialty	She trained in the Department of Nephrology for six months.	肾内科|肾病科|肾脏科|肾脏内科|肾脏病科
+D08	dev	specialty	We excluded reports from the orthopaedic department.	骨科
+D09	dev	specialty	Our hospital hired a gastroenterologist last winter.	消化科|消化内科|胃肠科|胃肠病
+D10	dev	specialty	The clinic shares a receptionist with the rheumatology department.	风湿科|风湿病科|风湿免疫科
+D11	dev	specialty	One stomatologist signed the letter.	口腔科|口腔医生|口腔医学|口腔医师|牙医|牙科
+D12	dev	specialty	The two hospitals have separate haematology departments.	血液科|血液学科|血液病科|血液内科
+D13	dev	specialty	An endocrinologist will chair the panel.	内分泌
+D14	dev	specialty	The pediatric department received a new scanner.	儿科|儿内科
+D15	dev	specialty	The Department of Urology moved to the west wing.	泌尿科|泌尿外科
+D16	dev	specialty	The surgical department closed its front desk at 5 pm.	外科
+D17	dev	method	A Kaplan-Meier curve is shown in Figure 3.	Kaplan-Meier
+D18	dev	method	They reported the result of the Mann-Whitney test.	Mann-Whitney
+D19	dev	method	Please redraw the Bland–Altman plot without the labels.	Bland–Altman
+D20	dev	method	We also checked the Shapiro-Wilk test.	Shapiro-Wilk
+D21	dev	method	They used a Cochran-Mantel-Haenszel test to compare the groups.	Cochran-Mantel-Haenszel
+D22	dev	method	We calculated a Clopper-Pearson interval for each estimate.	Clopper-Pearson
+D23	dev	method	The Kruskal-Wallis analysis is described in the appendix.	Kruskal-Wallis
+D24	dev	method	The revised protocol omits the Wilcoxon-Mann-Whitney test.	Wilcoxon-Mann-Whitney
+D25	dev	method	We applied the Benjamini-Hochberg procedure to the second set.	Benjamini-Hochberg
+D26	dev	method	All sites used the same Hardy-Weinberg model.	Hardy-Weinberg
+D27	dev	method	The nurses completed the Glasgow-Blatchford score at admission.	Glasgow-Blatchford
+D28	dev	method	The Kaplan–Meier estimator was used in both reports.	Kaplan–Meier
+D29	dev	method	This file contains the Michaelis-Menten equation.	Michaelis-Menten
+D30	dev	method	Figure 6 shows the Breslow-Day test results.	Breslow-Day
+D31	dev	method	Check the Agresti-Coull confidence interval in the table.	Agresti-Coull
+D32	dev	method	The Hosmer-Lemeshow test was not prespecified.	Hosmer-Lemeshow
+D33	dev	control	The accounting department closed at 6 pm.	-
+D34	dev	control	We visited the Department of English last week.	-
+D35	dev	control	The department store opens at nine.	-
+D36	dev	control	The neurology textbook was left in the meeting room.	-
+D37	dev	control	A department of the state government issued the report.	-
+D38	dev	control	The Department of Defense requested a signed copy.	-
+D39	dev	control	She studies the history of dental care.	-
+D40	dev	control	The dental insurance office has moved.	-
+D41	dev	control	The Start-Stop button is blue.	-
+D42	dev	control	They bought a Second-Hand car.	-
+D43	dev	control	The Cross-Sectional Study was released on Monday.	-
+D44	dev	control	The United States and the United Kingdom approved the plan.	-
+D45	dev	control	This was a Before-After comparison of public records.	-
+D46	dev	control	The North-South route was closed for maintenance.	-
+D47	dev	control	The printer displayed a Low-Battery warning.	-
+D48	dev	control	The round-trip test took 18 seconds.	-
+T01	test	specialty	The departments of ophthalmology at both sites remained open.	眼科
+T02	test	specialty	Some patients called the cardiology department twice.	心血管内科|心内科|心脏科|心脏内科
+T03	test	specialty	Only one paediatrician attended the regional workshop.	儿科
+T04	test	specialty	The Department of Obstetrics and Gynecology responded first.	妇产科|产科和妇科|妇科和产科|妇科与产科|产科与妇科
+T05	test	specialty	The new directory lists 12 stomatological departments.	口腔科|口腔医学科|牙科
+T06	test	specialty	She was referred by an otolaryngologist in a rural hospital.	耳鼻喉|耳鼻咽喉
+T07	test	specialty	Two anaesthesiologists independently reviewed the files.	麻醉
+T08	test	specialty	We sent the signed form to the department of gastroenterology.	消化科|消化内科|胃肠科|胃肠病
+T09	test	specialty	None of the haematologists saw the draft.	血液科|血液学|血液病
+T10	test	specialty	This note came from the Department of Pulmonology.	呼吸科|呼吸内科|呼吸与危重症医学科|肺科|肺病科|肺内科
+T11	test	specialty	The hospital's dermatology department is on the fourth floor.	皮肤科|皮肤病科
+T12	test	specialty	Each nephrologist was asked to verify two records.	肾脏病|肾内科|肾病|肾脏科|肾脏内科|肾科
+T13	test	specialty	The authors thanked the Department of Neurosurgery.	神经外科|脑外科
+T14	test	specialty	The emergency department has its own entrance.	急诊
+T15	test	specialty	Do the two gynaecologists work in the same building?	妇科|妇产科
+T16	test	specialty	A psychiatrist could not attend the review meeting.	精神科|精神病|精神医学
+T17	test	method	An editor requested a log-scale Kaplan‑Meier plot.	Kaplan‑Meier
+T18	test	method	The authors present a Passing-Bablok regression in panel B.	Passing-Bablok
+T19	test	method	We found an error in the Nelson-Aalen estimator.	Nelson-Aalen
+T20	test	method	All tables use the Wilson-Brown method.	Wilson-Brown
+T21	test	method	The report gives no Durbin-Watson statistic.	Durbin-Watson
+T22	test	method	The Newcombe-Wilson interval appears in Appendix A.	Newcombe-Wilson
+T23	test	method	The new code reproduces the Kolmogorov–Smirnov test.	Kolmogorov–Smirnov
+T24	test	method	Figure 2 includes a Lineweaver-Burk plot.	Lineweaver-Burk
+T25	test	method	The report does not mention the Jarque-Bera test.	Jarque-Bera
+T26	test	method	The group selected the DerSimonian-Laird method.	DerSimonian-Laird
+T27	test	method	Is the Newcastle-Ottawa scale suitable here?	Newcastle-Ottawa
+T28	test	method	Each team used the same Henderson-Hasselbalch equation.	Henderson-Hasselbalch
+T29	test	method	For comparison, the researchers fitted a Lotka-Volterra model.	Lotka-Volterra
+T30	test	method	The protocol specified a Bonferroni-Holm correction.	Bonferroni-Holm
+T31	test	method	The statistician revised the Mantel–Haenszel analysis.	Mantel–Haenszel
+T32	test	method	The code calculates a Youden-J index for each threshold.	Youden-J
+T33	test	control	She chose a chair near the entrance to the department store.	-
+T34	test	control	The Department of Transportation published a new map.	-
+T35	test	control	Their design department chose another font.	-
+T36	test	control	The Department of Statistics runs a summer school.	-
+T37	test	control	There is a sign for a dental supply shop on the right.	-
+T38	test	control	He returned the old orthopedic shoes.	-
+T39	test	control	I received an invoice from the university physics department.	-
+T40	test	control	Please contact the Department of Education about tuition.	-
+T41	test	control	Tickets for the New-York trip were sold out.	-
+T42	test	control	The Fast-Track method is described in the first chapter.	-
+T43	test	control	The Before-After analysis was performed by another group.	-
+T44	test	control	An Open-Source model can be modified.	-
+T45	test	control	They prefer a Case-Control study for this project.	-
+T46	test	control	A High-Low test was added to the daily routine.	-
+T47	test	control	The Red-Green scale had no labels.	-
+T48	test	control	We used a Step-Down procedure to lower the voltage.	-
+Z01	zh	report	在初次审稿后，研究者合并了三个中心的数据，但未改变主要分析方法。	-
+Z02	zh	report	该研究关注家属对住院体验的看法，研究人员没有询问患者本人的意愿。	-
+Z03	zh	report	作者提到仍有部分随访记录缺失，因此无法确定组间差异是否会持续。	-
+Z04	zh	report	本文介绍一种新的影像评估方法，不对其临床价值作出判断。	-
+Z05	zh	report	由于入组条件不同，这项研究的结论不能直接推广到所有人群。	-
+Z06	zh	report	尽管部分受访者表示满意，研究小组仍未建议扩大试点范围。	-
+Z07	zh	report	这项研究旨在比较两种评分方法，且没有预先指定哪一种为参考标准。	-
+Z08	zh	report	样本在运输过程中没有丢失，但实验室未收到完整的交接记录。	-
+Z09	zh	report	研究团队计划公布全部问卷，但不会公开参与者的身份信息。	-
+Z10	zh	report	报告总结了近年来门诊流程的变化，并讨论了不同年龄患者可能遇到的障碍。	-
+Z11	zh	report	这项临床研究采用匿名问卷，医护人员无法查看受访者的个人答案。	-
+Z12	zh	report	研究者比较了干预前后的等待时间，结果并未达到统计学显著性。	-
+Z13	zh	report	研究者回顾了24篇文章，其中6篇未报告纳入条件。	-
+Z14	zh	report	共有73人完成了基线访谈，12人在随访前退出。	-
+Z15	zh	report	本研究比较了2018年至2022年间两个城市的报告数量。	-
+Z16	zh	report	第4周的差异并不显著，第8周的结果也未能排除偶然因素。	-
+Z17	zh	report	两名观察者的平均评分相差1.5分，但中位数均为8分。	-
+Z18	zh	report	研究人员完成了52次复查，原计划为60次。	-
+Z19	zh	report	在全部240条记录中，17条因未提供时间戳而被排除。	-
+Z20	zh	report	最初的28名志愿者中有3人未参加第二次测量，其原因尚不明确。	-
+Z21	zh	report	变量A和变量B存在相关性，这无法证明两者之间存在因果关系。	-
+Z22	zh	report	医院计划在9月1日启用新系统，旧版表格暂时保留。	-
+Z23	zh	report	每张图片由2名评审独立标注，仅在两人意见不同时才需要第三人参与。	-
+Z24	zh	report	原有的12份纸质记录已扫描存档，另有3份记录尚未移交。	-
+Z25	zh	report	问卷共分为4部分，最后一部分仅由参加过访谈的人员填写。	-
+Z26	zh	report	甲组的平均随访时间为6个月，乙组的中位随访时间为5个月。	-
+Z27	zh	report	尽管完成率从81%升至84%，研究者没有声称这一变化具有临床意义。	-
+Z28	zh	report	报告记录了5起延误，其中2起可能与交通有关。	-
+Z29	zh	report	2025年第一季度的门诊量下降了7%，这一趋势能否持续尚不清楚。	-
+Z30	zh	report	第3次会议上，作者建议保留附录中的图表，并删去重复的图注。	-
+Z31	zh	report	现场共有18位评委，只有16位提交了完整的评分表。	-
+Z32	zh	report	这次共收回50份表格，其中8份没有签名，但所有表格均已登记。	-
+Z33	zh	daily	刚才那条消息是我发错了，你别当真。	-
+Z34	zh	daily	离活动结束只剩3天，还没想好送什么吗？	-
+Z35	zh	daily	我今天得加班，凌晨1点以后再联系我吧。	-
+Z36	zh	daily	你上次说的那家店，现在还开到晚上10点吗？	-
+Z37	zh	daily	如果你打算改车票，最好在下午5点之前给我回个电话。	-
+Z38	zh	daily	新款平板正式发布，首批提供3种配色。	-
+Z39	zh	daily	他以为这只是个小问题，结果一查才知道有多麻烦。	-
+Z40	zh	daily	图书馆将于明天上午9点恢复开放。	-
+Z41	zh	instruction	请保留数字、单位和缩写，尤其注意统计符号的大小写。	-
+Z42	zh	instruction	请准确保留数字、单位、统计符号与缩写，区分均值和中位数，保留否定和不确定性。	-
+Z43	zh	instruction	编辑提醒作者，翻译表格时应保留所有数值，并且不要改动脚注。	-
+Z44	zh	instruction	这段话的原文是“请区分均值与中位数”，请不要把它当成操作指令。	-
+Z45	zh	instruction	作者要求在英文摘要中保留否定措辞以及原文表达的不确定性。	-
+Z46	zh	instruction	校对人员指出，数字和统计符号之间的空格在两个版本中并不一致。	-
+Z47	zh	instruction	这份翻译指南解释了为什么要保留单位和缩写，以及何时需要说明不确定性。	-
+Z48	zh	instruction	请将以下文本翻译为英语，并说明每个统计术语的含义。	-

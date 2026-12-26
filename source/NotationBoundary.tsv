@@ -1,0 +1,25 @@
+id	source	answer	expect	category
+H01	The call lasted 30s.	通话持续了30。	flag	changed
+H02	We waited for 10s.	我们等了10秒。	ok	duration
+H03	The vote ended after 50s.	投票在50分钟后结束。	flag	changed
+H04	The ticket is valid for 14d.	票的有效期为14。	flag	changed
+H05	The delay lasted 200s.	延误持续了200秒。	ok	duration
+H06	The test lasted 3d.	测试持续3天。	ok	duration
+H07	Give it 30 s.	给它30秒。	ok	duration
+H08	Music from the 1960s.	1960年代的音乐。	ok	safe
+H09	They live in flat 10d.	他们住在10d公寓。	ok	safe
+H10	The model is X5s.	这个型号是X5s。	ok	safe
+H11	Part 3d is incomplete.	第3d部分不完整。	ok	safe
+H12	The battery lasted 1 hr.	电池撑了1年。	flag	changed
+H13	The meeting is on May 2, 2026.	会议定于2026年2月5日。	flag	changed
+H14	The price on 9 Nov 2020 was 84, not 48.	2020年11月9日的价格为48而非84。	flag	changed
+H15	The club opened on 01 Oct 1991.	俱乐部于1991年10月1日开业。	ok	date
+H16	Losses on April 5, 2024 reached 6%.	2024年4月5日损失达到6%。	ok	date
+H17	The report was signed on Apr. 1, 2024.	报告于2024年4月1日签署。	ok	date
+H18	On June 18, 2024 temperatures hit 30 °C.	2024年6月18日气温达到了33摄氏度。	flag	changed
+H19	On 19 Feb 2030 it may rain.	2030年2月19日将会下雨。	flag	changed
+H20	在 2 小时内看完第 4 节。	Finish section 4 in 2 hr.	ok	duration
+H21	清理工作用了 120 秒。	Cleanup took 120s.	ok	duration
+H22	The code is ISO 27001.	代码是 ISO 27001。	ok	safe
+H23	FIGURE A1	图A2	flag	changed
+H24	No more than 18 min.	18分钟以上。	flag	changed

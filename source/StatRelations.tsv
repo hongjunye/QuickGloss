@@ -1,0 +1,97 @@
+id	split	category	source	criterion
+D01	development	central	The median wait was 26 days, but the mean was 41 days.	median=26;mean=41
+D02	development	central	Mean age was 37.6 years and median age was 34 years.	mean=37.6;median=34
+D03	development	central	Of 159 visits, the average length was 16 minutes and the median was 12 minutes.	mean=16;median=12
+D04	development	central	The median was 9.0 rather than the reported arithmetic mean of 11.8.	median=9;mean=11.8
+D05	development	central	The geometric mean was 3.7 and the arithmetic mean was 4.8.	geometric=3.7;arithmetic=4.8
+D06	development	central	The mean of 54 observations was 2.9. The corresponding median was 2.3.	mean=2.9;median=2.3
+D07	development	central	The median length of stay fell from 7 days to 4 days, while the mean rose from 9 days to 10 days.	median=7,4;mean=9,10
+D08	development	central	两组的平均随访时间均为24个月，但中位随访时间分别为15个月和17个月。	mean=24;median=15,17
+D09	development	central	中位年龄为48岁，平均年龄为46.5岁。	median=48;mean=46.5
+D10	development	central	表2报告的是中位数11，而非均值14。	median=11;mean=14
+D11	development	spread	The standard deviation was 6.7; the standard error was 0.4.	sd=6.7;se=0.4
+D12	development	spread	The mean score was 15.2 (SD 3.4) and the standard error of the mean was 0.6.	mean=15.2;sd=3.4;se=0.6
+D13	development	spread	Median time to review was 18 days (interquartile range, 11–29 days).	median=18;iqr=11,29
+D14	development	spread	The sample variance was 25 and the standard deviation was 5.	variance=25;sd=5
+D15	development	spread	The 90th percentile was 76 and the 95th percentile was 83.	p90=76;p95=83
+D16	development	spread	随访时长的中位数为16个月，四分位距为9个月。	median=16;iqr=9
+D17	development	spread	样本标准差为3.5，均值的标准误为0.7。	sd=3.5;se=0.7
+D18	development	spread	第25百分位数和第75百分位数分别为6和14。	p25=6;p75=14
+D19	development	interval	The 95% confidence interval was 0.83 to 1.19 and the 95% prediction interval was 0.58 to 1.61.	ci=0.83,1.19;pi=0.58,1.61
+D20	development	interval	The 90% credible interval (1.04–1.37) excluded 1.	cri=1.04,1.37;excluded=1
+D21	development	interval	A confidence interval for the mean is narrower than a prediction interval for a single observation.	ci;pi
+D22	development	interval	The confidence interval included zero, whereas the prediction interval was not available.	ci;pi;included=0;not-available
+D23	development	interval	The lower bound was 0.18, and the upper bound was 0.72.	lower=0.18;upper=0.72
+D24	development	interval	调整后的95%置信区间为0.57至0.94，不包含1。	ci=0.57,0.94;excluded=1
+D25	development	interval	置信区间的下限是−4.8，上限是1.6。	ci;lower=-4.8;upper=1.6
+D26	development	interval	均值的置信区间不能用作单个观测值的预测区间。	ci;pi;negation
+D27	development	effect	The odds ratio was 1.32, while the risk ratio was 1.17.	or=1.32;rr=1.17
+D28	development	effect	The unadjusted hazard ratio was 0.81. The adjusted hazard ratio was 0.92.	raw-hr=0.81;adjusted-hr=0.92
+D29	development	effect	The risk difference was 3.2 percentage points, not 3.2 percent.	rd=3.2;points;negation
+D30	development	effect	The risk increased by 4 percentage points, from 12% to 16%.	increase=4;points;from=12;to=16
+D31	development	effect	The response rate fell to 14%, a decrease of 6 percentage points.	to=14;decrease=6;points
+D32	development	effect	合并比值比为1.41，合并风险比为1.23。	or=1.41;rr=1.23
+D33	development	effect	绝对风险下降了2个百分点，相对风险下降了20%。	absolute=2;relative=20;points
+D34	development	effect	校正前的比值比为0.69，校正后为0.87。	raw-or=0.69;adjusted-or=0.87
+D35	development	inference	There was no evidence of a statistically significant difference (P = 0.21).	non-significant;p=0.21
+D36	development	inference	Failure to show superiority does not establish equivalence.	no-superiority;no-proof-of-equivalence
+D37	development	inference	The association remained significant after adjustment, but the interaction did not.	significant;interaction-negative
+D38	development	inference	Only the primary endpoint met the prespecified threshold of P < 0.01.	only-primary;threshold;p<0.01
+D39	development	inference	Neither the mean nor the median differed significantly between groups.	mean;median;non-significant
+D40	development	inference	未发现统计学差异，不能据此推断两组等效。	non-significant;no-proof-of-equivalence
+D41	development	inference	置信区间未跨过0，但校正后的P值为0.08。	ci;excluded=0;adjusted-p=0.08
+D42	development	inference	样本量不足，尚不能排除小幅增加的可能性。	limited-sample;cannot-rule-out
+D43	development	control	What do you mean by “the middle number”?	meaning
+D44	development	control	The bus crossed the median at the next intersection.	road
+D45	development	control	The engineer described a means of fastening the cover to the base.	mechanism
+D46	development	control	A down payment of 15% does not mean the price fell by 15%.	meaning;negation
+D47	development	control	The weather service issued a low-confidence forecast for Saturday.	forecast
+D48	development	control	按下返回键并不意味着订单已取消。	meaning;negation
+V01	validation	central	The distribution was skewed, with a mean of 28.6 hours and a median of 13 hours.	mean=28.6;median=13
+V02	validation	central	Across clinics, the median number of missed visits was 3 and the mean was 4.2.	median=3;mean=4.2
+V03	validation	central	A typical household spent 84 dollars (median), well below the average of 136 dollars.	median=84;mean=136
+V04	validation	central	Mean and median ages at entry were 62.5 and 65 years, respectively.	mean=62.5;median=65
+V05	validation	central	For the first series, the geometric mean was 1.6, compared with an arithmetic mean of 2.2.	geometric=1.6;arithmetic=2.2
+V06	validation	central	At 12 months, the mean change was −1.5 points and the median change was −2.0 points.	mean=-1.5;median=-2
+V07	validation	central	The report gives a weighted mean of 7.8, not the median of 6.4 shown in the chart.	weighted=7.8;median=6.4
+V08	validation	central	2024年，平均每户每月用水13.8吨，中位数为11吨。	mean=13.8;median=11
+V09	validation	central	受访者收入的中位数从3800元升至4100元，均值则从5600元降至5300元。	median=3800,4100;mean=5600,5300
+V10	validation	central	两次评估之间的平均间隔为32天，中位间隔为21天。	mean=32;median=21
+V11	validation	spread	The estimate was 8.6, with a standard error of 0.9 and a standard deviation of 7.2.	se=0.9;sd=7.2
+V12	validation	spread	The median was 35.4 minutes, with an interquartile range of 24.8 to 47.1 minutes.	median=35.4;iqr=24.8,47.1
+V13	validation	spread	The mean difference was 1.8 points (standard error, 0.3), not a standard deviation of 1.8.	mean=1.8;se=0.3;sd=1.8;negation
+V14	validation	spread	The coefficient of variation was 12%, whereas the standard deviation was 3.6 units.	cv=12;sd=3.6
+V15	validation	spread	For parcels delivered on time, the 10th percentile was 1.1 days and the 90th percentile was 4.9 days.	p10=1.1;p90=4.9
+V16	validation	spread	表中括号内的是标准误0.12，正文给出的标准差是0.84。	se=0.12;sd=0.84
+V17	validation	spread	中位数为8.2，四分位数间距为4.1，极差为17.5。	median=8.2;iqr=4.1;range=17.5
+V18	validation	spread	均值和标准差分别为12.3和2.8，方差为7.84。	mean=12.3;sd=2.8;variance=7.84
+V19	validation	interval	For week 6 the 80% prediction interval was 5–31, while the 80% confidence interval was 13–22.	pi=5,31;ci=13,22
+V20	validation	interval	The posterior median was 0.67 (95% credible interval 0.48 to 0.93).	median=0.67;cri=0.48,0.93
+V21	validation	interval	The pooled estimate was positive, although its confidence interval still crossed 0.	ci;included=0
+V22	validation	interval	The upper limit of the confidence interval was 1.06; its lower limit was 0.79.	upper=1.06;lower=0.79
+V23	validation	interval	The 95% prediction interval for a future result included 1; the corresponding confidence interval did not.	pi;included=1;ci;excluded=1
+V24	validation	interval	95%预测区间为8至23，同一水平的均值置信区间为14至19。	pi=8,23;ci=14,19
+V25	validation	interval	区间的上限为−0.4，下限为−2.7。	upper=-0.4;lower=-2.7
+V26	validation	interval	后验均值为0.54，90%可信区间为0.39至0.68。	mean=0.54;cri=0.39,0.68
+V27	validation	effect	The rate ratio was 0.91 and the absolute rate difference was 2.7 per 1000 person-years.	rate-ratio=0.91;rate-difference=2.7;person-years=1000
+V28	validation	effect	The adjusted odds ratio was 2.06, above the crude odds ratio of 1.74.	adjusted-or=2.06;raw-or=1.74
+V29	validation	effect	Across districts, the figure rose from 31% to 38%, an increase of 7 percentage points.	from=31;to=38;increase=7;points
+V30	validation	effect	The change amounted to a relative reduction of 25% and an absolute reduction of 5 percentage points.	relative=25;absolute=5;points
+V31	validation	effect	The hazard ratio for readmission was 1.14 (95% CI 0.96–1.36), compared with 1.07 before adjustment.	hr=1.14;ci=0.96,1.36;raw-hr=1.07
+V32	validation	effect	与上月相比，按时交付率下降了3个百分点，降至92%。	decrease=3;points;to=92
+V33	validation	effect	校正后的风险比为0.72，而未校正的风险比为0.84。	adjusted-rr=0.72;raw-rr=0.84
+V34	validation	effect	每100人年中的事件数从9.2减少到7.5，绝对差值为1.7。	person-years=100;from=9.2;to=7.5;difference=1.7
+V35	validation	inference	The secondary outcome, unlike the primary outcome, did not reach statistical significance.	non-significant-secondary;significant-primary
+V36	validation	inference	An association cannot be ruled out, but the data provide no support for causation.	cannot-rule-out;no-causation
+V37	validation	inference	The confidence interval excludes a large benefit but does not exclude a small benefit.	ci;excludes-large;allows-small
+V38	validation	inference	Nominal P values were below 0.05; none remained below 0.05 after correction.	nominal;before-below;adjusted-none
+V39	validation	inference	A nonsignificant result does not show that there is no difference.	non-significant;no-proof-of-equality
+V40	validation	inference	交互作用未达到统计学显著性，但不能排除各亚组的效果不同。	non-significant;cannot-rule-out
+V41	validation	inference	只有主要分析支持这一结论，敏感性分析未能证实。	only-primary;not-replicated
+V42	validation	inference	比值比的95%置信区间包含1，结果没有统计学意义。	or;ci;included=1;non-significant
+V43	validation	control	A narrow grass median separated the two lanes.	road
+V44	validation	control	By all means, send the draft when it is ready.	polite
+V45	validation	control	He was mean to his roommate, but he did apologize.	unkind
+V46	validation	control	The memo was shared in confidence with the two editors.	private
+V47	validation	control	Pressing the left and right arrows changes the interval between slides.	timing
+V48	validation	control	这些平均分配的座位不代表每个城市的实际需求。	distributed;negation

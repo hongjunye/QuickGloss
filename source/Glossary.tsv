@@ -1,0 +1,1798 @@
+affinity	亲和力；亲和性；亲缘关系
+binding affinity	结合亲和力
+antibody affinity	抗体亲和力
+high affinity	高亲和力
+affinity maturation	亲和力成熟
+avidity	亲合力
+immune checkpoint inhibitor	免疫检查点抑制剂
+checkpoint blockade	检查点阻断
+binding site	结合位点
+antibody	抗体
+antigen	抗原
+antibody-drug conjugate	抗体偶联药物
+monoclonal antibody	单克隆抗体
+bispecific antibody	双特异性抗体
+neutralizing antibody	中和抗体
+T cell	T 细胞
+B cell	B 细胞
+T-cell engager	T 细胞衔接器
+TCE	T 细胞衔接器
+TCR	T 细胞受体
+CAR-T	嵌合抗原受体 T 细胞
+PD-1	程序性细胞死亡蛋白 1
+PD-L1	程序性死亡配体 1
+IL-6	白细胞介素 6
+TNF-α	肿瘤坏死因子 α
+IFN-γ	干扰素 γ
+HER2	人表皮生长因子受体 2
+EGFR	表皮生长因子受体
+CAT	过氧化氢酶
+MET	MET 原癌基因；肝细胞生长因子受体
+DNA	脱氧核糖核酸
+RNA	核糖核酸
+mRNA	信使 RNA
+tRNA	转运 RNA
+siRNA	小干扰 RNA
+gene expression	基因表达
+gene	基因
+protein	蛋白质
+protein expression	蛋白质表达
+protein binding	蛋白质结合
+receptor	受体
+ligand	配体
+dissociation constant	解离常数
+half-life	半衰期
+binding kinetics	结合动力学
+phosphorylation	磷酸化
+phosphorylate	使磷酸化
+inhibitor	抑制剂
+tumor microenvironment	肿瘤微环境
+cell viability	细胞活力
+apoptosis	细胞凋亡
+signaling pathway	信号通路
+signal transduction	信号转导
+clinical trial	临床试验
+cohort study	队列研究
+case-control study	病例对照研究
+randomized controlled trial	随机对照试验
+adverse event	不良事件
+overall survival	总生存期
+progression-free survival	无进展生存期
+hazard ratio	风险比
+odds ratio	比值比
+confidence interval	置信区间
+statistical significance	统计学显著性
+standard deviation	标准差
+in vitro	体外
+in vivo	体内
+pharmacokinetics	药代动力学
+pharmacodynamics	药效学
+bioavailability	生物利用度
+dose-response relationship	剂量反应关系
+primary endpoint	主要终点
+secondary endpoint	次要终点
+composite endpoint	复合终点
+surrogate endpoint	替代终点
+clinical endpoint	临床终点
+primary outcome	主要结局
+secondary outcome	次要结局
+clinical outcome	临床结局
+outcome measure	结局指标
+patient-reported outcome	患者报告结局
+primary efficacy endpoint	主要疗效终点
+study population	研究人群
+study design	研究设计
+study group	研究组
+control group	对照组
+experimental group	实验组
+treatment group	治疗组
+intervention group	干预组
+placebo group	安慰剂组
+reference group	参照组
+comparison group	比较组
+study arm	研究组
+control arm	对照组
+treatment arm	治疗组
+placebo arm	安慰剂组
+trial arm	试验组
+study cohort	研究队列
+validation cohort	验证队列
+discovery cohort	发现队列
+independent cohort	独立队列
+patient cohort	患者队列
+prospective cohort study	前瞻性队列研究
+retrospective cohort study	回顾性队列研究
+observational study	观察性研究
+prospective study	前瞻性研究
+retrospective study	回顾性研究
+longitudinal study	纵向研究
+cross-sectional study	横断面研究
+population-based study	基于人群的研究
+multicenter study	多中心研究
+multicentre study	多中心研究
+pilot study	预试验
+case report	病例报告
+case series	病例系列
+randomized trial	随机试验
+randomised controlled trial	随机对照试验
+controlled trial	对照试验
+randomized clinical trial	随机临床试验
+double-blind trial	双盲试验
+single-arm trial	单臂试验
+open-label trial	开放标签试验
+placebo-controlled trial	安慰剂对照试验
+noninferiority trial	非劣效性试验
+non-inferiority trial	非劣效性试验
+phase I trial	I 期试验
+phase II trial	II 期试验
+phase III trial	III 期试验
+real-world evidence	真实世界证据
+real-world data	真实世界数据
+clinical practice	临床实践
+standard of care	标准治疗
+treatment effect	治疗效应
+treatment response	治疗应答
+treatment failure	治疗失败
+treatment duration	治疗持续时间
+informed consent	知情同意
+ethics committee	伦理委员会
+inclusion criteria	纳入标准
+exclusion criteria	排除标准
+eligibility criteria	入选标准
+baseline characteristics	基线特征
+baseline value	基线值
+baseline risk	基线风险
+follow-up period	随访期
+follow-up visit	随访访视
+median follow-up	中位随访时间
+loss to follow-up	失访
+lost to follow-up	失访
+random allocation	随机分配
+allocation concealment	分配隐藏
+randomization	随机化
+randomisation	随机化
+stratified randomization	分层随机化
+intention-to-treat analysis	意向性分析
+intention-to-treat population	意向治疗人群
+per-protocol analysis	符合方案分析
+safety population	安全性分析人群
+safety profile	安全性特征
+serious adverse event	严重不良事件
+treatment-related adverse event	治疗相关不良事件
+treatment-emergent adverse event	治疗期间出现的不良事件
+adverse drug reaction	药品不良反应
+adverse reaction	不良反应
+cardiovascular event	心血管事件
+major adverse cardiovascular event	主要不良心血管事件
+event rate	事件发生率
+event-free survival	无事件生存期
+disease-free survival	无病生存期
+relapse-free survival	无复发生存期
+recurrence-free survival	无复发生存期
+median overall survival	中位总生存期
+median progression-free survival	中位无进展生存期
+objective response rate	客观缓解率
+overall response rate	总缓解率
+disease control rate	疾病控制率
+duration of response	缓解持续时间
+time to progression	至疾病进展时间
+complete response	完全缓解
+partial response	部分缓解
+stable disease	疾病稳定
+progressive disease	疾病进展
+disease progression	疾病进展
+pathological complete response	病理完全缓解
+minimal residual disease	微小残留病
+measurable residual disease	可测量残留病
+quality of life	生活质量
+health-related quality of life	健康相关生活质量
+all-cause mortality	全因死亡率
+cause-specific mortality	特定死因死亡率
+mortality rate	死亡率
+incidence rate	发病率
+cumulative incidence	累积发生率
+disease burden	疾病负担
+risk factor	危险因素
+protective factor	保护因素
+prognostic factor	预后因素
+predictive biomarker	预测性生物标志物
+prognostic biomarker	预后生物标志物
+diagnostic accuracy	诊断准确性
+positive predictive value	阳性预测值
+negative predictive value	阴性预测值
+false positive	假阳性
+false negative	假阴性
+true positive	真阳性
+true negative	真阴性
+false positive rate	假阳性率
+false negative rate	假阴性率
+area under the curve	曲线下面积
+receiver operating characteristic curve	受试者工作特征曲线
+systematic review	系统综述
+scoping review	范围综述
+literature review	文献综述
+meta-analysis	荟萃分析
+network meta-analysis	网状荟萃分析
+pooled analysis	合并分析
+pooled estimate	合并估计值
+subgroup analysis	亚组分析
+sensitivity analysis	敏感性分析
+interim analysis	期中分析
+post hoc analysis	事后分析
+exploratory analysis	探索性分析
+multivariate analysis	多变量分析
+multivariable analysis	多变量分析
+univariate analysis	单变量分析
+statistical analysis	统计分析
+sample size	样本量
+statistical power	统计功效
+effect size	效应量
+effect estimate	效应估计值
+point estimate	点估计值
+adjusted estimate	校正后估计值
+standard error	标准误
+standard error of the mean	均值标准误
+interquartile range	四分位距
+arithmetic mean	算术平均值
+geometric mean	几何平均值
+weighted mean	加权平均值
+mean difference	均值差
+standardized mean difference	标准化均值差
+relative risk	相对风险
+risk ratio	相对风险
+risk difference	风险差
+relative risk reduction	相对风险降低
+absolute risk reduction	绝对风险降低
+adjusted hazard ratio	校正后风险比
+adjusted odds ratio	校正后比值比
+likelihood ratio	似然比
+p-value	P 值
+null hypothesis	零假设
+alternative hypothesis	备择假设
+significance level	显著性水平
+statistically significant	具有统计学显著性
+statistically significant difference	有统计学意义的差异
+statistically significant association	有统计学意义的关联
+correlation coefficient	相关系数
+correlation analysis	相关分析
+linear regression	线性回归
+logistic regression	逻辑回归
+regression coefficient	回归系数
+regression model	回归模型
+Cox proportional hazards model	Cox 比例风险模型
+survival analysis	生存分析
+survival curve	生存曲线
+Kaplan-Meier curve	Kaplan-Meier 曲线
+log-rank test	对数秩检验
+competing risk	竞争风险
+proportional hazards assumption	比例风险假设
+normal distribution	正态分布
+confidence limit	置信限
+credible interval	可信区间
+prediction interval	预测区间
+random effects model	随机效应模型
+fixed effects model	固定效应模型
+multiple comparisons	多重比较
+multiple testing	多重检验
+false discovery rate	错误发现率
+missing data	缺失数据
+missing value	缺失值
+multiple imputation	多重插补
+selection bias	选择偏倚
+publication bias	发表偏倚
+recall bias	回忆偏倚
+measurement error	测量误差
+confounding factor	混杂因素
+residual confounding	残余混杂
+potential confounder	潜在混杂因素
+causal relationship	因果关系
+causal inference	因果推断
+propensity score	倾向评分
+propensity score matching	倾向评分匹配
+external validation	外部验证
+internal validation	内部验证
+training set	训练集
+validation set	验证集
+test set	测试集
+raw data	原始数据
+data availability	数据可用性
+supplementary material	补充材料
+supplementary table	补充表
+supplementary figure	补充图
+figure legend	图注
+error bar	误差线
+scale bar	比例尺
+conflict of interest	利益冲突
+peer review	同行评审
+study limitation	研究局限性
+RCT	随机对照试验
+CI	置信区间
+ORR	客观缓解率
+PFS	无进展生存期
+DFS	无病生存期
+DOR	缓解持续时间
+SAE	严重不良事件
+IQR	四分位距
+FDR	错误发现率
+ROC	受试者工作特征
+AUC	曲线下面积
+BMI	体质指数
+ICU	重症监护病房
+EHR	电子健康记录
+immune system	免疫系统
+immune response	免疫应答
+immune cell	免疫细胞
+immune checkpoint	免疫检查点
+immune tolerance	免疫耐受
+immune escape	免疫逃逸
+immune evasion	免疫逃逸
+immune surveillance	免疫监视
+immune complex	免疫复合物
+immunotherapy	免疫治疗
+immunogenicity	免疫原性
+immunosuppression	免疫抑制
+immunoglobulin	免疫球蛋白
+autoantibody	自身抗体
+autoantigen	自身抗原
+autoimmune disease	自身免疫性疾病
+adaptive immunity	适应性免疫
+innate immunity	固有免疫
+humoral immunity	体液免疫
+cellular immunity	细胞免疫
+antigen presentation	抗原呈递
+antigen-presenting cell	抗原呈递细胞
+antigen binding	抗原结合
+antigen-binding site	抗原结合位点
+antigen-binding fragment	抗原结合片段
+antigen specificity	抗原特异性
+antibody response	抗体应答
+antibody titer	抗体滴度
+antibody repertoire	抗体库
+antibody specificity	抗体特异性
+antibody binding	抗体结合
+antibody-dependent cellular cytotoxicity	抗体依赖的细胞介导的细胞毒作用
+complement-dependent cytotoxicity	补体依赖的细胞毒作用
+polyclonal antibody	多克隆抗体
+humanized antibody	人源化抗体
+therapeutic antibody	治疗性抗体
+single-domain antibody	单域抗体
+heavy chain	重链
+light chain	轻链
+variable region	可变区
+constant region	恒定区
+complementarity-determining region	互补决定区
+epitope	表位
+paratope	抗原结合部位
+cross-reactivity	交叉反应性
+binding specificity	结合特异性
+binding capacity	结合能力
+binding constant	结合常数
+equilibrium dissociation constant	平衡解离常数
+association rate	结合速率
+dissociation rate	解离速率
+receptor binding	受体结合
+receptor occupancy	受体占有率
+ligand binding	配体结合
+ligand-binding domain	配体结合域
+protein-protein interaction	蛋白质相互作用
+molecular interaction	分子相互作用
+major histocompatibility complex	主要组织相容性复合体
+human leukocyte antigen	人白细胞抗原
+T cell receptor	T 细胞受体
+T-cell receptor	T 细胞受体
+B cell receptor	B 细胞受体
+chimeric antigen receptor	嵌合抗原受体
+T lymphocyte	T 淋巴细胞
+B lymphocyte	B 淋巴细胞
+T-cell activation	T 细胞活化
+T cell activation	T 细胞活化
+T cell exhaustion	T 细胞耗竭
+effector T cell	效应 T 细胞
+regulatory T cell	调节性 T 细胞
+memory T cell	记忆 T 细胞
+helper T cell	辅助性 T 细胞
+cytotoxic T cell	细胞毒性 T 细胞
+tumor-infiltrating lymphocyte	肿瘤浸润淋巴细胞
+natural killer cell	自然杀伤细胞
+dendritic cell	树突状细胞
+plasma cell	浆细胞
+mast cell	肥大细胞
+macrophage	巨噬细胞
+tumor-associated macrophage	肿瘤相关巨噬细胞
+lymphocyte	淋巴细胞
+monocyte	单核细胞
+neutrophil	中性粒细胞
+eosinophil	嗜酸性粒细胞
+basophil	嗜碱性粒细胞
+leukocyte	白细胞
+erythrocyte	红细胞
+platelet	血小板
+bone marrow	骨髓
+peripheral blood	外周血
+peripheral blood mononuclear cell	外周血单个核细胞
+hematopoietic stem cell	造血干细胞
+lymph node	淋巴结
+lymphoid tissue	淋巴组织
+germinal center	生发中心
+cytokine	细胞因子
+chemokine	趋化因子
+interleukin	白细胞介素
+interferon	干扰素
+tumor necrosis factor	肿瘤坏死因子
+cytokine release syndrome	细胞因子释放综合征
+inflammatory response	炎症反应
+chronic inflammation	慢性炎症
+systemic inflammation	全身性炎症
+immune-related adverse event	免疫相关不良事件
+stromal cell	基质细胞
+epithelial cell	上皮细胞
+endothelial cell	内皮细胞
+cancer cell	癌细胞
+tumor cell	肿瘤细胞
+tumour microenvironment	肿瘤微环境
+tumor growth	肿瘤生长
+tumor progression	肿瘤进展
+tumor burden	肿瘤负荷
+tumor volume	肿瘤体积
+tumor heterogeneity	肿瘤异质性
+tumor suppressor	抑癌因子
+tumor suppressor gene	抑癌基因
+oncogene	癌基因
+metastasis	转移
+distant metastasis	远处转移
+solid tumor	实体瘤
+malignant tumor	恶性肿瘤
+hematologic malignancy	血液系统恶性肿瘤
+cancer immunotherapy	肿瘤免疫治疗
+breast cancer	乳腺癌
+lung cancer	肺癌
+non-small cell lung cancer	非小细胞肺癌
+small cell lung cancer	小细胞肺癌
+colorectal cancer	结直肠癌
+pancreatic cancer	胰腺癌
+gastric cancer	胃癌
+prostate cancer	前列腺癌
+ovarian cancer	卵巢癌
+hepatocellular carcinoma	肝细胞癌
+renal cell carcinoma	肾细胞癌
+squamous cell carcinoma	鳞状细胞癌
+adenocarcinoma	腺癌
+melanoma	黑色素瘤
+multiple myeloma	多发性骨髓瘤
+acute myeloid leukemia	急性髓系白血病
+acute lymphoblastic leukemia	急性淋巴细胞白血病
+diffuse large B-cell lymphoma	弥漫大 B 细胞淋巴瘤
+targeted therapy	靶向治疗
+combination therapy	联合治疗
+adjuvant therapy	辅助治疗
+neoadjuvant therapy	新辅助治疗
+first-line therapy	一线治疗
+maintenance therapy	维持治疗
+treatment regimen	治疗方案
+drug resistance	耐药性
+acquired resistance	获得性耐药
+treatment-naive	既往未经治疗的
+tumor mutational burden	肿瘤突变负荷
+circulating tumor DNA	循环肿瘤 DNA
+circulating tumor cell	循环肿瘤细胞
+cell-free DNA	游离 DNA
+liquid biopsy	液体活检
+histopathology	组织病理学
+immunohistochemistry	免疫组织化学
+MHC	主要组织相容性复合体
+HLA	人白细胞抗原
+ADCC	抗体依赖的细胞介导的细胞毒作用
+PBMC	外周血单个核细胞
+Treg	调节性 T 细胞
+IgG	免疫球蛋白 G
+IgA	免疫球蛋白 A
+IgM	免疫球蛋白 M
+IgE	免疫球蛋白 E
+NSCLC	非小细胞肺癌
+SCLC	小细胞肺癌
+DLBCL	弥漫大 B 细胞淋巴瘤
+TMB	肿瘤突变负荷
+ctDNA	循环肿瘤 DNA
+cfDNA	游离 DNA
+IHC	免疫组织化学
+PD-L2	程序性死亡配体 2
+CTLA-4	细胞毒性 T 淋巴细胞相关蛋白 4
+VEGF	血管内皮生长因子
+VEGFR	血管内皮生长因子受体
+TGF-β	转化生长因子 β
+TNF	肿瘤坏死因子
+CD4+ T cell	CD4⁺ T 细胞
+CD8+ T cell	CD8⁺ T 细胞
+NK cell	自然杀伤细胞
+CAR T cell	嵌合抗原受体 T 细胞
+cell membrane	细胞膜
+plasma membrane	质膜
+cell surface	细胞表面
+cell nucleus	细胞核
+nuclear membrane	核膜
+cytoplasm	细胞质
+cytoskeleton	细胞骨架
+cell junction	细胞连接
+tight junction	紧密连接
+extracellular matrix	细胞外基质
+extracellular vesicle	细胞外囊泡
+exosome	外泌体
+mitochondrion	线粒体
+mitochondrial function	线粒体功能
+endoplasmic reticulum	内质网
+Golgi apparatus	高尔基体
+lysosome	溶酶体
+endosome	内体
+ribosome	核糖体
+organelle	细胞器
+cell cycle	细胞周期
+cell division	细胞分裂
+cell growth	细胞生长
+cell proliferation	细胞增殖
+cell migration	细胞迁移
+cell adhesion	细胞黏附
+cell differentiation	细胞分化
+cell death	细胞死亡
+programmed cell death	程序性细胞死亡
+cell signaling	细胞信号传导
+cellular senescence	细胞衰老
+cellular metabolism	细胞代谢
+cell type	细胞类型
+cell line	细胞系
+stem cell	干细胞
+progenitor cell	祖细胞
+fibroblast	成纤维细胞
+neuron	神经元
+axon	轴突
+dendrite	树突
+synapse	突触
+synaptic plasticity	突触可塑性
+glial cell	神经胶质细胞
+astrocyte	星形胶质细胞
+microglia	小胶质细胞
+neurotransmitter	神经递质
+action potential	动作电位
+membrane potential	膜电位
+ion channel	离子通道
+blood-brain barrier	血脑屏障
+central nervous system	中枢神经系统
+peripheral nervous system	周围神经系统
+cerebral cortex	大脑皮层
+hippocampus	海马
+spinal cord	脊髓
+neurodegeneration	神经退行性变
+cognitive function	认知功能
+cognitive impairment	认知障碍
+Alzheimer's disease	阿尔茨海默病
+Parkinson's disease	帕金森病
+multiple sclerosis	多发性硬化
+ischemic stroke	缺血性卒中
+cardiovascular disease	心血管疾病
+heart failure	心力衰竭
+myocardial infarction	心肌梗死
+atrial fibrillation	心房颤动
+coronary artery disease	冠状动脉疾病
+blood pressure	血压
+systolic blood pressure	收缩压
+diastolic blood pressure	舒张压
+heart rate	心率
+cardiac output	心输出量
+ejection fraction	射血分数
+blood vessel	血管
+blood flow	血流
+oxygen saturation	血氧饱和度
+chronic kidney disease	慢性肾脏病
+acute kidney injury	急性肾损伤
+glomerular filtration rate	肾小球滤过率
+renal function	肾功能
+liver function	肝功能
+liver fibrosis	肝纤维化
+liver cirrhosis	肝硬化
+type 1 diabetes	1 型糖尿病
+type 2 diabetes	2 型糖尿病
+diabetes mellitus	糖尿病
+insulin resistance	胰岛素抵抗
+blood glucose	血糖
+glycated hemoglobin	糖化血红蛋白
+body mass index	体质指数
+metabolic syndrome	代谢综合征
+lipid metabolism	脂质代谢
+fatty acid	脂肪酸
+oxidative stress	氧化应激
+reactive oxygen species	活性氧
+autophagy	自噬
+necrosis	坏死
+ferroptosis	铁死亡
+pyroptosis	细胞焦亡
+angiogenesis	血管生成
+homeostasis	稳态
+metabolic pathway	代谢通路
+biological process	生物过程
+molecular function	分子功能
+molecular mechanism	分子机制
+molecular weight	分子量
+molecular target	分子靶点
+small molecule	小分子
+drug target	药物靶点
+mechanism of action	作用机制
+active metabolite	活性代谢物
+drug interaction	药物相互作用
+drug-drug interaction	药物相互作用
+drug exposure	药物暴露
+drug delivery	药物递送
+drug concentration	药物浓度
+plasma concentration	血浆浓度
+peak plasma concentration	血浆峰浓度
+serum concentration	血清浓度
+elimination half-life	消除半衰期
+volume of distribution	分布容积
+plasma protein binding	血浆蛋白结合
+therapeutic window	治疗窗
+dose response	剂量反应
+dose-dependent	剂量依赖性
+concentration-dependent	浓度依赖性
+dose-limiting toxicity	剂量限制性毒性
+dose intensity	剂量强度
+bioequivalence	生物等效性
+pharmacokinetic parameter	药代动力学参数
+active ingredient	活性成分
+receptor agonist	受体激动剂
+receptor antagonist	受体拮抗剂
+enzyme inhibitor	酶抑制剂
+enzyme activity	酶活性
+protein kinase	蛋白激酶
+tyrosine kinase	酪氨酸激酶
+tyrosine kinase inhibitor	酪氨酸激酶抑制剂
+growth factor	生长因子
+growth factor receptor	生长因子受体
+transcription factor	转录因子
+nuclear receptor	核受体
+surface receptor	表面受体
+cell surface receptor	细胞表面受体
+transmembrane domain	跨膜结构域
+protein domain	蛋白质结构域
+protein complex	蛋白质复合物
+protein structure	蛋白质结构
+protein folding	蛋白质折叠
+protein stability	蛋白质稳定性
+protein degradation	蛋白质降解
+protein synthesis	蛋白质合成
+protein level	蛋白质水平
+expression level	表达水平
+expression profile	表达谱
+gene regulation	基因调控
+gene transcription	基因转录
+gene mutation	基因突变
+gene signature	基因特征
+genetic variation	遗传变异
+genetic variant	遗传变异
+genetic association	遗传关联
+genetic predisposition	遗传易感性
+genetic risk	遗传风险
+single nucleotide polymorphism	单核苷酸多态性
+single-nucleotide variant	单核苷酸变异
+copy number variation	拷贝数变异
+copy number	拷贝数
+missense mutation	错义突变
+somatic mutation	体细胞突变
+germline mutation	胚系突变
+allele frequency	等位基因频率
+genotype	基因型
+phenotype	表型
+chromosome	染色体
+chromatin	染色质
+genome	基因组
+transcriptome	转录组
+proteome	蛋白质组
+metabolome	代谢组
+epigenetics	表观遗传学
+genomics	基因组学
+transcriptomics	转录组学
+proteomics	蛋白质组学
+metabolomics	代谢组学
+nucleic acid	核酸
+amino acid	氨基酸
+ribonucleic acid	核糖核酸
+deoxyribonucleic acid	脱氧核糖核酸
+messenger RNA	信使 RNA
+non-coding RNA	非编码 RNA
+DNA damage	DNA 损伤
+DNA repair	DNA 修复
+DNA methylation	DNA 甲基化
+post-translational modification	翻译后修饰
+protein phosphorylation	蛋白质磷酸化
+ubiquitination	泛素化
+acetylation	乙酰化
+methylation	甲基化
+glycosylation	糖基化
+upregulation	上调
+downregulation	下调
+overexpression	过表达
+differential expression	差异表达
+differentially expressed gene	差异表达基因
+pathway analysis	通路分析
+functional enrichment	功能富集
+biological activity	生物活性
+binding energy	结合能
+crystal structure	晶体结构
+spatial distribution	空间分布
+molecular imaging	分子影像
+magnetic resonance imaging	磁共振成像
+computed tomography	计算机断层扫描
+positron emission tomography	正电子发射断层成像
+electrocardiogram	心电图
+electroencephalogram	脑电图
+red blood cell	红细胞
+white blood cell	白细胞
+blood cell count	血细胞计数
+blood sample	血液样本
+tissue sample	组织样本
+healthy control	健康对照
+healthy volunteer	健康志愿者
+electronic health record	电子健康记录
+intensive care unit	重症监护病房
+hospital stay	住院时间
+clinical significance	临床意义
+clinical benefit	临床获益
+clinical efficacy	临床疗效
+patient safety	患者安全
+primary care	初级医疗保健
+public health	公共卫生
+evidence-based medicine	循证医学
+epidemiology	流行病学
+comorbidity	合并症
+differential diagnosis	鉴别诊断
+disease severity	疾病严重程度
+disease activity	疾病活动度
+disease recurrence	疾病复发
+acute inflammation	急性炎症
+rheumatoid arthritis	类风湿关节炎
+systemic lupus erythematosus	系统性红斑狼疮
+inflammatory bowel disease	炎症性肠病
+ulcerative colitis	溃疡性结肠炎
+Crohn's disease	克罗恩病
+chronic obstructive pulmonary disease	慢性阻塞性肺疾病
+SNP	单核苷酸多态性
+SNV	单核苷酸变异
+CNV	拷贝数变异
+GWAS	全基因组关联研究
+CNS	中枢神经系统
+MRI	磁共振成像
+ECG	心电图
+EEG	脑电图
+COPD	慢性阻塞性肺疾病
+HbA1c	糖化血红蛋白
+# 1.40 · 常用临床研究、药学、统计与文献用语
+drug discovery	药物发现
+drug development	药物开发
+clinical development	临床开发
+drug research and development	药物研发
+drug repurposing	药物再利用
+drug repositioning	药物再定位
+drug safety	用药安全
+drug utilization	药物使用
+drug metabolism	药物代谢
+drug class	药物类别
+therapeutic class	治疗类别
+therapeutic index	治疗指数
+therapeutic effect	治疗效果
+therapeutic benefit	治疗获益
+benefit-risk assessment	获益与风险评估
+benefit-risk balance	获益与风险平衡
+risk-benefit ratio	风险获益比
+pharmacovigilance	药物警戒
+pharmacoepidemiology	药物流行病学
+pharmacoeconomics	药物经济学
+pharmacogenomics	药物基因组学
+pharmacogenetics	药物遗传学
+pharmacokinetic profile	药代动力学特征
+steady-state concentration	稳态浓度
+systemic exposure	全身暴露
+renal clearance	肾清除率
+generic drug	仿制药
+reference product	参比制剂
+biosimilar	生物类似药
+innovative drug	创新药
+orphan drug	孤儿药
+investigational medicinal product	试验用药品
+investigational new drug	研究性新药
+new drug application	新药上市申请
+marketing authorization	上市许可
+marketing authorisation	上市许可
+marketing authorization holder	上市许可持有人
+accelerated approval	加速批准
+conditional approval	附条件批准
+breakthrough therapy designation	突破性疗法认定
+priority review	优先审评
+supplemental application	补充申请
+postmarketing surveillance	上市后监测
+post-marketing surveillance	上市后监测
+post-authorization safety study	上市后安全性研究
+patient information leaflet	患者用药说明书
+medication adherence	用药依从性
+treatment adherence	治疗依从性
+treatment discontinuation	治疗中止
+concomitant medication	合并用药
+prior therapy	既往治疗
+subsequent therapy	后续治疗
+second-line therapy	二线治疗
+salvage therapy	挽救性治疗
+best supportive care	最佳支持治疗
+unmet medical need	未满足的医疗需求
+health technology assessment	卫生技术评估
+quality-adjusted life year	质量调整生命年
+disability-adjusted life year	伤残调整寿命年
+incremental cost-effectiveness ratio	增量成本效果比
+cost-effectiveness analysis	成本效果分析
+cost-utility analysis	成本效用分析
+burden of disease	疾病负担
+healthcare resource utilization	医疗资源利用
+out-of-pocket cost	自付费用
+health equity	健康公平
+access to care	医疗服务可及性
+clinical practice guideline	临床实践指南
+consensus statement	共识声明
+shared decision making	共同决策
+shared decision-making	共同决策
+diagnostic performance	诊断效能
+diagnostic test	诊断试验
+reference standard	参考标准
+gold standard	金标准
+pretest probability	验前概率
+posttest probability	验后概率
+positive likelihood ratio	阳性似然比
+negative likelihood ratio	阴性似然比
+interobserver agreement	观察者间一致性
+interrater reliability	评定者间信度
+test-retest reliability	重测信度
+internal consistency	内部一致性
+minimal clinically important difference	最小临床重要差异
+clinically meaningful difference	具有临床意义的差异
+clinical relevance	临床相关性
+statistical inference	统计推断
+interval estimate	区间估计值
+upper confidence limit	置信上限
+lower confidence limit	置信下限
+confidence band	置信带
+confidence level	置信水平
+pooled standard deviation	合并标准差
+weighted mean difference	加权均数差
+geometric mean ratio	几何均值比
+median difference	中位数差异
+weighted average	加权平均值
+median survival	中位生存期
+median duration of response	中位缓解持续时间
+time to event	至事件发生时间
+time to response	至缓解时间
+disease-specific survival	疾病特异性生存期
+cancer-specific survival	肿瘤特异性生存期
+relative survival	相对生存率
+survival probability	生存概率
+incidence density	发病密度
+incidence rate ratio	发生率比
+prevalence ratio	患病率比
+absolute risk difference	绝对风险差
+attributable risk	归因危险度
+cause-specific hazard	原因别风险率
+number needed to treat	需治人数
+number needed to harm	伤害一人需治疗的人数
+person-year	人年
+person-time	人时
+duration of follow-up	随访时间
+observational period	观察期
+observation period	观察期
+observation time	观察时间
+study period	研究期
+censoring	删失
+right censoring	右删失
+immortal time bias	不死时间偏倚
+lead-time bias	领先时间偏倚
+information bias	信息偏倚
+reporting bias	报告偏倚
+attrition bias	失访偏倚
+confounding by indication	适应证混杂
+unmeasured confounding	未测量混杂
+effect modification	效应修饰
+causal effect	因果效应
+reverse causality	反向因果关系
+exposure-response relationship	暴露反应关系
+statistical model	统计模型
+mixed-effects model	混合效应模型
+fixed-effect model	固定效应模型
+random-effects model	随机效应模型
+time-dependent covariate	时变协变量
+prognostic marker	预后标志物
+linear mixed model	线性混合模型
+generalized linear model	广义线性模型
+Bayesian analysis	贝叶斯分析
+prior distribution	先验分布
+posterior distribution	后验分布
+posterior probability	后验概率
+maximum likelihood estimation	极大似然估计
+least squares	最小二乘法
+coefficient of variation	变异系数
+coefficient of determination	决定系数
+intraclass correlation coefficient	组内相关系数
+mean squared error	均方误差
+mean absolute error	平均绝对误差
+root mean squared error	均方根误差
+family-wise error rate	家族错误率
+type I error	第一类错误
+type II error	第二类错误
+multiplicity adjustment	多重性调整
+Bonferroni correction	邦费罗尼校正
+two-sided test	双侧检验
+one-sided test	单侧检验
+noninferiority margin	非劣效界值
+non-inferiority margin	非劣效界值
+equivalence margin	等效界值
+sample size calculation	样本量计算
+sensitivity analyses	敏感性分析
+prespecified subgroup	预设亚组
+confirmatory analysis	验证性分析
+final analysis	最终分析
+complete case analysis	完整病例分析
+inverse probability weighting	逆概率加权
+target trial emulation	目标试验模拟
+data extraction	数据提取
+data availability statement	数据可用性声明
+data sharing statement	数据共享声明
+competing interests	利益冲突
+funding source	资助来源
+author contributions	作者贡献
+corresponding author	通信作者
+first author	第一作者
+supplementary appendix	补充附录
+supplementary methods	补充方法
+figure caption	图注
+table caption	表题
+table footnote	表下注
+graphical abstract	图文摘要
+plain language summary	通俗摘要
+research article	研究论文
+review article	综述文章
+case study	案例研究
+trial registration	试验注册
+trial registry	试验注册平台
+clinical trial registry	临床试验注册平台
+trial protocol	试验方案
+study protocol	研究方案
+protocol deviation	方案偏离
+statistical analysis plan	统计分析计划
+institutional review board	机构审查委员会
+independent ethics committee	独立伦理委员会
+ethics approval	伦理批准
+written informed consent	书面知情同意
+data monitoring committee	数据监查委员会
+principal investigator	主要研究者
+participant flow	受试者流程
+allocation ratio	分配比例
+group allocation	分组
+treatment allocation	治疗分配
+treatment assignment	治疗分组
+patient population	患者人群
+treatment-naive patient	初治患者
+treatment-naïve patient	初治患者
+patient subgroup	患者亚组
+active comparator	活性对照
+historical control	历史对照
+parallel-group trial	平行组试验
+crossover trial	交叉试验
+single-blind trial	单盲试验
+randomised clinical trial	随机临床试验
+pragmatic trial	实用性试验
+superiority trial	优效性试验
+equivalence trial	等效性试验
+nested case-control study	巢式病例对照研究
+case-cohort study	病例队列研究
+real-world study	真实世界研究
+registry-based study	基于登记数据的研究
+retrospective cohort	回顾性队列
+prospective cohort	前瞻性队列
+secondary efficacy endpoint	次要疗效终点
+safety endpoint	安全性终点
+exploratory endpoint	探索性终点
+clinical outcome assessment	临床结局评估
+health outcome	健康结局
+hospital length of stay	住院时长
+hospital readmission	再次入院
+all-cause hospitalization	全因住院
+in-hospital mortality	院内死亡率
+cardiovascular mortality	心血管死亡率
+treatment-related mortality	治疗相关死亡率
+clinical remission	临床缓解
+symptom severity	症状严重程度
+objective response	客观缓解
+durable response	持久缓解
+disease control	疾病控制
+complete remission	完全缓解
+partial remission	部分缓解
+tumour burden	肿瘤负荷
+solid tumour	实体瘤
+advanced cancer	晚期癌症
+metastatic cancer	转移性癌症
+companion diagnostic	伴随诊断
+molecular diagnosis	分子诊断
+haematological malignancy	血液系统恶性肿瘤
+immunotherapy efficacy	免疫治疗疗效
+immune checkpoint blockade	免疫检查点阻断
+CAR-T cell therapy	CAR-T 细胞疗法
+CAR T-cell therapy	CAR-T 细胞疗法
+CAR T cell therapy	CAR-T 细胞疗法
+chimeric antigen receptor T-cell therapy	嵌合抗原受体 T 细胞疗法
+antibody binding affinity	抗体结合亲和力
+antigen binding site	抗原结合位点
+humoral immune response	体液免疫应答
+cellular immune response	细胞免疫应答
+lipid nanoparticle	脂质纳米颗粒
+mRNA vaccine	mRNA 疫苗
+serum creatinine	血清肌酐
+estimated glomerular filtration rate	估算肾小球滤过率
+kidney function	肾功能
+hemoglobin concentration	血红蛋白浓度
+haemoglobin concentration	血红蛋白浓度
+fasting blood glucose	空腹血糖
+body surface area	体表面积
+low-density lipoprotein cholesterol	低密度脂蛋白胆固醇
+high-density lipoprotein cholesterol	高密度脂蛋白胆固醇
+glycated haemoglobin	糖化血红蛋白
+primary care physician	基层医生
+electronic medical record	电子病历
+administrative claims data	行政理赔数据
+de-identified data	去标识化数据
+individual participant data	受试者个体数据
+patient-level data	患者层面数据
+aggregate data	汇总数据
+record linkage	记录关联
+data completeness	数据完整性
+data quality	数据质量
+data cutoff	数据截止时间
+data cut-off	数据截止时间
+calendar year	日历年
+index date	索引日期
+baseline visit	基线访视
+outpatient visit	门诊就诊
+emergency department visit	急诊就诊
+length of stay	住院时长
+health insurance	医疗保险
+population health	人群健康
+life expectancy	预期寿命
+risk of bias	偏倚风险
+certainty of evidence	证据确定性
+quality of evidence	证据质量
+evidence synthesis	证据综合
+search strategy	检索策略
+search term	检索词
+individual study	单项研究
+forest plot	森林图
+funnel plot	漏斗图
+risk table	风险表
+error bars	误差线
+dashed line	虚线
+solid line	实线
+dotted line	点线
+open circle	空心圆
+filled circle	实心圆
+hollow circle	空心圆
+solid circle	实心圆
+y-axis	纵轴
+x-axis	横轴
+# Clinical procedures. Project terminology, see Resources.md.
+laparotomy	开腹术
+laparoscopy	腹腔镜检查
+diagnostic laparoscopy	诊断性腹腔镜检查
+exploratory laparotomy	剖腹探查术
+laparoscopic surgery	腹腔镜手术
+gastrotomy	胃切开术
+gastrectomy	胃切除术
+partial gastrectomy	胃部分切除术
+total gastrectomy	全胃切除术
+gastrostomy	胃造口术
+gastroscopy	胃镜检查
+endoscopy	内镜检查
+colonoscopy	结肠镜检查
+sigmoidoscopy	乙状结肠镜检查
+colectomy	结肠切除术
+colostomy	结肠造口术
+ileostomy	回肠造口术
+appendectomy	阑尾切除术
+appendicectomy	阑尾切除术
+cholecystectomy	胆囊切除术
+laparoscopic cholecystectomy	腹腔镜胆囊切除术
+hepatectomy	肝切除术
+splenectomy	脾切除术
+pancreatectomy	胰腺切除术
+pancreaticoduodenectomy	胰十二指肠切除术
+esophagectomy	食管切除术
+oesophagectomy	食管切除术
+hepaticojejunostomy	肝管空肠吻合术
+bronchoscopy	支气管镜检查
+bronchotomy	支气管切开术
+pneumotomy	肺切开术
+pneumonectomy	全肺切除术
+pulmonary lobectomy	肺叶切除术
+thoracotomy	开胸术
+thoracoscopy	胸腔镜检查
+tracheostomy	气管造口术
+tracheotomy	气管切开术
+thoracentesis	胸腔穿刺术
+adrenalectomy	肾上腺切除术
+nephrectomy	肾切除术
+partial nephrectomy	肾部分切除术
+nephrostomy	肾造瘘术
+cystoscopy	膀胱镜检查
+ureteroscopy	输尿管镜检查
+prostatectomy	前列腺切除术
+radical prostatectomy	根治性前列腺切除术
+radical cystectomy	根治性膀胱切除术
+orchiectomy	睾丸切除术
+orchiopexy	睾丸固定术
+lithotripsy	碎石术
+hysterectomy	子宫切除术
+hysterotomy	子宫切开术
+hysteroscopy	宫腔镜检查
+oophorectomy	卵巢切除术
+salpingectomy	输卵管切除术
+myomectomy	子宫肌瘤切除术
+colposcopy	阴道镜检查
+mastectomy	乳房切除术
+lumpectomy	乳房肿块切除术
+mammoplasty	乳房成形术
+thyroidectomy	甲状腺切除术
+parathyroidectomy	甲状旁腺切除术
+tonsillectomy	扁桃体切除术
+adenoidectomy	腺样体切除术
+tympanoplasty	鼓室成形术
+myringotomy	鼓膜切开术
+laryngoscopy	喉镜检查
+laryngectomy	喉切除术
+rhinoplasty	鼻成形术
+septoplasty	鼻中隔成形术
+arthroscopy	关节镜检查
+arthroplasty	关节成形术
+arthrocentesis	关节穿刺术
+arthrodesis	关节融合术
+joint replacement	关节置换术
+hip replacement	髋关节置换术
+knee replacement	膝关节置换术
+total hip arthroplasty	全髋关节置换术
+total knee arthroplasty	全膝关节置换术
+osteotomy	截骨术
+fasciotomy	筋膜切开术
+laminectomy	椎板切除术
+discectomy	椎间盘切除术
+craniotomy	开颅术
+craniectomy	颅骨切除术
+lumbar puncture	腰椎穿刺
+angiography	血管造影
+angioplasty	血管成形术
+coronary angioplasty	冠状动脉成形术
+coronary angiography	冠状动脉造影
+carotid endarterectomy	颈动脉内膜切除术
+cardiac catheterization	心导管检查
+coronary artery bypass grafting	冠状动脉旁路移植术
+trabeculectomy	小梁切除术
+trabeculotomy	小梁切开术
+trabeculoplasty	小梁成形术
+vitrectomy	玻璃体切除术
+ophthalmoscopy	眼底镜检查
+keratoplasty	角膜移植术
+blepharoplasty	睑成形术
+biopsy	活检
+core needle biopsy	粗针穿刺活检
+excisional biopsy	切除活检
+incisional biopsy	切取活检
+sentinel lymph node biopsy	前哨淋巴结活检
+bone marrow biopsy	骨髓活检
+endoscopic biopsy	内镜活检
+fine needle aspiration	细针抽吸
+lymphadenectomy	淋巴结切除术
+lymph node dissection	淋巴结清扫术
+partial pneumonectomy	肺部分切除术
+pneumonotomy	肺切开术
+wedge resection	楔形切除术
+pulmonary wedge resection	肺楔形切除术
+subtotal gastrectomy	胃次全切除术
+partial hepatectomy	肝部分切除术
+liver transplantation	肝移植
+kidney transplantation	肾移植
+heart transplantation	心脏移植
+lung transplantation	肺移植
+
+# Effect measures, Bayesian and sampling terminology
+Bayesian inference	贝叶斯推断
+Bayesian estimation	贝叶斯估计
+prior probability	先验概率
+prior mean	先验均值
+prior variance	先验方差
+posterior mean	后验均值
+posterior median	后验中位数
+posterior mode	后验众数
+posterior variance	后验方差
+posterior standard deviation	后验标准差
+posterior density	后验密度
+posterior predictive distribution	后验预测分布
+posterior predictive interval	后验预测区间
+posterior predictive check	后验预测检验
+highest posterior density interval	最高后验密度区间
+Bayesian credible interval	贝叶斯可信区间
+credible limit	可信限
+one-sided confidence interval	单侧置信区间
+two-sided confidence interval	双侧置信区间
+upper confidence bound	置信上限
+lower confidence bound	置信下限
+sampling distribution	抽样分布
+sampling variance	抽样方差
+population mean	总体均值
+sample mean	样本均值
+sample median	样本中位数
+sample variance	样本方差
+population variance	总体方差
+harmonic mean	调和平均值
+median absolute deviation	中位数绝对偏差
+crude odds ratio	粗比值比
+crude risk ratio	粗相对风险
+crude hazard ratio	未校正风险比
+adjusted risk ratio	校正后相对风险
+unadjusted odds ratio	未校正比值比
+unadjusted risk ratio	未校正相对风险
+unadjusted hazard ratio	未校正风险比
+pooled odds ratio	合并比值比
+pooled risk ratio	合并相对风险
+pooled hazard ratio	合并风险比
+age-adjusted rate	年龄调整率
+crude incidence rate	粗发病率
+crude mortality rate	粗死亡率
+standardized incidence ratio	标准化发病比
+standardized mortality ratio	标准化死亡比
+incidence rate difference	发病率差
+person-month	人月
+person-day	人日
+annual incidence rate	年发病率
+readmission rate	再入院率
+hospital readmission rate	再入院率
+all-cause readmission	全因再入院
+time to readmission	至再入院时间
+confounder	混杂因素
+adjusted P value	校正后 P 值
+nominal P value	名义 P 值
+prediction error	预测误差
+prediction limit	预测限
+minimum detectable effect	最小可检测效应
+conditional probability	条件概率
+probability density	概率密度
+probability density function	概率密度函数
+# Clinical departments and specialist titles
+anaesthesia department	麻醉科
+anaesthesiologist	麻醉科医生
+anaesthesiology department	麻醉科
+anesthesia department	麻醉科
+anesthesiologist	麻醉科医生
+anesthesiology department	麻醉科
+breast surgeon	乳腺外科医生
+breast surgery department	乳腺外科
+cardiac department	心血管内科
+cardiac surgeon	心脏外科医生
+cardiac surgery department	心脏外科
+cardiologist	心血管内科医生
+cardiology department	心血管内科
+cardiothoracic surgeon	心胸外科医生
+cardiothoracic surgery department	心胸外科
+cardiovascular medicine department	心血管内科
+clinical immunologist	临床免疫学专家
+clinical immunology department	免疫科
+clinical pharmacist	临床药师
+clinical pharmacy department	临床药学科
+critical care medicine department	重症医学科
+dental assistant	牙科助理
+dental department	口腔科
+dental hygienist	口腔卫生师
+dentist	牙医
+dentistry department	口腔科
+department of anaesthesia	麻醉科
+department of anaesthesiology	麻醉科
+department of anesthesia	麻醉科
+department of anesthesiology	麻醉科
+department of breast surgery	乳腺外科
+department of cardiac surgery	心脏外科
+department of cardiology	心血管内科
+department of cardiothoracic surgery	心胸外科
+department of cardiovascular medicine	心血管内科
+department of clinical immunology	免疫科
+department of clinical pharmacy	临床药学科
+department of critical care medicine	重症医学科
+department of dentistry	口腔科
+department of dermatology	皮肤科
+department of emergency medicine	急诊科
+department of endocrinology	内分泌科
+department of family medicine	全科医学科
+department of gastroenterology	消化内科
+department of general practice	全科医学科
+department of general surgery	普通外科
+department of geriatric medicine	老年医学科
+department of geriatrics	老年医学科
+department of gynaecology	妇科
+department of gynecology	妇科
+department of haematology	血液科
+department of hematology	血液科
+department of hepatology	肝病科
+department of infectious diseases	感染科
+department of intensive care medicine	重症医学科
+department of internal medicine	内科
+department of interventional radiology	介入放射科
+department of laboratory medicine	医学检验科
+department of medical oncology	肿瘤内科
+department of neonatology	新生儿科
+department of nephrology	肾内科
+department of neurology	神经内科
+department of neurosurgery	神经外科
+department of nuclear medicine	核医学科
+department of obstetrics	产科
+department of obstetrics and gynaecology	妇产科
+department of obstetrics and gynecology	妇产科
+department of oncology	肿瘤科
+department of ophthalmology	眼科
+department of oral and maxillofacial surgery	口腔颌面外科
+department of oral medicine	口腔内科
+department of orthodontics	口腔正畸科
+department of orthopaedic surgery	骨科
+department of orthopaedics	骨科
+department of orthopedic surgery	骨科
+department of orthopedics	骨科
+department of otolaryngology	耳鼻咽喉科
+department of otorhinolaryngology	耳鼻咽喉科
+department of paediatric surgery	小儿外科
+department of paediatrics	儿科
+department of pathology	病理科
+department of pediatric surgery	小儿外科
+department of pediatrics	儿科
+department of periodontics	牙周科
+department of periodontology	牙周科
+department of pharmacy	药剂科
+department of physical medicine and rehabilitation	康复医学科
+department of plastic surgery	整形外科
+department of psychiatry	精神科
+department of pulmonary medicine	呼吸内科
+department of pulmonology	呼吸内科
+department of radiation oncology	放射肿瘤科
+department of radiology	放射科
+department of rehabilitation medicine	康复医学科
+department of renal medicine	肾内科
+department of respiratory medicine	呼吸内科
+department of rheumatology	风湿免疫科
+department of stomatology	口腔科
+department of surgery	外科
+department of surgical oncology	肿瘤外科
+department of thoracic surgery	胸外科
+department of transfusion medicine	输血科
+department of urology	泌尿外科
+department of vascular surgery	血管外科
+departments of anaesthesia	麻醉科
+departments of anaesthesiology	麻醉科
+departments of anesthesia	麻醉科
+departments of anesthesiology	麻醉科
+departments of breast surgery	乳腺外科
+departments of cardiac surgery	心脏外科
+departments of cardiology	心血管内科
+departments of cardiothoracic surgery	心胸外科
+departments of cardiovascular medicine	心血管内科
+departments of clinical immunology	免疫科
+departments of clinical pharmacy	临床药学科
+departments of critical care medicine	重症医学科
+departments of dentistry	口腔科
+departments of dermatology	皮肤科
+departments of emergency medicine	急诊科
+departments of endocrinology	内分泌科
+departments of family medicine	全科医学科
+departments of gastroenterology	消化内科
+departments of general practice	全科医学科
+departments of general surgery	普通外科
+departments of geriatric medicine	老年医学科
+departments of geriatrics	老年医学科
+departments of gynaecology	妇科
+departments of gynecology	妇科
+departments of haematology	血液科
+departments of hematology	血液科
+departments of hepatology	肝病科
+departments of infectious diseases	感染科
+departments of intensive care medicine	重症医学科
+departments of internal medicine	内科
+departments of interventional radiology	介入放射科
+departments of laboratory medicine	医学检验科
+departments of medical oncology	肿瘤内科
+departments of neonatology	新生儿科
+departments of nephrology	肾内科
+departments of neurology	神经内科
+departments of neurosurgery	神经外科
+departments of nuclear medicine	核医学科
+departments of obstetrics	产科
+departments of obstetrics and gynaecology	妇产科
+departments of obstetrics and gynecology	妇产科
+departments of oncology	肿瘤科
+departments of ophthalmology	眼科
+departments of oral and maxillofacial surgery	口腔颌面外科
+departments of orthodontics	口腔正畸科
+departments of orthopaedic surgery	骨科
+departments of orthopaedics	骨科
+departments of orthopedic surgery	骨科
+departments of orthopedics	骨科
+departments of otolaryngology	耳鼻咽喉科
+departments of otorhinolaryngology	耳鼻咽喉科
+departments of paediatric surgery	小儿外科
+departments of paediatrics	儿科
+departments of pathology	病理科
+departments of pediatric surgery	小儿外科
+departments of pediatrics	儿科
+departments of periodontics	牙周科
+departments of periodontology	牙周科
+departments of pharmacy	药剂科
+departments of physical medicine and rehabilitation	康复医学科
+departments of plastic surgery	整形外科
+departments of psychiatry	精神科
+departments of pulmonary medicine	呼吸内科
+departments of pulmonology	呼吸内科
+departments of radiation oncology	放射肿瘤科
+departments of radiology	放射科
+departments of rehabilitation medicine	康复医学科
+departments of renal medicine	肾内科
+departments of respiratory medicine	呼吸内科
+departments of rheumatology	风湿免疫科
+departments of stomatology	口腔科
+departments of surgery	外科
+departments of surgical oncology	肿瘤外科
+departments of thoracic surgery	胸外科
+departments of transfusion medicine	输血科
+departments of urology	泌尿外科
+departments of vascular surgery	血管外科
+dermatological department	皮肤科
+dermatologist	皮肤科医生
+dermatology department	皮肤科
+emergency department	急诊科
+emergency medicine department	急诊科
+emergency physician	急诊科医生
+endocrinologist	内分泌科医生
+endocrinology department	内分泌科
+family medicine department	全科医学科
+family physician	家庭医生
+gastroenterological department	消化内科
+gastroenterologist	消化内科医生
+gastroenterology department	消化内科
+general practice department	全科医学科
+general practitioner	全科医生
+general surgeon	普通外科医生
+general surgery department	普通外科
+geriatric department	老年医学科
+geriatric medicine department	老年医学科
+geriatrician	老年医学科医生
+geriatrics department	老年医学科
+gynaecological department	妇科
+gynaecologist	妇科医生
+gynaecology department	妇科
+gynecological department	妇科
+gynecologist	妇科医生
+gynecology department	妇科
+haematological department	血液科
+haematologist	血液科医生
+haematology department	血液科
+hematological department	血液科
+hematologist	血液科医生
+hematology department	血液科
+hepatologist	肝病科医生
+hepatology department	肝病科
+hospital pharmacist	医院药师
+infectious disease specialist	感染病专家
+infectious diseases department	感染科
+intensive care medicine department	重症医学科
+intensivist	重症医学科医生
+internal medicine department	内科
+internist	内科医生
+interventional radiologist	介入放射科医生
+interventional radiology department	介入放射科
+laboratory medicine department	医学检验科
+medical oncologist	肿瘤内科医生
+medical oncology department	肿瘤内科
+neonatal department	新生儿科
+neonatologist	新生儿科医生
+neonatology department	新生儿科
+nephrologist	肾内科医生
+nephrology department	肾内科
+neurological department	神经内科
+neurologist	神经内科医生
+neurology department	神经内科
+neurosurgeon	神经外科医生
+neurosurgery department	神经外科
+neurosurgical department	神经外科
+nuclear medicine department	核医学科
+nuclear medicine physician	核医学科医生
+obstetric department	产科
+obstetrician	产科医生
+obstetrician-gynaecologist	妇产科医生
+obstetrician-gynecologist	妇产科医生
+obstetrics and gynaecology department	妇产科
+obstetrics and gynecology department	妇产科
+obstetrics department	产科
+oncologist	肿瘤科医生
+oncology department	肿瘤科
+ophthalmic department	眼科
+ophthalmologist	眼科医生
+ophthalmology department	眼科
+oral and maxillofacial surgeon	口腔颌面外科医生
+oral and maxillofacial surgery department	口腔颌面外科
+oral medicine department	口腔内科
+oral surgeon	口腔外科医生
+orthodontic department	口腔正畸科
+orthodontics department	口腔正畸科
+orthodontist	口腔正畸科医生
+orthopaedic department	骨科
+orthopaedic surgeon	骨科医生
+orthopaedic surgery department	骨科
+orthopaedics department	骨科
+orthopaedist	骨科医生
+orthopedic department	骨科
+orthopedic surgeon	骨科医生
+orthopedic surgery department	骨科
+orthopedics department	骨科
+orthopedist	骨科医生
+otolaryngologist	耳鼻咽喉科医生
+otolaryngology department	耳鼻咽喉科
+otorhinolaryngologist	耳鼻咽喉科医生
+otorhinolaryngology department	耳鼻咽喉科
+paediatric department	儿科
+paediatric surgeon	小儿外科医生
+paediatric surgery department	小儿外科
+paediatrician	儿科医生
+paediatrics department	儿科
+pathologist	病理医师
+pathology department	病理科
+pediatric department	儿科
+pediatric surgeon	小儿外科医生
+pediatric surgery department	小儿外科
+pediatrician	儿科医生
+pediatrics department	儿科
+periodontics department	牙周科
+periodontist	牙周科医生
+periodontology department	牙周科
+pharmacy department	药剂科
+physiatrist	康复医学科医生
+physical medicine and rehabilitation department	康复医学科
+plastic surgeon	整形外科医生
+plastic surgery department	整形外科
+psychiatric department	精神科
+psychiatrist	精神科医生
+psychiatry department	精神科
+pulmonary medicine department	呼吸内科
+pulmonologist	呼吸内科医生
+pulmonology department	呼吸内科
+radiation oncologist	放射肿瘤科医生
+radiation oncology department	放射肿瘤科
+radiologist	放射科医生
+radiology department	放射科
+rehabilitation medicine department	康复医学科
+renal department	肾内科
+renal medicine department	肾内科
+respiratory medicine department	呼吸内科
+rheumatologist	风湿免疫科医生
+rheumatology department	风湿免疫科
+specialist nurse	专科护士
+stomatologic	口腔医学的
+stomatologic department	口腔科
+stomatological	口腔医学的
+stomatological department	口腔科
+stomatologist	口腔科医生
+stomatology	口腔医学
+stomatology department	口腔科
+surgery department	外科
+surgical department	外科
+surgical oncologist	肿瘤外科医生
+surgical oncology department	肿瘤外科
+thoracic surgeon	胸外科医生
+thoracic surgery department	胸外科
+transfusion medicine department	输血科
+urological department	泌尿外科
+urologist	泌尿外科医生
+urology department	泌尿外科
+vascular surgeon	血管外科医生
+vascular surgery department	血管外科
+# Named methods, measures and agreement
+Agresti-Coull confidence interval	Agresti-Coull 置信区间
+Agresti-Coull interval	Agresti-Coull 区间
+Agresti-Coull method	Agresti-Coull 法
+Anderson-Darling statistic	Anderson-Darling 统计量
+Anderson-Darling test	Anderson-Darling 检验
+Arrhenius equation	Arrhenius 方程
+Beer-Lambert equation	Beer-Lambert 方程
+Beer-Lambert law	Beer-Lambert 定律
+Begg-Mazumdar test	Begg-Mazumdar 检验
+Benjamini-Hochberg correction	Benjamini-Hochberg 校正
+Benjamini-Hochberg method	Benjamini-Hochberg 法
+Benjamini-Hochberg procedure	Benjamini-Hochberg 法
+Benjamini-Yekutieli correction	Benjamini-Yekutieli 校正
+Benjamini-Yekutieli method	Benjamini-Yekutieli 法
+Benjamini-Yekutieli procedure	Benjamini-Yekutieli 法
+Bland-Altman analysis	Bland-Altman 分析
+Bland-Altman bias	Bland-Altman 偏倚
+Bland-Altman diagram	Bland-Altman 图
+Bland-Altman method	Bland-Altman 法
+Bland-Altman plot	Bland-Altman 图
+Bonferroni-Holm correction	Bonferroni-Holm 校正
+Bonferroni-Holm procedure	Bonferroni-Holm 法
+Breslow-Day test	Breslow-Day 检验
+Brier score	Brier 评分
+Brown-Forsythe test	Brown-Forsythe 检验
+Charlson comorbidity index	Charlson 合并症指数
+Child-Pugh classification	Child-Pugh 分级
+Child-Pugh score	Child-Pugh 评分
+Clopper-Pearson confidence interval	Clopper-Pearson 置信区间
+Clopper-Pearson interval	Clopper-Pearson 区间
+Clopper-Pearson method	Clopper-Pearson 法
+Cochran-Armitage test	Cochran-Armitage 检验
+Cochran-Armitage trend test	Cochran-Armitage 趋势检验
+Cochran-Mantel-Haenszel statistic	Cochran-Mantel-Haenszel 统计量
+Cochran-Mantel-Haenszel test	Cochran-Mantel-Haenszel 检验
+concordance correlation coefficient	一致性相关系数
+Cox regression	Cox 回归
+Cox-Mantel test	Cox-Mantel 检验
+Cramer-von Mises statistic	Cramer-von Mises 统计量
+Cramer-von Mises test	Cramer-von Mises 检验
+Cramér-von Mises statistic	Cramér-von Mises 统计量
+Cramér-von Mises test	Cramér-von Mises 检验
+D'Agostino-Pearson test	D'Agostino-Pearson 检验
+DerSimonian-Laird estimator	DerSimonian-Laird 估计量
+DerSimonian-Laird method	DerSimonian-Laird 法
+DerSimonian-Laird model	DerSimonian-Laird 模型
+Dickey-Fuller test	Dickey-Fuller 检验
+Dunn-Sidak correction	Dunn-Sidak 校正
+Durbin-Watson statistic	Durbin-Watson 统计量
+Durbin-Watson test	Durbin-Watson 检验
+Engle-Granger test	Engle-Granger 检验
+Fisher exact test	Fisher 精确检验
+Fleiss kappa	Fleiss κ 系数
+Friedman test	Friedman 检验
+Games-Howell procedure	Games-Howell 法
+Games-Howell test	Games-Howell 检验
+Geisser-Greenhouse correction	Geisser-Greenhouse 校正
+Glasgow-Blatchford scale	Glasgow-Blatchford 量表
+Glasgow-Blatchford score	Glasgow-Blatchford 评分
+Goldman-Hodgkin-Katz equation	Goldman-Hodgkin-Katz 方程
+Goodman-Kruskal gamma	Goodman-Kruskal γ 系数
+Greenhouse-Geisser correction	Greenhouse-Geisser 校正
+Hagen-Poiseuille equation	Hagen-Poiseuille 方程
+Hagen-Poiseuille law	Hagen-Poiseuille 定律
+Hardy-Weinberg equilibrium	Hardy-Weinberg 平衡
+Hardy-Weinberg model	Hardy-Weinberg 模型
+Hardy-Weinberg principle	Hardy-Weinberg 原理
+Hardy-Weinberg test	Hardy-Weinberg 检验
+Harris-Benedict equation	Harris-Benedict 方程
+Hartung-Knapp adjustment	Hartung-Knapp 校正
+Hartung-Knapp method	Hartung-Knapp 法
+Henderson-Hasselbalch equation	Henderson-Hasselbalch 方程
+Hodgkin-Huxley model	Hodgkin-Huxley 模型
+Holm-Bonferroni correction	Holm-Bonferroni 校正
+Holm-Bonferroni method	Holm-Bonferroni 法
+Holm-Bonferroni procedure	Holm-Bonferroni 法
+Holm-Sidak correction	Holm-Sidak 校正
+Holm-Sidak procedure	Holm-Sidak 法
+Hosmer-Lemeshow statistic	Hosmer-Lemeshow 统计量
+Hosmer-Lemeshow test	Hosmer-Lemeshow 检验
+Huynh-Feldt correction	Huynh-Feldt 校正
+interobserver variability	观察者间变异
+interrater agreement	评定者间一致性
+intraobserver agreement	观察者内一致性
+intraobserver variability	观察者内变异
+intrarater reliability	评定者内信度
+Jarque-Bera statistic	Jarque-Bera 统计量
+Jarque-Bera test	Jarque-Bera 检验
+Kaplan-Meier analysis	Kaplan-Meier 分析
+Kaplan-Meier estimate	Kaplan-Meier 估计值
+Kaplan-Meier estimator	Kaplan-Meier 估计量
+Kaplan-Meier method	Kaplan-Meier 法
+Kaplan-Meier plot	Kaplan-Meier 图
+Kaplan-Meier survival curve	Kaplan-Meier 生存曲线
+Kolmogorov-Smirnov statistic	Kolmogorov-Smirnov 统计量
+Kolmogorov-Smirnov test	Kolmogorov-Smirnov 检验
+Kruskal-Wallis analysis	Kruskal-Wallis 分析
+Kruskal-Wallis statistic	Kruskal-Wallis 统计量
+Kruskal-Wallis test	Kruskal-Wallis 检验
+Lilliefors test	Lilliefors 检验
+limit of agreement	一致性界限
+limits of agreement	一致性界限
+Lineweaver-Burk equation	Lineweaver-Burk 方程
+Lineweaver-Burk plot	Lineweaver-Burk 图
+Ljung-Box test	Ljung-Box 检验
+Lotka-Volterra equation	Lotka-Volterra 方程
+Lotka-Volterra model	Lotka-Volterra 模型
+lower limit of agreement	一致性下限
+Mann-Kendall test	Mann-Kendall 检验
+Mann-Kendall trend test	Mann-Kendall 趋势检验
+Mann-Whitney statistic	Mann-Whitney 统计量
+Mann-Whitney test	Mann-Whitney 检验
+Mann-Whitney U test	Mann-Whitney U 检验
+Mann-Whitney-Wilcoxon test	Mann-Whitney-Wilcoxon 检验
+Mantel-Haenszel analysis	Mantel-Haenszel 分析
+Mantel-Haenszel estimate	Mantel-Haenszel 估计值
+Mantel-Haenszel estimator	Mantel-Haenszel 估计量
+Mantel-Haenszel method	Mantel-Haenszel 法
+Mantel-Haenszel odds ratio	Mantel-Haenszel 比值比
+Mantel-Haenszel statistic	Mantel-Haenszel 统计量
+Mantel-Haenszel test	Mantel-Haenszel 检验
+McNemar test	McNemar 检验
+Michaelis-Menten constant	Michaelis-Menten 常数
+Michaelis-Menten equation	Michaelis-Menten 方程
+Michaelis-Menten kinetics	Michaelis-Menten 动力学
+Michaelis-Menten model	Michaelis-Menten 模型
+Nelson-Aalen curve	Nelson-Aalen 曲线
+Nelson-Aalen estimate	Nelson-Aalen 估计值
+Nelson-Aalen estimator	Nelson-Aalen 估计量
+Newcastle-Ottawa scale	Newcastle-Ottawa 量表
+Newcastle-Ottawa score	Newcastle-Ottawa 评分
+Passing-Bablok analysis	Passing-Bablok 分析
+Passing-Bablok method	Passing-Bablok 法
+Passing-Bablok regression	Passing-Bablok 回归
+Pearson correlation	Pearson 相关性
+Pearson correlation coefficient	Pearson 相关系数
+Peto-Peto test	Peto-Peto 检验
+Phillips-Perron test	Phillips-Perron 检验
+repeatability coefficient	重复性系数
+Shapiro-Francia test	Shapiro-Francia 检验
+Shapiro-Wilk statistic	Shapiro-Wilk 统计量
+Shapiro-Wilk test	Shapiro-Wilk 检验
+Student-Newman-Keuls procedure	Student-Newman-Keuls 法
+Student-Newman-Keuls test	Student-Newman-Keuls 检验
+Theil-Sen estimator	Theil-Sen 估计量
+Theil-Sen regression	Theil-Sen 回归
+Tukey-Kramer method	Tukey-Kramer 法
+Tukey-Kramer test	Tukey-Kramer 检验
+upper limit of agreement	一致性上限
+Weibull distribution	Weibull 分布
+Weibull model	Weibull 模型
+Welch-Satterthwaite approximation	Welch-Satterthwaite 近似
+Welch-Satterthwaite equation	Welch-Satterthwaite 方程
+Wells score	Wells 评分
+Wilcoxon rank-sum test	Wilcoxon 秩和检验
+Wilcoxon signed-rank test	Wilcoxon 符号秩检验
+Wilcoxon-Mann-Whitney test	Wilcoxon-Mann-Whitney 检验
+Wilson score interval	Wilson 得分区间
+Yates correction	Yates 校正
+Youden index	Youden 指数
+thromboinflammation	血栓炎症
+thrombo-inflammatory response	血栓炎症反应
+thromboinflammatory response	血栓炎症反应
+thrombotic risk	血栓形成风险
+venous thrombosis	静脉血栓形成
+arterial thrombosis	动脉血栓形成
+platelet activation	血小板活化
+platelet aggregation	血小板聚集
+platelet count	血小板计数
+hemostasis	止血
+haemostasis	止血
+regional lymph node	区域淋巴结
+sentinel lymph node	前哨淋巴结
+lymph node metastasis	淋巴结转移
+regional lymph node metastasis	区域淋巴结转移
+lymph node involvement	淋巴结受累
+primary tumor	原发肿瘤
+primary tumour	原发肿瘤
+tumor node metastasis	原发肿瘤、区域淋巴结及远处转移
+tumour node metastasis	原发肿瘤、区域淋巴结及远处转移
+TNM staging	TNM 分期
+cancer staging	肿瘤分期
+pathological stage	病理分期
+pathologic stage	病理分期
+smoking prevalence	吸烟率
+smoking rate	吸烟率
+current smoking prevalence	现在吸烟率
+prevalence of smoking	吸烟率
+prevalence of current smoking	现在吸烟率
+smoking status	吸烟状况
+smoking cessation	戒烟
+secondhand smoke	二手烟
+second-hand smoke	二手烟
+secondhand smoke exposure	二手烟暴露
+second-hand smoke exposure	二手烟暴露
+physical inactivity	身体活动不足
+sedentary behavior	久坐行为
+sedentary behaviour	久坐行为
+neem oil	印楝油
+andiroba oil	Andiroba 油
+andiroba seed oil	Andiroba 籽油
+cassava starch	木薯淀粉

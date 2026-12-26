@@ -1,0 +1,49 @@
+id	split	category	source	tokens
+M01	format	embedded	The table heading 样本编号 appears on every page.	样本编号
+M02	format	embedded	We left the title 研究进展 untranslated in this version.	研究进展
+M03	format	embedded	Look for the term 受试者 in the appendix.	受试者
+M04	format	embedded	The sentence ends with the phrase 请再次确认 in bold.	请再次确认
+M05	format	embedded	They called the group 北区 and left its identification number unchanged.	北区
+M06	format	embedded	To view the details, select 高级选项 on the left.	高级选项
+M07	format	embedded	The label “住院日期” is shown next to a calendar icon.	住院日期
+M08	format	embedded	Keep the original text 未经授权 when you quote the notice.	未经授权
+M09	format	embedded	The category 尚未评估 should not be merged with 阴性.	尚未评估|阴性
+M10	format	embedded	The screen now shows 重试 instead of 取消.	重试|取消
+M11	format	embedded	Click the tab 统计方法 and scroll down to the section 敏感性分析.	统计方法|敏感性分析
+M12	format	embedded	The two columns are labelled 平均值 and 样本量, respectively.	平均值|样本量
+M13	format	embedded	In this article, the term 复发 refers to a new event.	复发
+M14	format	embedded	The visitor badge had the word 临时 printed in red.	临时
+M15	format	embedded	Please keep “目前尚不确定” in its original language.	目前尚不确定
+M16	format	embedded	The caption reads 双侧检验 at the top of the figure.	双侧检验
+M17	format	embedded	Once the order is complete, its status changes to 已发货.	已发货
+M18	format	embedded	The search returned one entry for 细胞膜.	细胞膜
+M19	format	embedded	The translated survey retains the response 不愿回答.	不愿回答
+M20	format	embedded	They chose the characters 和平 for the new poster.	和平
+M21	format	embedded	For a blank entry, use the code 未填写 rather than zero.	未填写
+M22	format	embedded	On the map, 东岸 appears above the river and 南站 below it.	东岸|南站
+M23	format	embedded	The patient information sheet has a section called 注意事项.	注意事项
+M24	format	embedded	The handbook uses 服务台 as the short name for the support desk.	服务台
+M25	format	reverse	请查阅编辑说明，文件名为layout.v3.txt。	layout.v3.txt
+M26	format	reverse	表格第一列是sample.key，第二列是sample.result。	sample.key|sample.result
+M27	format	reverse	结果可在https://example.org/summary/table.pdf中查看。	https://example.org/summary/table.pdf
+M28	format	reverse	表中“版本号”字段对应analysis.version。	analysis.version
+M29	format	reverse	如果菜单不可用，请点击Reset按钮。	Reset
+M30	format	reverse	我们收到了sample-01.csv和sample-02.csv两个文件。	sample-01.csv|sample-02.csv
+M31	format	reverse	请在图中保留DNA和RNA两个缩写。	DNA|RNA
+M32	format	reverse	图注列出了Ca²⁺和Na⁺。	Ca²⁺|Na⁺
+M33	format	reverse	原始记录中的CO₂和O₂不能互换。	CO₂|O₂
+M34	format	reverse	在工作表中查找participant.status这一列。	participant.status
+M35	format	reverse	文本同时提到了CD4和CD8。	CD4|CD8
+M36	format	reverse	请使用横坐标标签IL-6，单位为pg/mL。	IL-6|pg/mL
+M37	format	control	The archive contains index.json and notes.txt.	index.json|notes.txt
+M38	format	control	The file final-copy.pdf is ready for review.	final-copy.pdf
+M39	format	control	The short link https://example.org/public-note remains active.	https://example.org/public-note
+M40	format	control	Assign one entry to each field named project.id and study.year.	project.id|study.year
+M41	format	control	A directory named figures.v2 contains the final illustrations.	figures.v2
+M42	format	control	The column label is batch.sample, including the period.	batch.sample
+M43	format	control	For each row, enter one value for the variable visit.duration.	visit.duration
+M44	format	control	Keep the file name LabSheet.xlsx unchanged when saving copies.	LabSheet.xlsx
+M45	format	control	The report mentioned HER2 and PD-L1 in the same paragraph.	HER2|PD-L1
+M46	format	control	The sample identifier AB-719 appears in the legend.	AB-719
+M47	format	control	The full file path ends in table-03.md.	table-03.md
+M48	format	control	Please replace the old file chart.svg with chart.png.	chart.svg|chart.png

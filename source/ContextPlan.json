@@ -1,0 +1,35 @@
+{
+  "frozen": "2026-12-24T04:40:44.960333+00:00",
+  "candidate": {
+    "Lexicon.cs": "8ba132dbe51f7b768ccf234ebcf90c54341e778193a4a8d4bd98a31491eb9ab3",
+    "Offline.cs": "d4e23f54a605037a2f3b8da7c46db6b4378dc084160e3fba2e6b6f164064acb5",
+    "BenchmarkApp.cs": "1671ea651bc95cf4a1b15785d008a9daf2844eb59485747aefe06984444c64c4"
+  },
+  "baseline": {
+    "Lexicon.cs": "01704785bae44f23190a328177113a6efdeec3cc1c986c8834ab6480b51ae6ea",
+    "Offline.cs": "31d99c7b54bf2c3beef613d911310ef29779aaf5c194f2bfff56f4ce48db29bc",
+    "BenchmarkApp.cs": "a59833c27667555990ad37c9be4ff0cd33996ae13bc2af98faea4be01aca1760"
+  },
+  "devSha": "5b7d1ef2719e7ef38dde7e17426f1e4029ca98383720df1bdd934cf841ef2718",
+  "holdoutSha": "dbccc2980f0fcce01b47126b523d6e5f499f97a6ecb5cb386fdb6d4ecf8ebb8c",
+  "created": "2026-12-24T04:44:00.792201+00:00",
+  "release": {
+    "BenchmarkApp.cs": "1671ea651bc95cf4a1b15785d008a9daf2844eb59485747aefe06984444c64c4",
+    "Lexicon.cs": "86a59c1fe738961c1c448538446658037b902de6f2e81fec471f58f5acca993e",
+    "LocalEngine.cs": "214edbca60089bbbefc5e4a839122c90cb72d000c6f2377e94d9a928e2f55989",
+    "Offline.cs": "ea20f4edf09495a188a8ac6ebc4dd779f3bf0ca2f3e4d56c1e31166a236cb099",
+    "V140Tests.cs": "4cba215cf2a1156a17e305e13cbc8672d6d9798f0070b52c05fed175a8d9eaa1"
+  },
+  "firstRatingSha": "de25e233850db43188c9ee293c1baf3fd7fe2741ac2c186953b96be0c595fa81",
+  "method": "Use one rating per distinct answer and input. B was visible during development. G was scored with engines and builds hidden. Reuse the same labels when outputs recur in the final retest.",
+  "scope": "Staged pilot builds append ContextTerms to Lexicon. Tested with the same case-selection code in BenchmarkApp across builds. All other benchmark branches and the normal translation API are unchanged.",
+  "interim": {
+    "BenchmarkApp.cs": "1671ea651bc95cf4a1b15785d008a9daf2844eb59485747aefe06984444c64c4",
+    "Lexicon.cs": "deed41f510c3cbd6a8c83adc0c4a6449427a92f5a51e218e21b8d9c7298b0a07",
+    "LocalEngine.cs": "214edbca60089bbbefc5e4a839122c90cb72d000c6f2377e94d9a928e2f55989",
+    "Offline.cs": "ea20f4edf09495a188a8ac6ebc4dd779f3bf0ca2f3e4d56c1e31166a236cb099",
+    "V140Tests.cs": "11054c0fd194b9f3aeb7b286364c50eb2df721170b178edf10ab03a10692eb14"
+  },
+  "reviewed": "2026-12-24T05:01:35.262291+00:00",
+  "adopted": "2026-12-24T05:06:36.247058+00:00"
+}

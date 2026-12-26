@@ -35,16 +35,26 @@ namespace QuickGloss {
 
     // Explicit snapshot schema. Never serialize the reader, options, request headers or browser state.
     internal sealed class SavedParagraph {
-        public string Source,Output,Byline,Image,Label;
+        public string Source,Output,Byline,Image,Label,TranslatedBy;
         public int Level;
+        public int[] GridSpans;
+        public int GridHeaders;
+        public bool DisplayMath;
+        public int[] MathRuns;
         public double Height;
         public List<TextMark> Marks;
         internal static SavedParagraph Capture(Passage p) {
-            var row=new SavedParagraph {Source=p.Source,Output=p.Done?p.Output:null,Level=p.Level,Byline=p.Byline,
+            var row=new SavedParagraph {Source=p.Source,Output=p.Done?p.Output:null,Level=p.Level,Byline=p.Byline,DisplayMath=p.DisplayMath,MathRuns=p.MathRuns,
                 Marks=p.Marks==null?null:p.Marks.Select(m=>m.Copy()).ToList()};
             if(p.HasFigure) {
                 row.Image=p.Figure.Url==null?null:p.Figure.Url.AbsoluteUri;
                 row.Label=p.Figure.Label;
+                if(p.WebTable) {
+                    var t=p.Figure.Table;
+                    row.GridHeaders=t.HeaderRows;
+                    row.GridSpans=new[]{t.Rows,t.Widths.Length}.Concat(t.Cells.SelectMany(c=>
+                        new[]{c.Row,c.Column,c.Down,c.Across})).ToArray();
+                }
                 row.Height=p.Figure.Height;
             }
             return row;
@@ -61,13 +71,39 @@ namespace QuickGloss {
                     !ValidSpan(Output,m.Right,m.RightLength)) throw new InvalidDataException();
             }
         }
+        internal void RestoreGrid(Passage row) {
+            if(GridSpans==null) return;
+            var s=GridSpans;
+            if(s.Length<6 || s.Length>3602 || s.Length%4!=2 || Image!=null ||
+                s[0]<1 || s[0]>180 || s[1]<2 || s[1]>24 || s[0]*s[1]>1800) throw new InvalidDataException();
+            var values=Source.Split('\t','\n');
+            if(values.Length!=(s.Length-2)/4+1) throw new InvalidDataException();
+            var t=new PdfTable {Rows=s[0],HeaderDepth=GridHeaders,Widths=Enumerable.Repeat(1.0/s[1],s[1]).ToArray(),Title=values[0]};
+            var used=new bool[s[0],s[1]];
+            int count=0;
+            for(int i=2;i<s.Length;i+=4) {
+                int r=s[i],c=s[i+1],h=s[i+2],w=s[i+3];
+                if(r<0 || c<0 || h<1 || w<1 || h>s[0]-r || w>s[1]-c) throw new InvalidDataException();
+                for(int y=r;y<r+h;y++) for(int x=c;x<c+w;x++) {
+                    if(used[y,x]) throw new InvalidDataException();
+                    used[y,x]=true;count++;
+                }
+                t.Cells.Add(new PdfTable.Cell{Row=r,Column=c,Down=h,Across=w,Text=values[t.Cells.Count+1]});
+            }
+            if(count!=used.Length || t.Text!=Source) throw new InvalidDataException();
+            row.Figure=new ArticleFigure{Table=t,Label=Label??"表格"};row.TableExpanded=true;
+        }
         internal Passage Restore(int n,Uri origin) {
             Validate();
-            var p=new Passage(n,Source,Level>0){Level=Level,Byline=Byline};
+            var p=new Passage(n,Source,Level>0){Level=Level,Byline=Byline,DisplayMath=DisplayMath,MathRuns=InlineMath.Valid(Source,MathRuns)?MathRuns:null};
+            RestoreGrid(p);
             Uri url;
             if(Uri.TryCreate(Image,UriKind.Absolute,out url) && WebSource.ImageAddress(origin,url))
                 p.Figure=new ArticleFigure {Url=url,Label=Label,Height=Height};
-            if(!String.IsNullOrWhiteSpace(Output)) p.Set(Output,true);
+            if(!String.IsNullOrWhiteSpace(Output)) {
+                p.RestoreOutput(Output);
+                if(TranslatedBy!=null && TranslatedBy.Length<=240 && !TranslatedBy.Any(Char.IsControl)) p.TranslatedBy=TranslatedBy;
+            }
             p.Marks=Marks;
             return p;
         }
@@ -136,7 +172,11 @@ namespace QuickGloss {
         }
         internal Action Snapshot(Favorite entry,Reading article) {
             if(article.ArticleUrl==null || entry.Url!=article.ArticleUrl.AbsoluteUri) throw new InvalidDataException();
-            var rows=article.AllRows.Select(SavedParagraph.Capture).ToList();
+            var rows=article.AllRows.Select(p=>{
+                var item=SavedParagraph.Capture(p);
+                if(p.Done) item.TranslatedBy=p.TranslatedBy;
+                return item;
+            }).ToList();
             var metadata=entry.Copy();
             return ()=>Commit(metadata,rows);
         }
@@ -151,10 +191,9 @@ namespace QuickGloss {
                     output.Write(header.Length); output.Write(header); output.Write(body);
                 }
                 lock(fileGate) {
-                    if(File.Exists(path)) File.Replace(temp,path,null);
-                    else File.Move(temp,path);
+                    LocalWrite.Commit(temp,path);
                 }
-            } finally { if(File.Exists(temp)) File.Delete(temp); }
+            } finally { if(File.Exists(temp)) LocalWrite.Retry(()=>File.Delete(temp)); }
         }
         internal void Remove(Favorite item) { lock(fileGate) File.Delete(PathFor(item.Url)); }
     }

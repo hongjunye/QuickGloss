@@ -1,0 +1,33 @@
+id	split	category	source	required	forbidden
+m01	tune	duration	The median was 32 years, and the average was 34.6 years.	32\s*年;34.6\s*年;中位|中值;平均	岁
+m02	tune	duration	The follow-up period ranged from 2 to 11 years.	2;11\s*年;随访|追踪	岁
+m03	tune	duration	On average, 6.2 years elapsed between diagnosis and entry into the registry.	6.2\s*年;诊断	岁
+m04	tune	duration	The value at the upper end of the interval was 61 years.	61\s*年;区间|间隔|范围	岁
+m05	tune	age	The median age was 64 years, and the mean age was 62.5 years.	64\s*岁;62.5\s*岁;中位|中值;平均	
+m06	tune	age	Patients older than 45 years could decline the invitation.	45\s*岁;拒|谢绝	
+m07	tune	mixed	At enrollment, the mean age was 49 years and the median disease duration was 7 years.	49\s*岁;7\s*年;中位|中值	7\s*岁
+m08	tune	mixed	After 3 years, the children were all at least 8 years old.	3\s*年;8\s*岁	3\s*岁
+m09	confirm	duration	The mean was 53 years (95% CI, 48–59), compared with a median of 51 years.	53\s*年;51\s*年;中位|中值;平均	岁
+m10	confirm	duration	Time to detection was 1.9 years in one group and 2.1 years in the other.	1.9\s*年;2.1\s*年	岁
+m11	confirm	duration	Among the participants, median follow-up was 72 years.	72\s*年;随访|追踪	岁
+m12	confirm	age	At the age of 74 years, she resumed work.	74\s*岁;工作	
+m13	confirm	age	Children aged 5–9 years were analyzed separately.	5;9\s*岁;单独|分别	
+m14	confirm	mixed	The median age was 37 years and mean follow-up was 1.6 years.	37\s*岁;1.6\s*年	1.6\s*岁
+m15	confirm	mixed	We followed 86 adults for 4 years. Their mean age at baseline was 39 years.	86;4\s*年;39\s*岁	4\s*岁
+m16	confirm	duration	Cumulative exposure did not exceed 18 years in either group.	18\s*年;未|不|没有	岁
+s01	tune	casual	Honestly, that take aged like milk. Not even a week later, the exact opposite happened.	一周|一个星期;相反|打脸|反过来	牛奶|酸奶
+s02	tune	casual	I'm on the fence about the update. Do you think it's worth it?	犹豫|观望|不定|纠结|没想好|不确定;值得|值	篱笆|围栏
+s03	tune	casual	That tiny footnote is doing a lot of heavy lifting here.	脚注|注释;作用|关键|重要|功劳|贡献|扛|承担|分量	举重|重物
+s04	tune	casual	Can you give me a heads-up if plans change?	提前|提醒|通知|说一声;计划|安排	头部|抬头
+s05	tune	casual	I was just kidding. No hard feelings, right?	玩笑|开玩笑|逗;生气|介意|在意|不快|别往心里去	
+s06	tune	casual	Well, that went smoothly. Only three crashes this time.	顺利|顺畅|流畅;崩溃|闪退|死机	
+s07	tune	literal-control	The old wooden fence separated the two gardens.	花园|园子;围栏|篱笆|栅栏	犹豫
+s08	tune	literal-control	The milk went sour before its expiration date.	牛奶|奶;酸|坏	打脸
+s09	confirm	casual	That forecast aged like milk once the numbers came out.	预测|预报|预言;过时|打脸|不准|错|站不住|失准|不靠谱|不攻自破|翻车	牛奶|奶制品
+s10	confirm	casual	I'm still on the fence. Let's sleep on it.	犹豫|没想好|拿不定|观望|不确定|纠结;考虑|想想|明天|一晚	围栏|篱笆
+s11	confirm	casual	Thanks for the heads-up. You saved me a trip.	提醒|提前|通知|告诉;跑|趟|去	抬头
+s12	confirm	casual	The word “may” is doing all the heavy lifting in that headline.	标题;作用|关键|重要|功劳|承担|分量|扛|文章|撑	举重|重物
+s13	confirm	casual	Yeah, because another meeting is exactly what we needed.	会议|开会|个会	
+s14	confirm	casual	The patch broke my login, so I rolled it back.	登录|登陆;回滚|回退|撤销|退回|还原|恢复	卷
+s15	confirm	literal-control	The cat balanced on the fence and watched the street.	猫;篱笆|围栏|栅栏|围墙	犹豫
+s16	confirm	literal-control	The old pump could no longer handle the heavy lifting required in the warehouse.	泵;仓库|仓储	

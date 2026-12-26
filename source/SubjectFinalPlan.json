@@ -1,0 +1,15 @@
+{
+  "code": {
+    "DictionaryIndex.cs": "7b1241d3ff8532e06a00a9ca8afbc0512848a5b5bfddd440e415fb9db8f97b14",
+    "HyTranslation.cs": "5d6aaf183b5d0182eff2b3025c1561ae2500dda7f35479b171729fb5634920eb",
+    "Lexicon.cs": "01704785bae44f23190a328177113a6efdeec3cc1c986c8834ab6480b51ae6ea",
+    "LocalEngine.cs": "9651c38704a291bbe6a8d394d60dcec4d8f17bb60f09a07240e78d14f916f3ca",
+    "Magnitude.cs": "531742e265902c176cee5055094097e854bbdde355fc2a5ea00acb2cece14a52",
+    "Offline.cs": "d408b70333f26cf92a947e07dd7d2e60b184f0ac8374fd74b9ba8fa465120922",
+    "StatisticalValues.cs": "bf878bca178ebf8cf3439cce65766e853b1b067107481ad51ebf660d1758ba62",
+    "TranslationAudit.cs": "98aed6d22957890c673458d026deda3d4a68415f69cfd9f5d4493c4ac5948a93",
+    "Glossary.tsv": "8ef302aba576ae3db2872ab0b5f9e0c549f096cf914ab4caaf5ea4106d9d0c67"
+  },
+  "adopted": "2026-12-24T03:59:07.679994+00:00",
+  "inputSha": "d66e1b67e67ae043192466356a739478c088b964f2b5eb436e11a8e744ea3ebb"
+}

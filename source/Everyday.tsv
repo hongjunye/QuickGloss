@@ -1,0 +1,13 @@
+id	split	category	source	required
+d01	confirm	headline	City council backs late-night bus service after narrow vote	市|议;夜;公交|巴士
+d02	confirm	headline	Stocks slip as investors wait for jobs data	股;就业|职位
+d03	confirm	advertising	Small bag. Big plans. Shop now and save 15% on your first order.	包;首|第一;15|八五
+d04	confirm	advertising	No strings attached. Cancel anytime, even during the free trial.	免费;取消;随时|任何时候
+d05	confirm	social	TBH, that post aged like milk. The comments are doing all the heavy lifting.	评
+d06	confirm	social	Ngl, I came for the headline and stayed for the replies.	标题;回复|评论
+d07	confirm	casual	Hey, could you give me a rain check? My train's running late.	火车|列车|车;晚|误|延
+d08	confirm	casual	I’m on the fence. Can we sleep on it and talk tomorrow?	明天|明日;犹豫|考虑|想想|决定|不定|拿不准
+d09	confirm	Chinese	你先忙吧，我开完会再给你回电话。	call|phone;meeting
+d10	confirm	Chinese	今天下单立省 120 元，每个账户只能使用一次。	120;once|one|single;account
+d11	confirm	Chinese	哈哈，我本来只想看一眼评论，结果一刷就过了半小时。	comment|repl;half an hour|thirty minutes|30 minutes
+d12	confirm	patent	The device according to claim 3, wherein neither connector contacts the outer housing.	权利要求;3;连接;外壳|壳体;均不|都不|不与|不接触|不和

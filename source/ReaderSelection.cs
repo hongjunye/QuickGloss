@@ -80,8 +80,49 @@ namespace QuickGloss {
         }
     }
 
+    // Serialized by Reading.Page. The view owns its list, while the
+    // immutable glyph runs may be shared. Bound dense and long documents
+    // by both page count and approximate total character/edge storage.
+    internal sealed class PdfHitCache {
+        sealed class Layer {
+            internal int Index,Cost;
+            internal PdfRun[] Runs;
+        }
+        const int Budget=120000;
+        int used;
+        readonly LinkedList<Layer> recent=new LinkedList<Layer>();
+        internal bool Visit(int index,List<PdfRun> layer) {
+            for(var item=recent.First;item!=null;item=item.Next) {
+                if(item.Value.Index!=index) continue;
+                recent.Remove(item); recent.AddFirst(item);
+                layer.AddRange(item.Value.Runs);
+                return true;
+            }
+            return false;
+        }
+        // Called only after a miss or first extraction.
+        internal void Add(int index,List<PdfRun> runs) {
+            if(runs==null || runs.Count>1600) return;
+            int cost=0;
+            foreach(var run in runs) {
+                cost+=run.Text.Length+32;
+                if(cost>Budget/3) return;
+            }
+            while(recent.Count>=6 || used+cost>Budget) {
+                used-=recent.Last.Value.Cost;
+                recent.RemoveLast();
+            }
+            recent.AddFirst(new Layer {Index=index,Cost=cost,Runs=runs.ToArray()});
+            used+=cost;
+        }
+        internal void Clear() {recent.Clear();used=0;}
+    }
+
     internal sealed partial class DocumentReader {
         internal Action<string,System.Drawing.Point> TranslateSelection;
+        internal Action ConfigureSelection;
+        internal string SelectedContext;
+        internal string CurrentId {get {return book==null?"":book.Identity;}}
         Button selectionIcon;
         Canvas selectionLayer;
         string selected;
@@ -94,9 +135,15 @@ namespace QuickGloss {
             selectionIcon.Click+=delegate {
                 if(paused || String.IsNullOrEmpty(selected)) return;
                 var source=selected;
+                SelectedContext="";
+                if(choice!=null && choice.Text!=null && choice.Text.Length>source.Length) {
+                    int a=Math.Max(0,choice.Start-180);
+                    int b=Math.Min(choice.Text.Length,choice.Start+choice.Length+180);
+                    SelectedContext=choice.Text.Substring(a,b-a);
+                }
                 var point=selectionIcon.PointToScreen(new Point(14,14));
                 ClearSelection();
-                if(options.Key.Length==0) { settings(); return; }
+                if(!selectionOptions.Ready) { (ConfigureSelection??settings)(); return; }
                 if(TranslateSelection!=null)
                     TranslateSelection(source,new System.Drawing.Point((int)point.X,(int)point.Y));
             };

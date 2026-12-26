@@ -1,0 +1,13 @@
+id	family	direction	source
+L13	address	1	The second figure can be viewed at https://example.org/preview/{v6}.jpg.
+L14	address	1	The graph at https://example.org/exports/{v7}.svg shows both estimates.
+L15	address	1	The plot is saved at https://example.com/files/{v8}.tif.
+L16	address	1	The original drawing is available at https://example.net/{v1}/panel.tiff.
+L17	address	1	For the full illustration, see https://example.org/download/{v1}.JPEG.
+L18	address	1	The images in https://example.net/img/{v2}/scan.png are not to scale.
+L19	address	1	The raw measurements are in https://example.org/files/data-{v3}.tsv.
+L20	address	1	A transcript is online at https://example.net/{v1}/record.pdf.
+L21	address	1	The spreadsheet at https://example.org/files/{v4}.xlsx lists the sales figure for March.
+L22	address	1	We could not match the final figure to the total in https://example.com/tables/{v7}.csv.
+L23	address	1	The file at https://example.com/data/{v6}.json contains the name of each unit.
+L24	address	2	请查看 https://example.org/images/part-{v9}.png 中的示意图。

@@ -21,3 +21,19 @@ reader.json
 *.qgf
 *.qgloss
 *.pdf
+
+/Resources/
+/source/__pycache__/
+
+# Private release checks and retired local screenshot sets
+*.qgsources
+*.part
+*.gguf
+*.db
+*.db-wal
+*.db-shm
+**/__pycache__/
+*.pyc
+/docs/images/130-*.png
+/docs/images/140-*.png
+/docs/images/200-*.png

@@ -1,0 +1,19 @@
+{
+  "frozen": "2026-12-24T03:20:42.787071+00:00",
+  "code": {
+    "DictionaryIndex.cs": "7b1241d3ff8532e06a00a9ca8afbc0512848a5b5bfddd440e415fb9db8f97b14",
+    "HyTranslation.cs": "42a8ac7278e096d71cdcbe48447a35b489b938d460d054566dc4bb811fff91b3",
+    "Lexicon.cs": "62ef6257f020ee618d3b8058d6c287a1160c038040e9506d171ad63bc92c789e",
+    "LocalEngine.cs": "d743dc8192242fe55be2fc7717f1a0ac10690b69f52d53009d14af9f5cc9c46c",
+    "Magnitude.cs": "531742e265902c176cee5055094097e854bbdde355fc2a5ea00acb2cece14a52",
+    "Offline.cs": "4425b3872fabcc70e82ecc1d96a5e121e8a31dbea367b0c573b4437e7d63031c",
+    "StatisticalValues.cs": "4e81c9e8455f4d4b532576f21574f83de1e643a1aefea5423120a3971bd96a70",
+    "TranslationAudit.cs": "c6e18f271fef60d8ca4be915c30c90f3fa1f2a132b8d119a7eff2ff2b83d63ca"
+  },
+  "glossary": "8ef302aba576ae3db2872ab0b5f9e0c549f096cf914ab4caaf5ea4106d9d0c67",
+  "forms": "ec525739b7641f44af57d99218daece3b1991cdb0e0a677f651bd8903d8742ac",
+  "punctuation": "cad4b25403ae9899d29326342f7bc4d4ce268ef793c9c66ca18d4b4c1ce7268f",
+  "created": "2026-12-24T03:21:11.860109+00:00",
+  "transfer": "6a8efa368c3f3aa5df4cd6d31e1997279c15eba3e2a44aa96afaefd19641edbc",
+  "mixed": "81c36fbb84441d15a33ebe4112c983e965474d4a07ef28e81f71b9df4440678c"
+}

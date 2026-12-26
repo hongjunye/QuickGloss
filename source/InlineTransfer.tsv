@@ -1,0 +1,49 @@
+id	split	category	source	expected
+Y01	format	bracket	In neither trial was the daily intake of salt estimated[5,7].	[5,7]
+Y02	format	bracket	The committee agreed to the amendment[105].	[105]
+Y03	format	bracket	Adults reported fewer missed appointments after the schedule changed[2,4,9].	[2,4,9]
+Y04	format	bracket	The earlier review [19] had reached the opposite conclusion[26].	[19]|[26]
+Y05	format	bracket	Most children completed both assessments [13–14, 18].	[13–14, 18]
+Y06	format	bracket	The evidence is limited and may not apply to older adults with mild symptoms[92,93].	[92,93]
+Y07	format	bracket	There are also other explanations for the apparent improvement [42][43].	[42]|[43]
+Y08	format	bracket	Although the median income declined, the mean income did not[22].	[22]
+Y09	format	bracket	This year’s mean temperature increased by 0.4 °C [116–119].	[116–119]
+Y10	format	bracket	Earlier reports were inconclusive[19, 20]. Later work found no association[38].	[19, 20]|[38]
+Y11	format	bracket	The upper limit of the confidence interval differed substantially between the studies[32,34].	[32,34]
+Y12	format	bracket	Does this result contradict the findings of the larger survey[41]?	[41]
+Y13	format	caption	The youngest group reported the highest satisfaction (Fig. 11A).	图11A
+Y14	format	caption	The two estimates were broadly consistent (Figs. 9–11).	图9–11
+Y15	format	caption	Sales fell only in February (Fig. 7b).	图7b
+Y16	format	caption	Data are shown as percentages of all respondents (Fig. S14).	图S14
+Y17	format	caption	The effect varied across the studies (Supplementary Fig. 3).	补充图3
+Y18	format	caption	The costs of equipment and transport were similar (Table 8.2).	表8.2
+Y19	format	caption	Participation by age group changed little (Table A4).	表A4
+Y20	format	caption	No evidence for this explanation was found (Fig. 2A–C).	图2A–C
+Y21	format	linked	The main comparison excluded incomplete observations (Table 16, https://example.org/materials/survey).	表16|https://example.org/materials/survey
+Y22	format	linked	The confidence interval crossed zero (Fig. 10b, https://example.org/part/10b).	图10b|https://example.org/part/10b
+Y23	format	linked	The spring values were lower (Supplemental Table B3; https://example.org/results?id=30).	补充表B3|https://example.org/results?id=30
+Y24	format	linked	Both routes were closed for repairs (Appendix Fig. D12, https://example.org/north#diversion).	附录图D12|https://example.org/north#diversion
+Y25	format	linked	The two datasets overlapped to a considerable degree (Extended Data Figure 3, https://example.org/overlap.pdf).	扩展数据图3|https://example.org/overlap.pdf
+Y26	format	linked	The total remained unchanged at 68 (Supplementary Table S17, https://example.org/download/annual-v3.csv).	补充表S17|https://example.org/download/annual-v3.csv
+Y27	format	linked	Eight stations reported no delays (Figs. 10–12, https://example.org/rail/records). Service resumed the next day.	图10–12|https://example.org/rail/records
+Y28	format	linked	After accounting for age and sex, the estimated differences were small (Supplementary Fig. S9c, https://example.org/study/extra?ref=9).	补充图S9c|https://example.org/study/extra?ref=9
+Y29	format	body	See Fig. 13 for the revised fee schedule.	图13
+Y30	format	body	The difference in Fig. 5 was not statistically significant.	图5
+Y31	format	body	Only the large cities (Fig. 1d) reported shorter waiting times.	图1d
+Y32	format	body	The earlier report [16] covered only one of the regions.	[16]
+Y33	format	body	As shown in Fig. S7, the two curves never cross.	图S7
+Y34	format	body	Published estimates [50–53] range from 8% to 27%.	[50–53]
+Y35	format	body	The number of requests (Table 14) was higher than expected.	表14
+Y36	format	body	Table 2 reports the minimum, median and maximum for each group.	表2
+Y37	format	control	The table was set for six, but only three guests arrived.	=
+Y38	format	control	It is difficult to figure out how the count changed.	=
+Y39	format	control	They reported a record figure of 87% in July.	=
+Y40	format	control	There was no detectable difference (P = 0.63).	=
+Y41	format	control	The coordinate pairs were stored as [x,y] in the original file.	=
+Y42	format	control	The odds ratio was 1.07 (95% CI, 0.97–1.19).	=
+Y43	format	control	The last recorded address was https://example.org/archive/fig.7.pdf.	=
+Y44	format	control	Open the report in the browser (https://example.org/notes).	=
+Y45	format	control	The archive contains three files named fig.4.png, fig.7.pdf and fig.12.jpg.	=
+Y46	format	control	I ordered a small cake and a fresh fig.	=
+Y47	format	control	The operator chose item 4 [optional] from the list.	=
+Y48	format	control	The figure skater won two medals at the winter games.	=

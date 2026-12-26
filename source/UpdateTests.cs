@@ -14,6 +14,7 @@ namespace QuickGloss {
     internal static partial class Tests {
         sealed class UpdateServer : HttpMessageHandler {
             internal string target=Releases.Root+"tag/v9.1.2";
+            internal string version="9.1.2";
             internal byte[] package;
             internal string checksum;
             internal bool external,receivedSecret;
@@ -34,7 +35,7 @@ namespace QuickGloss {
                     req.Content!=null || req.Method!=HttpMethod.Get;
                 string url=req.RequestUri.AbsoluteUri;
                 var r=new HttpResponseMessage(HttpStatusCode.Found);
-                string asset=Releases.Root+"download/v9.1.2/"+Releases.Package;
+                string asset=Releases.Root+"download/v"+version+"/"+Releases.Package;
                 if(url==Releases.Root+"latest") r.Headers.Location=new Uri(target);
                 else if(url==asset+".sha256") {
                     r.StatusCode=HttpStatusCode.OK;
@@ -82,7 +83,7 @@ namespace QuickGloss {
                 catch(OperationCanceledException) { cancelled=true; }
                 Check(cancelled,"cancelled download cannot be installed");
             }
-            Check(Rejects(()=>UpdateInstall.Restart(Releases.Current,null)),"never replace with same or older release");
+            Check(Rejects(()=>UpdateInstall.Restart(Releases.Current,null)),"never replace from an empty payload");
             string folder=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),"QuickGloss-check-"+Guid.NewGuid().ToString("N"))).FullName;
             try {
                 string path=Path.Combine(folder,"QuickGloss.exe"), prefs=Path.Combine(folder,"preferences.dat");
@@ -115,7 +116,9 @@ namespace QuickGloss {
             var button=(Button)p.Window.FindName("Update");
             var label=(TextBlock)p.Window.FindName("UpdateStatus");
             Check(!p.UnsavedSettings() && (string)button.Content=="检查更新","settings initially ready for on-demand check");
-            var server=new UpdateServer {target=Releases.Root+"tag/v"+Releases.Current.ToString(3)};
+            Check(Releases.Label=="2.0.0-beta1" && Releases.NewerStable(new Version(2,0,0,0)) &&
+                !Releases.NewerStable(new Version(1,30,1,0)),"named beta offers its matching stable release only when published");
+            var server=new UpdateServer {target=Releases.Root+"tag/v1.30.1"};
             p.RunUpdate(server).GetAwaiter().GetResult();
             Check(label.Text=="已是最新版" && server.requests==1,"up-to-date check never downloads assets");
             server=new UpdateServer();
@@ -124,7 +127,7 @@ namespace QuickGloss {
             p.ReaderOpen=()=>true;
             server=new UpdateServer();
             p.RunUpdate(server).GetAwaiter().GetResult();
-            Check(server.requests==0 && label.Text.Contains("PDF"),"protect open reader");
+            Check(server.requests==0 && label.Text.Contains("对照阅读") && label.Text.Contains("文档翻译"),"protect open reader or active document translation before any update request");
             p.ReaderOpen=()=>false;
             var key=(PasswordBox)p.Window.FindName("ApiKey");
             key.Password="pending";

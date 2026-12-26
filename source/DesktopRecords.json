@@ -1,0 +1,99 @@
+{
+  "fixtures": {
+    "html": "23a17e5f5aba9c99e46e787705e2d62cfde4bf3795f3c62e27d9c9a6deec4b0a",
+    "rtf": "3ed58fbcaaa716632041f3fcf195c0f21d5ee41b260afbc0ab26a91c49ef745b",
+    "pdf": "488e5cb610ad80013979d79d7796d8f2ddc7a147864cd522b79fc73d43c70f3f"
+  },
+  "sessions": [
+    {
+      "file": "run-20261224-005209.txt",
+      "sha256": "9ab9c221a05cc96ebb87eec7bb25307042fada4325659f1bae44acb6e488e690",
+      "stage": "probe",
+      "total": 1
+    },
+    {
+      "file": "run-20261224-005436.txt",
+      "sha256": "68e88de7d351cc1a3db10b5f362fc1d31837b5bcd6472eeaff1d7465791c0134",
+      "stage": "earlier",
+      "total": 7
+    },
+    {
+      "file": "run-20261224-152017.txt",
+      "sha256": "ab247e83d9a6fb58f846960b6c22a35058757bb08e7661fdc58ba3a5d760d4ef",
+      "stage": "pdf-off",
+      "total": 2
+    },
+    {
+      "file": "run-20261224-152340.txt",
+      "sha256": "5df304744a74bf0af2aeeabb5282088d1b068b1085ccd2df4dc81586153f4095",
+      "stage": "pdf-once",
+      "total": 1
+    },
+    {
+      "file": "run-20261224-152752.txt",
+      "sha256": "692e6c6de0d97f729c14570ed48e681b4056bcdc9614c2a5839fe01f651e2f2d",
+      "stage": "pdf-ready",
+      "total": 3
+    },
+    {
+      "file": "run-20261224-153157.txt",
+      "sha256": "82655860744dd893a4adc708e51f87a42695c7f727ea9d72cf45f6035e8a4426",
+      "stage": "margin-before",
+      "total": 7
+    },
+    {
+      "file": "run-20261224-153555.txt",
+      "sha256": "39509af640467b53d614ace3e99f669fb27629da8fae5b894f1562348a9d956d",
+      "stage": "margin-first",
+      "total": 3
+    },
+    {
+      "file": "run-20261224-153739.txt",
+      "sha256": "9491166edc051f12990521500c754b906499c74188b0a23fabf9b0fc7deb31ea",
+      "stage": "margin-final",
+      "total": 4
+    },
+    {
+      "file": "run-20261224-154218.txt",
+      "sha256": "67af0f5d2489bfb3fed0116a391f601d579fc5cdbbc458378aaf104593c0ecc5",
+      "stage": "browser-before",
+      "total": 3
+    },
+    {
+      "file": "run-20261224-154452.txt",
+      "sha256": "0484295ac53c2963685848a2c9d0bff49141bef08e80a61143fd46545530d6e3",
+      "stage": "browser-final",
+      "total": 4
+    },
+    {
+      "file": "run-20261224-173532.txt",
+      "sha256": "deea43fbd0e714d84edb17d1ad603ee8bf8ed229b04c871fb1cef49681caa0c9",
+      "stage": "word-repeat",
+      "total": 1
+    },
+    {
+      "file": "run-20261225-165415.txt",
+      "sha256": "048391cdf356c476d983ffc47e027ae9aba1e149b5840618dfe7ca91ebdd95ab",
+      "stage": "word-extend",
+      "total": 9
+    },
+    {
+      "file": "run-20261225-182953.txt",
+      "sha256": "ec78014c23b2128793372faae52e3655ad0ed6b8297071a8b9a14d2780e39985",
+      "stage": "pdf-initial",
+      "total": 7
+    },
+    {
+      "file": "run-20261225-183914.txt",
+      "sha256": "375a16330c144e25136114b634d92aa8691a6133968bb498d7ded5c726ff6156",
+      "stage": "pdf-clear",
+      "total": 5
+    },
+    {
+      "file": "run-20261225-184411.txt",
+      "sha256": "50bee02c8ccec203ea9afb146413ea50da39aa83018a7934ec1c7dd4c7adf843",
+      "stage": "word-last",
+      "total": 8
+    }
+  ]
+}

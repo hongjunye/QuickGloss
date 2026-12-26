@@ -1,0 +1,49 @@
+id	split	focus	text	checks
+PD01	development	腹部	The second report mentioned laparotomy in only 3 cases.	开腹|剖腹;3;!腹腔镜
+PD02	development	腹部	Laparoscopy was listed as an examination in the earlier paper.	腹腔镜;!开腹|剖腹
+PD03	development	眼科	The authors reported outcomes after trabeculectomy.	小梁.{0,2}切除;!小梁.{0,2}切开
+PD04	development	眼科	The English abstract refers to trabeculotomy twice.	小梁.{0,2}切开;!小梁.{0,2}切除
+PD05	development	消化	The database distinguished gastrotomy from gastrectomy.	胃.{0,2}切开;胃.{0,2}切除
+PD06	development	呼吸	The table used separate codes for tracheotomy and tracheostomy.	气管切开;气管造[口瘘]
+PD07	development	妇科	The registry listed hysterectomy as a previous operation.	子宫.{0,2}切除
+PD08	development	妇科	The corrected record says hysterotomy instead of hysterectomy.	子宫.{0,2}切开;子宫.{0,2}切除
+PD09	development	胸部	The review compared reports of thoracotomy and thoracoscopy.	开胸|胸[廓腔]?切开;胸腔镜
+PD10	development	消化	Do the historical records include any colonoscopies?	结肠镜|肠镜
+PD11	development	骨科	We found no entry for arthroplasty in the chart.	关节.{0,3}(?:成形|置换|造形);未|没有|无|找不到
+PD12	development	肿瘤	The new appendix summarizes 15 mastectomies.	乳[房腺].{0,3}切除;15
+PD13	development	肿瘤	Two reports on thyroidectomy were excluded.	甲状腺.{0,3}切除
+PD14	development	肿瘤	A separate table covers hospital stays after nephrectomy.	肾.{0,2}切除
+PD15	development	检查	The report mentioned a biopsy but gave no results.	活检|活[体组].{0,4}(?:检查|切片)
+PD16	development	检查	Were the findings on bronchoscopy recorded separately?	支气管镜
+PV01	validation	泌尿	Cystoscopy was the subject of the final lecture.	膀胱镜
+PV02	validation	消化	The authors disagreed on the number of previous colectomies.	结肠.{0,2}切除
+PV03	validation	妇科	The review did not include cases of bilateral oophorectomy.	卵巢.{0,2}切除;双侧|两侧
+PV04	validation	耳鼻喉	Tonsillectomy appeared in 27 records.	扁桃[体腺].{0,2}(?:切除|摘除);27
+PV05	validation	消化	The summary listed cholecystectomy under past operations.	胆囊.{0,2}切除
+PV06	validation	呼吸	We located three articles about pneumonectomy.	肺.{0,2}切除
+PV07	validation	肝胆	The abstract gave no details about the extent of hepatectomy.	肝.{0,2}切除
+PV08	validation	内分泌	The review focused on outcomes after adrenalectomy.	肾上腺.{0,2}切除
+PV09	validation	消化	How many abstracts mentioned an ileostomy or a colostomy?	回肠.{0,2}造[口瘘];结肠.{0,2}造[口瘘]
+PV10	validation	妇科	A short chapter discusses hysteroscopy.	宫腔镜|子宫镜
+PV11	validation	神经	The two summaries used different definitions of craniotomy.	开颅|颅[骨脑]?切开
+PV12	validation	骨科	The panel reviewed follow-up data after laminectomy.	椎板.{0,2}切除
+PV13	validation	眼科	How many records mentioned vitrectomy?	玻璃体.{0,2}切除
+PV14	validation	检查	Arthroscopy and arthrocentesis were recorded under different codes.	关节镜;关节.{0,2}穿刺
+PV15	validation	泌尿	The first page describes a survey about prostatectomy.	前列腺.{0,2}切除
+PV16	validation	心血管	The registry included 6 reports of coronary angioplasty.	冠[状心]?.{0,4}(?:血管|动脉).{0,2}(?:成形|成型|扩张);6
+PV17	validation	耳鼻喉	The paper on tympanoplasty appeared in May.	鼓室.{0,2}(?:成形|成型)|中耳整复
+PV18	validation	重建	The oldest publication on rhinoplasty had no abstract.	鼻.{0,2}(?:成形|成型|整形)|隆鼻
+PV19	validation	消化	The two studies of appendectomy were published a decade apart.	阑尾.{0,2}切除
+PV20	validation	妇科	Salpingectomy was mentioned only in the footnote.	输卵管.{0,2}切除
+PC01	control	软件	The code editor supports both cut and paste.	=
+PC02	control	新闻	The opening ceremony was postponed until Friday.	=
+PC03	control	光学	Optical microscopy reveals details in old paintings.	=
+PC04	control	机械	The replacement part will be shipped in 7 days.	=
+PC05	control	新闻	The team announced a new joint venture.	=
+PC06	control	对话	I left the scope of the project unchanged.	=
+PC07	control	专利	The claim describes a thin flexible joint.	=
+PC08	control	新闻	Investigators moved the hearing to a larger room.	=
+PC09	control	采样	The museum will display a small sample of the collection.	=
+PC10	control	光学	The chapter discusses infrared spectroscopy.	=
+PC11	control	天文	Students used a telescope to observe the moon.	=
+PC12	control	摄影	The camera captured a wide opening in the wall.	=

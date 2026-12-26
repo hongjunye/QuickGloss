@@ -1,0 +1,6 @@
+name	file	batch	sha256
+subject-probe	relations-probe-20261224-034846.jsonl	subject-56	772489e62d1b6821707ef13dea94fb127b8c54520fe0e967f3000ebb63a8e185
+subject-check	relations-check-20261224-034932.jsonl	subject-57	e49c171929ff9939d2979f09ff3c28c638670063101311146b96f09d516862a0
+subject-fields	relations-check-20261224-034713.jsonl	context-57b	033e6fbcf17189e2626b7e04f667a915732f384b6f84b4087d7ce11c3c57a007
+subject-transfer	relations-check-20261224-035016.jsonl	relation-release-57	2dac8a5db51d4b1a34c1961d9a6820315e9ef63c352117f737b6009a9b73b649
+subject-repeat	relations-retest-20261224-035159.jsonl	relation-release-57	b43f73d91a145d206b0f5fa860f32e08fb8b403b1e406cafc1e60770d585d914

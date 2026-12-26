@@ -1,0 +1,951 @@
+{
+  "scope": "beta1",
+  "files": {
+    "ReadingCredits.json": "a5f06fe722dcf48cb5d8ce3a48e527350fe9a4a478212b2717d4e90c7f98a7b1",
+    "ReadingPapers.json": "d5465424f8bd635f3b348f338c3cdf5b1627deab79fb60d7e4b85e24aa13e625",
+    "ReadingReview.json": "cfc822de5ff26477d7d223c2f3a7acbb67aa2a8b3869313b5756fa5ad9678365",
+    "before.json": "94b3320b767d46b99a0290cc79578b758a3b5c888532c6f7d8dff4475009a3d8",
+    "after.json": "ec7df4766ee837941fe928ea4461746b926662a5a547b4d33f131ddff50438de",
+    "formatted.jsonl": "4527df7057293466e6dfd378c6a45a7d7aca9a0959b67e6d47c89e5d153cfde0",
+    "layout.jsonl": "74f2dd1d733bc27ba734e9602abc599c507258c3f24dbc141dc10469910f2012",
+    "profiles-initial.jsonl": "ae2cf9fb925bdd3cf6c4789b25e37bc3cffffe5a800b5314a9853f26ecafa8ce",
+    "profiles-current.jsonl": "1d8fc51e17050489470dddf49897f734bf26400e364ee3cf86bbaa390e197def",
+    "captions.jsonl": "bef3d0975a9bbeeb47dc996accb8418eb79d1dd655ccf92cf87f65ae3443065b",
+    "replay.jsonl": "aa4ac87ec785f636ddfbdfc27ab4421e9665339cbabadd68c5b2932337d904e0",
+    "layers.jsonl": "15a12411827109a7c50890059ed1547b45eea87991714d00cc1996a3e43ce66f"
+  },
+  "paths": {
+    "before.json": "before242.json",
+    "after.json": "after312.json",
+    "formatted.jsonl": "style314/formatted.jsonl",
+    "layout.jsonl": "solo284/layout.jsonl",
+    "profiles-initial.jsonl": "wire301/profiles.jsonl",
+    "profiles-current.jsonl": "wire320/profiles.jsonl",
+    "captions.jsonl": "caption299/layout.jsonl",
+    "replay.jsonl": "solo284/replay.jsonl",
+    "layers.jsonl": "layer-baseline159/layers.jsonl"
+  },
+  "runs": [
+    {
+      "name": "pilot128",
+      "series": "联通检查",
+      "note": "准备",
+      "count": 4,
+      "engine": "openai",
+      "input": "45d1105f7365abdf57c56b6e8eab29c48a3d24fca3b7adc9f5482fe65a227384",
+      "cases": "8569b4c474115cc5506c70d4d34168dc4817dfb248588a6e16f6d7eb8931d54e",
+      "raw": "e87670fba89156f87ea7d90c87ddf3a2162035121043b9f4bce280162e24642e"
+    },
+    {
+      "name": "cloudbefore128",
+      "series": "首轮 · 88 篇",
+      "note": "自动基线",
+      "count": 352,
+      "engine": "openai",
+      "input": "b0da48f8e15c2cac62ea8229e0f897d6df9b1ac32237fb86ed7a93048df51865",
+      "cases": "6a34d986ec55f87cc94701782ebb9e29650da18c1429e53823f0ccdd202cbe9d",
+      "raw": "1f2c4ba8937cc838639afb548d6dad8690aac43d043d010d3471c3ab669d7a0e"
+    },
+    {
+      "name": "cloudzh136",
+      "series": "首轮 · 88 篇",
+      "note": "中文提示",
+      "count": 352,
+      "engine": "openai",
+      "input": "b0da48f8e15c2cac62ea8229e0f897d6df9b1ac32237fb86ed7a93048df51865",
+      "cases": "6a34d986ec55f87cc94701782ebb9e29650da18c1429e53823f0ccdd202cbe9d",
+      "raw": "5c2cebd06aee9e5e5da7d696ab96b974e1ca0ee6ed2fb5994670d0038abc82ba"
+    },
+    {
+      "name": "clouden135",
+      "series": "首轮 · 88 篇",
+      "note": "英文提示",
+      "count": 352,
+      "engine": "openai",
+      "input": "b0da48f8e15c2cac62ea8229e0f897d6df9b1ac32237fb86ed7a93048df51865",
+      "cases": "6a34d986ec55f87cc94701782ebb9e29650da18c1429e53823f0ccdd202cbe9d",
+      "raw": "7d46fc63fa39ca4fa3cac80b093c2c9c47f58c51d5fa9668664d1c5cb810d018"
+    },
+    {
+      "name": "clouddata137",
+      "series": "首轮 · 88 篇",
+      "note": "专业提示",
+      "count": 352,
+      "engine": "openai",
+      "input": "b0da48f8e15c2cac62ea8229e0f897d6df9b1ac32237fb86ed7a93048df51865",
+      "cases": "6a34d986ec55f87cc94701782ebb9e29650da18c1429e53823f0ccdd202cbe9d",
+      "raw": "9a135d5044ebe7d4cc83c9cd37acaab15aad2aabb1d3aecdc8e958dc8653ae85"
+    },
+    {
+      "name": "hybefore129",
+      "series": "首轮 · 88 篇",
+      "note": "本地基线",
+      "count": 352,
+      "engine": "hy3",
+      "input": "b0da48f8e15c2cac62ea8229e0f897d6df9b1ac32237fb86ed7a93048df51865",
+      "cases": "6a34d986ec55f87cc94701782ebb9e29650da18c1429e53823f0ccdd202cbe9d",
+      "raw": "71220a9c69e61610e4bb26a2e792e8ae8487e082000001e4a387862c6d32b270"
+    },
+    {
+      "name": "hydata142",
+      "series": "首轮 · 88 篇",
+      "note": "专业提示",
+      "count": 352,
+      "engine": "hy3",
+      "input": "b0da48f8e15c2cac62ea8229e0f897d6df9b1ac32237fb86ed7a93048df51865",
+      "cases": "6a34d986ec55f87cc94701782ebb9e29650da18c1429e53823f0ccdd202cbe9d",
+      "raw": "73b2c2e4f59bc09a0c11db243e051b2f81eb5bae8f720a9a48ad0d82eac667e9"
+    },
+    {
+      "name": "cloud-controls162",
+      "series": "统计量与术语",
+      "note": "基线",
+      "count": 28,
+      "engine": "openai",
+      "input": "bd8e13d77d802863ba6c61b6a21d09fe083f51454dbeb99c9e81a6acbee056e5",
+      "cases": "5a1dea21c926b2e9ff86deaf0c953920de2983a1f301d9a08f8c95f6e0debed9",
+      "raw": "c52b399ed8c7545d09bb705216b8fc55fa2052190e8610782033a66df3db830b"
+    },
+    {
+      "name": "cloud-rates163",
+      "series": "统计量与术语",
+      "note": "统计量",
+      "count": 28,
+      "engine": "openai",
+      "input": "bd8e13d77d802863ba6c61b6a21d09fe083f51454dbeb99c9e81a6acbee056e5",
+      "cases": "5a1dea21c926b2e9ff86deaf0c953920de2983a1f301d9a08f8c95f6e0debed9",
+      "raw": "8fde4446892810099ea652babe059c73e58cc68c6fa2806298e76d9e830393f3"
+    },
+    {
+      "name": "hy-controls159",
+      "series": "统计量与术语",
+      "note": "基线",
+      "count": 28,
+      "engine": "hy3",
+      "input": "bd8e13d77d802863ba6c61b6a21d09fe083f51454dbeb99c9e81a6acbee056e5",
+      "cases": "5a1dea21c926b2e9ff86deaf0c953920de2983a1f301d9a08f8c95f6e0debed9",
+      "raw": "ebcc98f31bd11176c7c223f5eabfb7e67eddd17707faceff4e08ddfb51809d55"
+    },
+    {
+      "name": "hy-terms160-1",
+      "series": "统计量与术语",
+      "note": "术语 A",
+      "count": 28,
+      "engine": "hy3",
+      "input": "bd8e13d77d802863ba6c61b6a21d09fe083f51454dbeb99c9e81a6acbee056e5",
+      "cases": "5a1dea21c926b2e9ff86deaf0c953920de2983a1f301d9a08f8c95f6e0debed9",
+      "raw": "3c1749cf0b4f084823c179fe4580b4880441997081dd386150ac592224545c08"
+    },
+    {
+      "name": "hy-terms160-2",
+      "series": "统计量与术语",
+      "note": "术语 B",
+      "count": 28,
+      "engine": "hy3",
+      "input": "bd8e13d77d802863ba6c61b6a21d09fe083f51454dbeb99c9e81a6acbee056e5",
+      "cases": "5a1dea21c926b2e9ff86deaf0c953920de2983a1f301d9a08f8c95f6e0debed9",
+      "raw": "52e8966ebf4f0be95d3fb7b72fe373983707df98d7ad0c6328fdbfa5a0c5bd51"
+    },
+    {
+      "name": "hy-terms160-3",
+      "series": "统计量与术语",
+      "note": "术语 C",
+      "count": 28,
+      "engine": "hy3",
+      "input": "bd8e13d77d802863ba6c61b6a21d09fe083f51454dbeb99c9e81a6acbee056e5",
+      "cases": "5a1dea21c926b2e9ff86deaf0c953920de2983a1f301d9a08f8c95f6e0debed9",
+      "raw": "d3e6fda19d183ba09abf4f27dcb14ca29a82edca9761b27f0728da79659b301c"
+    },
+    {
+      "name": "hy-terms160-4",
+      "series": "统计量与术语",
+      "note": "术语 D",
+      "count": 28,
+      "engine": "hy3",
+      "input": "bd8e13d77d802863ba6c61b6a21d09fe083f51454dbeb99c9e81a6acbee056e5",
+      "cases": "5a1dea21c926b2e9ff86deaf0c953920de2983a1f301d9a08f8c95f6e0debed9",
+      "raw": "0a711dfd0e55318ffe5ed6f4bfe0a1931468a3b1753a36dcbbbe7d6349f7bd32"
+    },
+    {
+      "name": "hy-terms160-5",
+      "series": "统计量与术语",
+      "note": "术语 E",
+      "count": 28,
+      "engine": "hy3",
+      "input": "bd8e13d77d802863ba6c61b6a21d09fe083f51454dbeb99c9e81a6acbee056e5",
+      "cases": "5a1dea21c926b2e9ff86deaf0c953920de2983a1f301d9a08f8c95f6e0debed9",
+      "raw": "f28b0d2e345b01d4c8677a4f271af9f76a00939439721bd62ea77787540e034b"
+    },
+    {
+      "name": "cloud-notation166",
+      "series": "记号校验",
+      "note": "基线",
+      "count": 20,
+      "engine": "openai",
+      "input": "1b2fee930fc72c924638202afb03fa0d32b9e47a84607f1fa8fd3ad166f9bfe3",
+      "cases": "f5ece083d41e0f21392a984134c4f3c53d50559768a0707de1d26204868240cf",
+      "raw": "a67becd75ca877fac7c0778ca48a4089024fb1739c65a64ee2488cb5137a404a"
+    },
+    {
+      "name": "cloud-notation166-b",
+      "series": "记号校验",
+      "note": "修订",
+      "count": 20,
+      "engine": "openai",
+      "input": "1b2fee930fc72c924638202afb03fa0d32b9e47a84607f1fa8fd3ad166f9bfe3",
+      "cases": "f5ece083d41e0f21392a984134c4f3c53d50559768a0707de1d26204868240cf",
+      "raw": "b6147a54ce6582a83a55170924df47ef80a6301843edaa65b6edf2a00b5561f0"
+    },
+    {
+      "name": "hy-notation166",
+      "series": "记号校验",
+      "note": "基线",
+      "count": 20,
+      "engine": "hy3",
+      "input": "1b2fee930fc72c924638202afb03fa0d32b9e47a84607f1fa8fd3ad166f9bfe3",
+      "cases": "f5ece083d41e0f21392a984134c4f3c53d50559768a0707de1d26204868240cf",
+      "raw": "ed6065df1fca6440e85cd32a546169333cf2b7097029ad232c858f85ee874f63"
+    },
+    {
+      "name": "hy-notation166-b",
+      "series": "记号校验",
+      "note": "修订",
+      "count": 20,
+      "engine": "hy3",
+      "input": "1b2fee930fc72c924638202afb03fa0d32b9e47a84607f1fa8fd3ad166f9bfe3",
+      "cases": "f5ece083d41e0f21392a984134c4f3c53d50559768a0707de1d26204868240cf",
+      "raw": "bb027f014267755a985f5545ac56516bc39dd439a44c3db974579cc7ba60ea2b"
+    },
+    {
+      "name": "cloud-roles192",
+      "series": "主客体",
+      "note": "基线",
+      "count": 32,
+      "engine": "openai",
+      "input": "d75cb3ccb2cc214d14febf607d035d4ed0fe50cd87c0b8c89d9bfdfacd6ee628",
+      "cases": "78b0347b7c0152124532071f3e2d0a008c7a3c009d73e65f57a566ff700b6aae",
+      "raw": "488feda70f305680fce141ffba5eefde6ad9055bea35e66a98b3f471b5599071"
+    },
+    {
+      "name": "cloud-roles193",
+      "series": "主客体",
+      "note": "提示 B",
+      "count": 32,
+      "engine": "openai",
+      "input": "d75cb3ccb2cc214d14febf607d035d4ed0fe50cd87c0b8c89d9bfdfacd6ee628",
+      "cases": "78b0347b7c0152124532071f3e2d0a008c7a3c009d73e65f57a566ff700b6aae",
+      "raw": "14f7f6d995b9c3afe80924dfc76520fea0905fb76366cc89426e85d4aeaa3417"
+    },
+    {
+      "name": "cloud-roles194",
+      "series": "主客体",
+      "note": "提示 C",
+      "count": 32,
+      "engine": "openai",
+      "input": "d75cb3ccb2cc214d14febf607d035d4ed0fe50cd87c0b8c89d9bfdfacd6ee628",
+      "cases": "78b0347b7c0152124532071f3e2d0a008c7a3c009d73e65f57a566ff700b6aae",
+      "raw": "40d0a4e17194922ab747e8a0e82d049ae6bbebfd5448614e667dbb9a302f41fe"
+    },
+    {
+      "name": "cloud-roles205",
+      "series": "主客体",
+      "note": "提示 D",
+      "count": 32,
+      "engine": "openai",
+      "input": "d75cb3ccb2cc214d14febf607d035d4ed0fe50cd87c0b8c89d9bfdfacd6ee628",
+      "cases": "78b0347b7c0152124532071f3e2d0a008c7a3c009d73e65f57a566ff700b6aae",
+      "raw": "974fb041f57d335810de1fb8b56933598737888e6c3904f3fda1ecbbaec68d02"
+    },
+    {
+      "name": "hy-roles236",
+      "series": "主客体",
+      "note": "基线",
+      "count": 32,
+      "engine": "hy3",
+      "input": "d75cb3ccb2cc214d14febf607d035d4ed0fe50cd87c0b8c89d9bfdfacd6ee628",
+      "cases": "78b0347b7c0152124532071f3e2d0a008c7a3c009d73e65f57a566ff700b6aae",
+      "raw": "412a1390300cc04b9c046d7f52498dfbb3c8e78de117d9c4b342c12aeabb0fee"
+    },
+    {
+      "name": "hy-roles251-1",
+      "series": "主客体",
+      "note": "提示 B",
+      "count": 32,
+      "engine": "hy3",
+      "input": "d75cb3ccb2cc214d14febf607d035d4ed0fe50cd87c0b8c89d9bfdfacd6ee628",
+      "cases": "78b0347b7c0152124532071f3e2d0a008c7a3c009d73e65f57a566ff700b6aae",
+      "raw": "2012a306c74c0a1daa6a2297c1ebf768bacb7d44bf4de147d2e7659687878e1a"
+    },
+    {
+      "name": "hy-roles251-2",
+      "series": "主客体",
+      "note": "提示 C",
+      "count": 32,
+      "engine": "hy3",
+      "input": "d75cb3ccb2cc214d14febf607d035d4ed0fe50cd87c0b8c89d9bfdfacd6ee628",
+      "cases": "78b0347b7c0152124532071f3e2d0a008c7a3c009d73e65f57a566ff700b6aae",
+      "raw": "1c2c8d85361d8fc2c424c65c77210495245d6c2fa80ce7fa385cd3047b3d8e45"
+    },
+    {
+      "name": "cloud-check192",
+      "series": "主客体 · 复查",
+      "note": "基线",
+      "count": 16,
+      "engine": "openai",
+      "input": "1f5f78a14d78c86e772825421dd1ef6efaf7f17a7feb76bcbd9ebad50e549bcc",
+      "cases": "4a4e65aba2f300e3d8b5ff26fd083ea940a812b2b8843cef781f97b8353d90b2",
+      "raw": "86501fbbb7b44826dd3ac0b3530ed7625d6e9b98fbfb0fab271e9acd2f143327"
+    },
+    {
+      "name": "cloud-check193",
+      "series": "主客体 · 复查",
+      "note": "提示 B",
+      "count": 16,
+      "engine": "openai",
+      "input": "1f5f78a14d78c86e772825421dd1ef6efaf7f17a7feb76bcbd9ebad50e549bcc",
+      "cases": "4a4e65aba2f300e3d8b5ff26fd083ea940a812b2b8843cef781f97b8353d90b2",
+      "raw": "8a20175eb1bf00014f8a5baa9b81c6aea3762e843e92409220cc66aa77315440"
+    },
+    {
+      "name": "cloud-check205",
+      "series": "主客体 · 复查",
+      "note": "提示 D",
+      "count": 16,
+      "engine": "openai",
+      "input": "1f5f78a14d78c86e772825421dd1ef6efaf7f17a7feb76bcbd9ebad50e549bcc",
+      "cases": "4a4e65aba2f300e3d8b5ff26fd083ea940a812b2b8843cef781f97b8353d90b2",
+      "raw": "dfe552973b1ec27e772ae73c2b4303dced33cb099b64e5c1d84686f5da6ece9c"
+    },
+    {
+      "name": "hy-check236",
+      "series": "主客体 · 复查",
+      "note": "复查",
+      "count": 16,
+      "engine": "hy3",
+      "input": "1f5f78a14d78c86e772825421dd1ef6efaf7f17a7feb76bcbd9ebad50e549bcc",
+      "cases": "4a4e65aba2f300e3d8b5ff26fd083ea940a812b2b8843cef781f97b8353d90b2",
+      "raw": "b6a89c21a34409736fa736959af3d7f2ff1da23d737b54edc78fddb16f002310"
+    },
+    {
+      "name": "cloud-tone204",
+      "series": "对话",
+      "note": "提示 A",
+      "count": 24,
+      "engine": "openai",
+      "input": "a5b152fe3d1a5e95b4a166fd852eda701fdfc8e9d451a26ef249c65bd9305d7e",
+      "cases": "e176c360b3a2ff5a43056a10b6a5e0136be42015ed6e43a43429b479fbb9bba0",
+      "raw": "d4c739d2dc8963cf403221f98454464fedc4259a7c7f67c5916699b34bc02704"
+    },
+    {
+      "name": "cloud-tone204b",
+      "series": "对话",
+      "note": "重复",
+      "count": 24,
+      "engine": "openai",
+      "input": "a5b152fe3d1a5e95b4a166fd852eda701fdfc8e9d451a26ef249c65bd9305d7e",
+      "cases": "e176c360b3a2ff5a43056a10b6a5e0136be42015ed6e43a43429b479fbb9bba0",
+      "raw": "80cc877b3f36445b7ad3fd04238cbf738e5e1d92c4dc4c60bb5a3716be0aab12"
+    },
+    {
+      "name": "cloud-tone205",
+      "series": "对话",
+      "note": "提示 B",
+      "count": 24,
+      "engine": "openai",
+      "input": "a5b152fe3d1a5e95b4a166fd852eda701fdfc8e9d451a26ef249c65bd9305d7e",
+      "cases": "e176c360b3a2ff5a43056a10b6a5e0136be42015ed6e43a43429b479fbb9bba0",
+      "raw": "ea11fcdaf9e8bbeb4b2db78df4489c1626ef64a6a9fe3e7864f0bd1f559b041c"
+    },
+    {
+      "name": "hy-tone236",
+      "series": "对话",
+      "note": "基线",
+      "count": 24,
+      "engine": "hy3",
+      "input": "a5b152fe3d1a5e95b4a166fd852eda701fdfc8e9d451a26ef249c65bd9305d7e",
+      "cases": "e176c360b3a2ff5a43056a10b6a5e0136be42015ed6e43a43429b479fbb9bba0",
+      "raw": "58a81c371db86c2f0e95aa5bf4206758f639038c7296fe80147390ab04a6dea5"
+    },
+    {
+      "name": "hy-tone251-1",
+      "series": "对话",
+      "note": "提示 B",
+      "count": 24,
+      "engine": "hy3",
+      "input": "a5b152fe3d1a5e95b4a166fd852eda701fdfc8e9d451a26ef249c65bd9305d7e",
+      "cases": "e176c360b3a2ff5a43056a10b6a5e0136be42015ed6e43a43429b479fbb9bba0",
+      "raw": "e659e2466772ae07a2c057c2d60ac43ea22f9b7d77a29cd3a9a6a548f9c1e26f"
+    },
+    {
+      "name": "hy-tone251-2",
+      "series": "对话",
+      "note": "提示 C",
+      "count": 24,
+      "engine": "hy3",
+      "input": "a5b152fe3d1a5e95b4a166fd852eda701fdfc8e9d451a26ef249c65bd9305d7e",
+      "cases": "e176c360b3a2ff5a43056a10b6a5e0136be42015ed6e43a43429b479fbb9bba0",
+      "raw": "aec05649a51cbdc95fadc4317955658dda3a5afe3f600ae12ce2b96d07a9a186"
+    },
+    {
+      "name": "cloud-count206",
+      "series": "分母与计数",
+      "note": "基线",
+      "count": 32,
+      "engine": "openai",
+      "input": "cfae7f1ea28b3c2ff582331183f099b149bd6dc745202fa62f9f81a8326cfd12",
+      "cases": "8a55ff82b3993bac0bc2fde383fb3bb081b0b8745cacb962c06af90e4892e578",
+      "raw": "3644162395042fd5dd9fef1017a867dae16e278d66279f36ffd22fc4a342dbe7"
+    },
+    {
+      "name": "cloud-count208-1",
+      "series": "分母与计数",
+      "note": "提示 B",
+      "count": 32,
+      "engine": "openai",
+      "input": "cfae7f1ea28b3c2ff582331183f099b149bd6dc745202fa62f9f81a8326cfd12",
+      "cases": "8a55ff82b3993bac0bc2fde383fb3bb081b0b8745cacb962c06af90e4892e578",
+      "raw": "bb1677be267f1b8dabac5eed0c23f7499f0562ac0affb6c7335492e2b7059fd1"
+    },
+    {
+      "name": "cloud-count208-2",
+      "series": "分母与计数",
+      "note": "提示 C",
+      "count": 32,
+      "engine": "openai",
+      "input": "cfae7f1ea28b3c2ff582331183f099b149bd6dc745202fa62f9f81a8326cfd12",
+      "cases": "8a55ff82b3993bac0bc2fde383fb3bb081b0b8745cacb962c06af90e4892e578",
+      "raw": "0363eedb19d4d5751e39b3d2ef36ad769dc1b4ad58fb2a45f8d141600c7ca495"
+    },
+    {
+      "name": "cloud-count210",
+      "series": "分母与计数",
+      "note": "提示 D",
+      "count": 32,
+      "engine": "openai",
+      "input": "cfae7f1ea28b3c2ff582331183f099b149bd6dc745202fa62f9f81a8326cfd12",
+      "cases": "8a55ff82b3993bac0bc2fde383fb3bb081b0b8745cacb962c06af90e4892e578",
+      "raw": "e42d29f6732238df2477272b43d16cd7294eff2ba84c743cfd2113e5a736f383"
+    },
+    {
+      "name": "cloud-count211",
+      "series": "分母与计数",
+      "note": "提示 E",
+      "count": 32,
+      "engine": "openai",
+      "input": "cfae7f1ea28b3c2ff582331183f099b149bd6dc745202fa62f9f81a8326cfd12",
+      "cases": "8a55ff82b3993bac0bc2fde383fb3bb081b0b8745cacb962c06af90e4892e578",
+      "raw": "2e117f8c18ca9cc2658b0178ffd304b194631267ec0d8b51b38842133ed9f883"
+    },
+    {
+      "name": "hy-count236",
+      "series": "分母与计数",
+      "note": "基线",
+      "count": 32,
+      "engine": "hy3",
+      "input": "cfae7f1ea28b3c2ff582331183f099b149bd6dc745202fa62f9f81a8326cfd12",
+      "cases": "8a55ff82b3993bac0bc2fde383fb3bb081b0b8745cacb962c06af90e4892e578",
+      "raw": "c734b823da5f73e054ee73064edb5867e15587547f0967c93de97cab8a0c2ba3"
+    },
+    {
+      "name": "hy-count251-1",
+      "series": "分母与计数",
+      "note": "提示 B",
+      "count": 32,
+      "engine": "hy3",
+      "input": "cfae7f1ea28b3c2ff582331183f099b149bd6dc745202fa62f9f81a8326cfd12",
+      "cases": "8a55ff82b3993bac0bc2fde383fb3bb081b0b8745cacb962c06af90e4892e578",
+      "raw": "9325519da90d44cdc597007cd1c5e8cf80b8b0e35049e5477332682f9f37e33e"
+    },
+    {
+      "name": "hy-count251-2",
+      "series": "分母与计数",
+      "note": "提示 C",
+      "count": 32,
+      "engine": "hy3",
+      "input": "cfae7f1ea28b3c2ff582331183f099b149bd6dc745202fa62f9f81a8326cfd12",
+      "cases": "8a55ff82b3993bac0bc2fde383fb3bb081b0b8745cacb962c06af90e4892e578",
+      "raw": "e1fc3a5aaba135201319ebca4df526a97727ea4eb5fec8332aaac6a3f18ffdb0"
+    },
+    {
+      "name": "hy-count254",
+      "series": "分母与计数",
+      "note": "检查更新",
+      "count": 32,
+      "engine": "hy3",
+      "input": "cfae7f1ea28b3c2ff582331183f099b149bd6dc745202fa62f9f81a8326cfd12",
+      "cases": "8a55ff82b3993bac0bc2fde383fb3bb081b0b8745cacb962c06af90e4892e578",
+      "raw": "8e91209958ba29e4d854640e5d8b2855b7333d6375c24f822b083768600c8371"
+    },
+    {
+      "name": "hy-count255",
+      "series": "分母与计数",
+      "note": "检查修订",
+      "count": 32,
+      "engine": "hy3",
+      "input": "cfae7f1ea28b3c2ff582331183f099b149bd6dc745202fa62f9f81a8326cfd12",
+      "cases": "8a55ff82b3993bac0bc2fde383fb3bb081b0b8745cacb962c06af90e4892e578",
+      "raw": "da3e795f0d5325442d43992d310850006b2b700ba5e9d97d75bf291df0414a29"
+    },
+    {
+      "name": "cloud-check206",
+      "series": "分母与计数 · 复查",
+      "note": "基线",
+      "count": 16,
+      "engine": "openai",
+      "input": "eaedbbe7cf2f40ea206e8431fc85be793c4840714f5726e00eca9a46a55523e5",
+      "cases": "0653a88b55ec30d0480cf641fd4f48c339d38007fa08985112de5f9a9de6fdf1",
+      "raw": "64b54813edbd0fadf1ff3a37757294e018f15f5848c0cfcd8949e8c00ffbc6fa"
+    },
+    {
+      "name": "cloud-check210",
+      "series": "分母与计数 · 复查",
+      "note": "提示 D",
+      "count": 16,
+      "engine": "openai",
+      "input": "eaedbbe7cf2f40ea206e8431fc85be793c4840714f5726e00eca9a46a55523e5",
+      "cases": "0653a88b55ec30d0480cf641fd4f48c339d38007fa08985112de5f9a9de6fdf1",
+      "raw": "6ff12b65b8773141dfe063410502b294c1fec54f897a4cd1a057995b5b8205e7"
+    },
+    {
+      "name": "cloud-check211",
+      "series": "分母与计数 · 复查",
+      "note": "提示 E",
+      "count": 16,
+      "engine": "openai",
+      "input": "eaedbbe7cf2f40ea206e8431fc85be793c4840714f5726e00eca9a46a55523e5",
+      "cases": "0653a88b55ec30d0480cf641fd4f48c339d38007fa08985112de5f9a9de6fdf1",
+      "raw": "841eedd005f809a3fedc0d8ab4a647409a566d9b3e63372fc4b6c2460ff1113d"
+    },
+    {
+      "name": "hy-confirm236",
+      "series": "分母与计数 · 复查",
+      "note": "基线",
+      "count": 16,
+      "engine": "hy3",
+      "input": "eaedbbe7cf2f40ea206e8431fc85be793c4840714f5726e00eca9a46a55523e5",
+      "cases": "0653a88b55ec30d0480cf641fd4f48c339d38007fa08985112de5f9a9de6fdf1",
+      "raw": "840594b7e9b5100e22e70d4bb522aab54f35e942386a1f44e9ea86cea7967740"
+    },
+    {
+      "name": "hy-confirm254",
+      "series": "分母与计数 · 复查",
+      "note": "检查更新",
+      "count": 16,
+      "engine": "hy3",
+      "input": "eaedbbe7cf2f40ea206e8431fc85be793c4840714f5726e00eca9a46a55523e5",
+      "cases": "0653a88b55ec30d0480cf641fd4f48c339d38007fa08985112de5f9a9de6fdf1",
+      "raw": "884dea80f9d1d3d5998f24af919a0225466a51cca5624c88011274cf61f9cc81"
+    },
+    {
+      "name": "hy-confirm255",
+      "series": "分母与计数 · 复查",
+      "note": "检查修订",
+      "count": 16,
+      "engine": "hy3",
+      "input": "eaedbbe7cf2f40ea206e8431fc85be793c4840714f5726e00eca9a46a55523e5",
+      "cases": "0653a88b55ec30d0480cf641fd4f48c339d38007fa08985112de5f9a9de6fdf1",
+      "raw": "8934095e487bd89325b1e2a613fc3d9dfbf72675316ac7d82bb21b5f308ae3b7"
+    },
+    {
+      "name": "cloud-math216",
+      "series": "公式控制",
+      "note": "合成",
+      "count": 20,
+      "engine": "openai",
+      "input": "d0f1d396c9e57c9d148085f52ece8c126fde604fab1bf02751b6c601b1e8ec98",
+      "cases": "c9c3230e669ffa3a9de54288395211817b5ad1df28e71838b62b3046b444b2ab",
+      "raw": "f71ef240206088322c93c20bca13ed59cf58dc9ab2d3bd10301960e7b70b72c3"
+    },
+    {
+      "name": "hy-math236",
+      "series": "公式控制",
+      "note": "合成",
+      "count": 20,
+      "engine": "hy3",
+      "input": "d0f1d396c9e57c9d148085f52ece8c126fde604fab1bf02751b6c601b1e8ec98",
+      "cases": "c9c3230e669ffa3a9de54288395211817b5ad1df28e71838b62b3046b444b2ab",
+      "raw": "0b627bc4a860ef8359eb396067cbae138898b81183688f61381412153e889948"
+    },
+    {
+      "name": "cloud-raw222",
+      "series": "行内公式",
+      "note": "保留上下文",
+      "count": 32,
+      "engine": "openai",
+      "input": "bda3e8bae4b10f3f9ba0748ac8278de061b001b033b410ce05611df7e90d015b",
+      "cases": "297e96860dccc8576fa4b99a35ffcc8777a978f73a2463ff825b102a7af08cac",
+      "raw": "ed1ff5474db47b89c75dd2f6816d3e3c3fefafce80437773302bcfdc3b8192e2"
+    },
+    {
+      "name": "cloud-mapped222",
+      "series": "行内公式",
+      "note": "占位符",
+      "count": 32,
+      "engine": "openai",
+      "input": "6e404a548d63f161028f2f2186e6af30fbd35d6fff9b940f8c041e9f1eb0af70",
+      "cases": "6a5168adb8a8da8cde420f7ead91c427306dc588ccf2fef9fcf00884ec3a37b5",
+      "raw": "178d7c13fff67aaf06c65e4d25f9f0bdfe230b1a345906203104cf4df16a05db"
+    },
+    {
+      "name": "hy-mask236",
+      "series": "行内公式",
+      "note": "占位符",
+      "count": 32,
+      "engine": "hy3",
+      "input": "08cd9fcb3067e031640110fa475c36193d52538fdbe9c51290ac9d6978d91e0f",
+      "cases": "8cddba721b3ed902036d600de2a66c61c1325a72c6b783db47f7ec3e9d089457",
+      "raw": "9757d055cd2ebf86419d7d283103e9c802495fe4cbb50ece102519193d9df3fb"
+    },
+    {
+      "name": "hy-raw236",
+      "series": "行内公式",
+      "note": "保留上下文",
+      "count": 32,
+      "engine": "hy3",
+      "input": "ec0df40ef2075dbe3d0a09be2a030d65ca852487bd8853811c1261df7e37d244",
+      "cases": "8cfff492de750f77ee11ede1a40547abe7bfaf3a345c18300ece4786bb10c9f7",
+      "raw": "d89673238b5af9d62b768af796ea2f9619f620d2193f05269f82cdb9e74320c6"
+    },
+    {
+      "name": "hy-raw255",
+      "series": "行内公式",
+      "note": "复测",
+      "count": 32,
+      "engine": "hy3",
+      "input": "ec0df40ef2075dbe3d0a09be2a030d65ca852487bd8853811c1261df7e37d244",
+      "cases": "8cfff492de750f77ee11ede1a40547abe7bfaf3a345c18300ece4786bb10c9f7",
+      "raw": "860697169830be5b330f086a5dbf99c70e905e8600d4ef272822b2ce728ace5b"
+    },
+    {
+      "name": "cloud-pairs275",
+      "series": "百分比对照",
+      "note": "独立句 · 基线",
+      "count": 24,
+      "engine": "openai",
+      "input": "eb7b3d253f94abd63fd5fada2bbec820c45bcd6b69f870284c0d35ae648697aa",
+      "cases": "5a894f4847a934bb1338f4a4bdc0c817d491f51eb9af884c5aef3ccf68ea078b",
+      "raw": "3593e74bf40b23be902935aef8365cae71b61d9655ab0c74b070b8702717fe82"
+    },
+    {
+      "name": "cloud-pairs276",
+      "series": "百分比对照",
+      "note": "独立句 · 数字列表",
+      "count": 24,
+      "engine": "openai",
+      "input": "eb7b3d253f94abd63fd5fada2bbec820c45bcd6b69f870284c0d35ae648697aa",
+      "cases": "5a894f4847a934bb1338f4a4bdc0c817d491f51eb9af884c5aef3ccf68ea078b",
+      "raw": "8fad41f285ff429839eef34a5b8d52cf110faf3e0e063b53372bc0e8ab635f7b"
+    },
+    {
+      "name": "cloud-sample276",
+      "series": "百分比对照",
+      "note": "真实论文 · 数字列表",
+      "count": 16,
+      "engine": "openai",
+      "input": "e4dc953a5c7c6d4676af2833a33a226dcac2a80cc3a3cd7edc0dcdf6366d9ed7",
+      "cases": "e0ad67d7818e088b66a61d40db26419f2a7d11e63c82022971abe1a83ac61359",
+      "raw": "4cb750453cbc4c66d1835b8844e99223a40aa0a6b46af82c1634a7ea416c8df9"
+    },
+    {
+      "name": "cloud-clauses280",
+      "series": "百分比对照",
+      "note": "比较组提示",
+      "count": 7,
+      "engine": "openai",
+      "input": "c40fdddb861a2e2849baf4936179b4cd9f4fa6626ce89855ea5289f0e57736bd",
+      "cases": "04e0437a8c1cde9b02b5dab3d5d857f0fcee49651ad54fd637a6ac9096cd4571",
+      "raw": "69f5a820970b1cd8f62e6d2b1707697243c8be07f1879a743ddd15799ff7d2f3"
+    },
+    {
+      "name": "pubcloud272",
+      "series": "公式清理",
+      "note": "修复后",
+      "count": 1,
+      "engine": "openai",
+      "input": "0b0f989c750f50a36a851bac6f734b8413f78cf7a56400bea92c90d99accadda",
+      "cases": "8fed6672e370f19d161aa9206488f1de36f57c28503c6ebef160142a44556806",
+      "raw": "85ecd9f715fa58dbb074ef4fc226342ad9215b06d2ab80fab51f06d00a2f8535"
+    },
+    {
+      "name": "pubhy272",
+      "series": "公式清理",
+      "note": "修复后",
+      "count": 1,
+      "engine": "hy3",
+      "input": "0b0f989c750f50a36a851bac6f734b8413f78cf7a56400bea92c90d99accadda",
+      "cases": "8fed6672e370f19d161aa9206488f1de36f57c28503c6ebef160142a44556806",
+      "raw": "4f367964b9579f5183f53c219c3b37d28fd6fc3f0a0e9a8604dd2828c0545508"
+    },
+    {
+      "name": "pubfast272",
+      "series": "公式清理",
+      "note": "修复后",
+      "count": 1,
+      "engine": "mozilla",
+      "input": "0b0f989c750f50a36a851bac6f734b8413f78cf7a56400bea92c90d99accadda",
+      "cases": "8fed6672e370f19d161aa9206488f1de36f57c28503c6ebef160142a44556806",
+      "raw": "1d527308906dc49f4f328a608ed5a9e69e3ba8f51ad2f2480da7920b8b9cad2f"
+    },
+    {
+      "name": "terms-hy-before304",
+      "series": "专业术语 · 独立对照",
+      "note": "均衡 · 原词典",
+      "count": 38,
+      "engine": "hy3",
+      "input": "d8fe5fc0e7cbd3a54fe5b31fd7d30a159bd79d9a4c79f38ed29ec27a126e2b49",
+      "cases": "f7163f9d3b0ffc4f14d0a251864dd15b81a2f234d3b4225c8e16747aa87d67ab",
+      "raw": "01acc8c046abfba0ff608059e22177809846f7b6cdd2dfc715e46bacbea09394"
+    },
+    {
+      "name": "terms-hy-after304",
+      "series": "专业术语 · 独立对照",
+      "note": "均衡 · 更新",
+      "count": 38,
+      "engine": "hy3",
+      "input": "d8fe5fc0e7cbd3a54fe5b31fd7d30a159bd79d9a4c79f38ed29ec27a126e2b49",
+      "cases": "f7163f9d3b0ffc4f14d0a251864dd15b81a2f234d3b4225c8e16747aa87d67ab",
+      "raw": "c3918ac0f6907235005d1949637ed5ba423f738c84b1992f1635a757f595ae34"
+    },
+    {
+      "name": "terms-fast-before304",
+      "series": "专业术语 · 独立对照",
+      "note": "极速 · 原词典",
+      "count": 38,
+      "engine": "mozilla",
+      "input": "d8fe5fc0e7cbd3a54fe5b31fd7d30a159bd79d9a4c79f38ed29ec27a126e2b49",
+      "cases": "f7163f9d3b0ffc4f14d0a251864dd15b81a2f234d3b4225c8e16747aa87d67ab",
+      "raw": "ce40dc2789722477566f26e9e8aa7b3a3ea88decfe7a5d05007d24670896c74b"
+    },
+    {
+      "name": "terms-fast-after304",
+      "series": "专业术语 · 独立对照",
+      "note": "极速 · 更新",
+      "count": 38,
+      "engine": "mozilla",
+      "input": "d8fe5fc0e7cbd3a54fe5b31fd7d30a159bd79d9a4c79f38ed29ec27a126e2b49",
+      "cases": "f7163f9d3b0ffc4f14d0a251864dd15b81a2f234d3b4225c8e16747aa87d67ab",
+      "raw": "4726787bea741d7d3d62921685811e706f7109144c3df1442ceb6c0899e91bdf"
+    },
+    {
+      "name": "terms-hy-papers304",
+      "series": "专业术语 · 论文复测",
+      "note": "均衡 · 更新",
+      "count": 45,
+      "engine": "hy3",
+      "input": "a09233fb5fa5dc84d5662a8db928e1f9221f7a9fa3e71724bfcfb7d670f22895",
+      "cases": "fcfa8043c4dbca79ccc3f44a5a855350f966c72120f9dfb2e0542eb304b3a5ef",
+      "raw": "79f634230ed9aba4b9c48daab5a1c63360724ed58cfaafd1715d0e6eab16fcf1"
+    },
+    {
+      "name": "terms-fast-papers304",
+      "series": "专业术语 · 论文复测",
+      "note": "极速 · 更新",
+      "count": 45,
+      "engine": "mozilla",
+      "input": "a09233fb5fa5dc84d5662a8db928e1f9221f7a9fa3e71724bfcfb7d670f22895",
+      "cases": "fcfa8043c4dbca79ccc3f44a5a855350f966c72120f9dfb2e0542eb304b3a5ef",
+      "raw": "fc4ace437d987fa815c839b848b9a5b0d2aaf6aab175de2c9be3e4b3eb72cafa"
+    },
+    {
+      "name": "terms-hy-after314",
+      "series": "缩写保护 · 调整前后",
+      "note": "均衡 · 对照",
+      "count": 38,
+      "engine": "hy3",
+      "input": "d8fe5fc0e7cbd3a54fe5b31fd7d30a159bd79d9a4c79f38ed29ec27a126e2b49",
+      "cases": "f7163f9d3b0ffc4f14d0a251864dd15b81a2f234d3b4225c8e16747aa87d67ab",
+      "raw": "fdbf5bbc3dc9fc21e343a79e60cb0947d2dc45b71a96c7bdf19ca5024557ae78"
+    },
+    {
+      "name": "terms-fast-after314",
+      "series": "缩写保护 · 调整前后",
+      "note": "极速 · 对照",
+      "count": 38,
+      "engine": "mozilla",
+      "input": "d8fe5fc0e7cbd3a54fe5b31fd7d30a159bd79d9a4c79f38ed29ec27a126e2b49",
+      "cases": "f7163f9d3b0ffc4f14d0a251864dd15b81a2f234d3b4225c8e16747aa87d67ab",
+      "raw": "299caa37ed5cd9f6fc39b60c52d9d1a0fec4769eb376abe6f9894a48929be27b"
+    },
+    {
+      "name": "terms-hy-papers314",
+      "series": "缩写保护 · 调整前后",
+      "note": "均衡 · 论文",
+      "count": 45,
+      "engine": "hy3",
+      "input": "a09233fb5fa5dc84d5662a8db928e1f9221f7a9fa3e71724bfcfb7d670f22895",
+      "cases": "fcfa8043c4dbca79ccc3f44a5a855350f966c72120f9dfb2e0542eb304b3a5ef",
+      "raw": "43386da8dd26263c533c69e1596c4874078776d76d177a8e7f03e70b3f86c012"
+    },
+    {
+      "name": "terms-fast-papers314",
+      "series": "缩写保护 · 调整前后",
+      "note": "极速 · 论文",
+      "count": 45,
+      "engine": "mozilla",
+      "input": "a09233fb5fa5dc84d5662a8db928e1f9221f7a9fa3e71724bfcfb7d670f22895",
+      "cases": "fcfa8043c4dbca79ccc3f44a5a855350f966c72120f9dfb2e0542eb304b3a5ef",
+      "raw": "e4c53707ba002e82d7dac020a1d77b67da761dffbe79569dcf6498c7caa40d80"
+    },
+    {
+      "name": "qual-hy-a317",
+      "series": "限定词 · 独立复查",
+      "note": "均衡 · 原文对照",
+      "count": 24,
+      "engine": "hy3",
+      "input": "451d90f701559b0e098656dd60e4ad7ca55778f837d6a3fdcdf9f5348f5a4a99",
+      "cases": "c90250890d070842807f680c74bd51a625b5ff292e8da52592e1f2bffbd55170",
+      "raw": "883d72c2acdee944ade3db0ec4558afd88199cea7ec385cda0702095fe662592"
+    },
+    {
+      "name": "qual-hy-b317",
+      "series": "限定词 · 独立复查",
+      "note": "均衡 · 限定词",
+      "count": 24,
+      "engine": "hy3",
+      "input": "451d90f701559b0e098656dd60e4ad7ca55778f837d6a3fdcdf9f5348f5a4a99",
+      "cases": "c90250890d070842807f680c74bd51a625b5ff292e8da52592e1f2bffbd55170",
+      "raw": "ac7e5884a6f3d448ed8cd3af20bd410dd1a98c44d682db813c2883332c6837e4"
+    },
+    {
+      "name": "qual-hy-c317",
+      "series": "限定词 · 独立复查",
+      "note": "均衡 · 保留符号",
+      "count": 24,
+      "engine": "hy3",
+      "input": "451d90f701559b0e098656dd60e4ad7ca55778f837d6a3fdcdf9f5348f5a4a99",
+      "cases": "c90250890d070842807f680c74bd51a625b5ff292e8da52592e1f2bffbd55170",
+      "raw": "e905fb82ecc6525fe2f26c982f1e7493bf81497c97f3f687538837bc95cb53bf"
+    },
+    {
+      "name": "qual-fast-a317",
+      "series": "限定词 · 独立复查",
+      "note": "极速 · 原文对照",
+      "count": 24,
+      "engine": "mozilla",
+      "input": "451d90f701559b0e098656dd60e4ad7ca55778f837d6a3fdcdf9f5348f5a4a99",
+      "cases": "c90250890d070842807f680c74bd51a625b5ff292e8da52592e1f2bffbd55170",
+      "raw": "f753745a056fc4b371c88adc1d7e69b9b5176bfbd5a274f182e2b3efccf7afc9"
+    },
+    {
+      "name": "qual-fast-b317",
+      "series": "限定词 · 独立复查",
+      "note": "极速 · 限定词",
+      "count": 24,
+      "engine": "mozilla",
+      "input": "451d90f701559b0e098656dd60e4ad7ca55778f837d6a3fdcdf9f5348f5a4a99",
+      "cases": "c90250890d070842807f680c74bd51a625b5ff292e8da52592e1f2bffbd55170",
+      "raw": "cd432493d775b60e5e7e9f3ce95f599b09ecd65919f2f1abac163a277422094c"
+    },
+    {
+      "name": "staging-hy-a318",
+      "series": "分期与编号",
+      "note": "均衡 · 调整前",
+      "count": 18,
+      "engine": "hy3",
+      "input": "239cead11c078c9c7f7d222bc9481ff117c0e4d3b61711694700375ba893d6c3",
+      "cases": "d702bf19682d84e1e1b93d202d9640647bcc423877352a1da2870299804a8413",
+      "raw": "c1e53189239acd0c8752d81112491518547b9cd34cd82160615b464bd81afe88"
+    },
+    {
+      "name": "staging-hy-b318",
+      "series": "分期与编号",
+      "note": "均衡 · 调整后",
+      "count": 18,
+      "engine": "hy3",
+      "input": "239cead11c078c9c7f7d222bc9481ff117c0e4d3b61711694700375ba893d6c3",
+      "cases": "d702bf19682d84e1e1b93d202d9640647bcc423877352a1da2870299804a8413",
+      "raw": "0ad62a444ef5ef1d630f14e6bf41f81af8d187b2a157948596ed2dd3686836ee"
+    },
+    {
+      "name": "staging-fast-a318",
+      "series": "分期与编号",
+      "note": "极速 · 调整前",
+      "count": 18,
+      "engine": "mozilla",
+      "input": "239cead11c078c9c7f7d222bc9481ff117c0e4d3b61711694700375ba893d6c3",
+      "cases": "d702bf19682d84e1e1b93d202d9640647bcc423877352a1da2870299804a8413",
+      "raw": "97383e1a8b3b322401fdfa5cc6f9fc653d3e68aac84eda80ceaa1104e74fd3b9"
+    },
+    {
+      "name": "staging-fast-b318",
+      "series": "分期与编号",
+      "note": "极速 · 调整后",
+      "count": 18,
+      "engine": "mozilla",
+      "input": "239cead11c078c9c7f7d222bc9481ff117c0e4d3b61711694700375ba893d6c3",
+      "cases": "d702bf19682d84e1e1b93d202d9640647bcc423877352a1da2870299804a8413",
+      "raw": "3e9fde4422d4ab27adb7cc8a63e4b5010460b4465719dcd2096458a3d1be78b8"
+    },
+    {
+      "name": "terms-hy-after317",
+      "series": "专业术语 · 最后复查",
+      "note": "均衡 · 对照",
+      "count": 38,
+      "engine": "hy3",
+      "input": "d8fe5fc0e7cbd3a54fe5b31fd7d30a159bd79d9a4c79f38ed29ec27a126e2b49",
+      "cases": "f7163f9d3b0ffc4f14d0a251864dd15b81a2f234d3b4225c8e16747aa87d67ab",
+      "raw": "f983bf2ddbdf392536ed616151c87a6b8e897ed7d51f27171812e82c3f3d9885"
+    },
+    {
+      "name": "terms-fast-after317",
+      "series": "专业术语 · 最后复查",
+      "note": "极速 · 对照",
+      "count": 38,
+      "engine": "mozilla",
+      "input": "d8fe5fc0e7cbd3a54fe5b31fd7d30a159bd79d9a4c79f38ed29ec27a126e2b49",
+      "cases": "f7163f9d3b0ffc4f14d0a251864dd15b81a2f234d3b4225c8e16747aa87d67ab",
+      "raw": "ec659e477a8b71ea33c22584a07edddf67b994cd833951cbddcd0fdd61b8235c"
+    },
+    {
+      "name": "terms-hy-papers320",
+      "series": "专业术语 · 最后复查",
+      "note": "均衡 · 论文",
+      "count": 45,
+      "engine": "hy3",
+      "input": "a09233fb5fa5dc84d5662a8db928e1f9221f7a9fa3e71724bfcfb7d670f22895",
+      "cases": "fcfa8043c4dbca79ccc3f44a5a855350f966c72120f9dfb2e0542eb304b3a5ef",
+      "raw": "a49a81ec88f4291d7ee45f29b3f343ede9aa778c2987bcf5e5bd6d0c0e39817c"
+    },
+    {
+      "name": "terms-fast-papers320",
+      "series": "专业术语 · 最后复查",
+      "note": "极速 · 论文",
+      "count": 45,
+      "engine": "mozilla",
+      "input": "a09233fb5fa5dc84d5662a8db928e1f9221f7a9fa3e71724bfcfb7d670f22895",
+      "cases": "fcfa8043c4dbca79ccc3f44a5a855350f966c72120f9dfb2e0542eb304b3a5ef",
+      "raw": "b9e0ab8e226bc29d2cfc2f07409f39bbb89b9c3096205ab664f284370233c7a5"
+    },
+    {
+      "name": "pubcloud265",
+      "series": "终轮 · 220 篇",
+      "note": "默认文体",
+      "count": 880,
+      "engine": "openai",
+      "input": "18ccd1bfb4ffccf9817e4a8934ed6e987e817b717ae6b12e1bb5268aa1e2558f",
+      "cases": "1fac55277034f864944074d21003ac135660c840b42bea4f21af68e2735c09d5",
+      "raw": "d6b2915a882c9c743005046245b04811d942228b2ed791d133f47941e039ea44"
+    },
+    {
+      "name": "pubhy265",
+      "series": "终轮 · 220 篇",
+      "note": "默认文体",
+      "count": 880,
+      "engine": "hy3",
+      "input": "18ccd1bfb4ffccf9817e4a8934ed6e987e817b717ae6b12e1bb5268aa1e2558f",
+      "cases": "1fac55277034f864944074d21003ac135660c840b42bea4f21af68e2735c09d5",
+      "raw": "f5765b17b99462f3c279e043df27765efb2ce15061addf9b4a8573a9ac7a22cd"
+    },
+    {
+      "name": "pubfast265",
+      "series": "终轮 · 220 篇",
+      "note": "风险开关打开",
+      "count": 880,
+      "engine": "mozilla",
+      "input": "18ccd1bfb4ffccf9817e4a8934ed6e987e817b717ae6b12e1bb5268aa1e2558f",
+      "cases": "1fac55277034f864944074d21003ac135660c840b42bea4f21af68e2735c09d5",
+      "raw": "8be530440f8ef66ca07078729f667f742ab6c4e17f0ee3e6d7a0e026e267322c"
+    }
+  ],
+  "reserved": 3000
+}

@@ -1,0 +1,30 @@
+{
+  "plosone": {
+    "url": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0021181&type=printable",
+    "sha256": "5305b08294a6f7d10370c950164d208a11c20fadc8807d6d5d42a9470cbf47b7"
+  },
+  "compbiol": {
+    "url": "https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1002802&type=printable",
+    "sha256": "2623c222502923524b517f1818578e61bf0b288870253c508dc8f1dea29b0da9"
+  },
+  "frontiers": {
+    "url": "https://www.frontiersin.org/journals/immunology/articles/10.3389/fimmu.2020.01360/pdf",
+    "sha256": "c2df018c449b2c036cb3f0cae8c3162dd0b92ccab9276e0996ccc6eeccaa0e90"
+  },
+  "attention": {
+    "url": "https://arxiv.org/pdf/1706.03762",
+    "sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697"
+  },
+  "plosbio": {
+    "url": "https://journals.plos.org/plosbiology/article/file?id=10.1371/journal.pbio.3000118&type=printable",
+    "sha256": "7d4308ab10a2cffcba4423f846e6dce6a3817974c3891013f323b3f0295fbcd0"
+  },
+  "US20190162215A1": {
+    "url": "https://patentimages.storage.googleapis.com/42/d1/13/b84a2d4c061383/US20190162215A1.pdf",
+    "sha256": "1f296f8685a2d229b79cafbc5726fd6bef0fc7ed49b49c8feccd4af0e4852879"
+  },
+  "US4869529": {
+    "url": "https://patentimages.storage.googleapis.com/fe/d0/60/a41a3bba95dcd4/US4869529.pdf",
+    "sha256": "f604ee92cd78db97915121376f880a1b41df1a1cfc9bfe18f4a5327d367aa441"
+  }
+}

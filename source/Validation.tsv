@@ -1,0 +1,34 @@
+id	split	category	source	required
+t01	tune	clinical	The median follow-up was 14.6 months, not the mean of 18.2 months.	中位|中值;平均|均值;非|不是|而非|不是
+t02	tune	statistics	The hazard ratio was 0.72 (95% CI, 0.56–0.94; P = 0.016).	风险比|危险比;置信区间|CI
+t03	tune	antibody	Although binding affinity increased, the antibody did not reduce the risk of relapse.	亲和力;抗体;未|没有|并不
+t04	tune	cells	Neither CD4+ T cells nor CD8+ T cells were depleted.	CD4;CD8;未|没有|均无|无
+t05	tune	patent	A system comprising a memory and a controller, wherein the controller is configured to read a time stamp.	系统;控制器;时间戳|时间标记
+t06	tune	Chinese	两组间差异无统计学意义，不能排除选择偏倚。	not|no ;statistic;selection bias
+t07	tune	social	Ngl, I thought this was a joke, but it actually slaps.	说实话|不瞒|老实|坦白|我以为|以为
+t08	tune	medicine	The dose was reduced from 2.5 mg/kg to 1.0 mg/kg after 6 weeks.	剂量;降|减;周|星期
+t09	tune	headline	Stocks edge higher as rate cut hopes fade	股;涨|高|升;降息
+t10	tune	advertising	Half the hassle. Twice the fun. No strings attached.	乐|趣;无|不|没有
+t11	tune	research	Treatment may delay progression, but the data do not establish causality.	可能|或|可;因果;不能|并不|无法|未|不足
+t12	tune	Chinese	研究人员未发现血浆浓度与抗体亲和力之间存在相关性。	no |not |failed;plasma;affinity
+v01	holdout	clinical	The absolute risk decreased by 3 percentage points, from 12% to 9%.	绝对风险|绝对危险;百分点
+v02	holdout	statistics	The median was 46 years (IQR, 39–52), whereas the mean was 47.8 years.	中位;平均|均值;四分位|IQR
+v03	holdout	antibody	The bispecific antibody binds CD19 and CD3, but does not target CD20.	双特异|双功能;CD19;CD3;CD20;不|未|并非
+v04	holdout	CAR-T	Some patients receiving CAR-T cells developed cytokine release syndrome, although no deaths were attributed to treatment.	CAR;细胞因子释放综合征;无|未|没有
+v05	holdout	mRNA-LNP	The report compares mRNA and LNP measurements without making a claim about efficacy.	mRNA;LNP;疗效|功效|有效性;未|没有|不|无
+v06	holdout	patent	The device of claim 2, further comprising an optical sensor disposed between the housing and the removable cover.	权利要求;光学传感器|光传感器;之间
+v07	holdout	news	Transit strike averted after unions back revised offer	罢工;工会
+v08	holdout	advertising	Make room for what matters. Save 20% this weekend only.	周末;20%|八折|8折
+v09	holdout	social	That update broke my setup. Rolled it back and now I'm good.	更新;回滚|退回|恢复|还原|撤销|回退
+v10	holdout	dialogue	Could you give me a heads-up before you drop by?	提前|事先|先;说|通知|招呼|告诉
+v11	holdout	Chinese	随访 18 个月后，两组的中位总生存期均未达到。	median;overall survival;not|neither;18
+v12	holdout	Chinese	我今天赶不过去，能把会议挪到下周一吗？	Monday;meeting
+v13	holdout	long	After adjustment for baseline age, disease severity, and prior treatment, the association between exposure and survival was weaker than in the unadjusted analysis, and although the confidence interval excluded 1 in the primary analysis, a sensitivity analysis that excluded patients lost to follow-up did not support a causal interpretation.	调整|校正;置信区间;敏感性;因果;未|不|没有
+v14	holdout	statistics	The participants with a score of ≥ 7 were excluded (n = 21). The remaining 108 participants were followed for 9 months.	排除;随访|跟踪|追踪
+v15	holdout	identifiers	BRCA1 expression was unchanged, whereas IL-6 levels fell by 12.5% (P < 0.01).	BRCA1;IL-6;未|不|保持|没有;降
+v16	holdout	uncertainty	A negative result does not necessarily rule out infection.	阴性;不一定|未必|不必然|并不|不能;感染
+v17	holdout	mixed	The label lists H₂O, Na⁺ and 5 μL of buffer.	标签;H₂O;Na⁺;缓冲
+v18	holdout	logic	Only the reviewers, not the investigators, were blinded to group allocation.	分组|分配;审|评;研究
+j01	journal	Nature	Humoral determinants of checkpoint immunotherapy	体液;免疫;检查点
+j02	journal	Science	Mismatch repair deficiency predicts response of solid tumors to PD-1 blockade.	错配|错配修复;实体;PD-1
+j03	journal	Cell	Circadian tumor infiltration and function of CD8+ T cells dictate immunotherapy efficacy.	CD8;免疫;浸润;昼夜|节律

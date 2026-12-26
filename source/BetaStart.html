@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>QuickGloss <!--VER--> · 安装与升级</title>
+<style>
+:root{color-scheme:light;--fg:#302c27;--quiet:#6a635b;--accent:#a5420d;--line:#e5e0d7;--tint:#fff1e1}
+*{box-sizing:border-box}
+body{margin:0;background:#f8f7f4;color:var(--fg);font:15px/1.75 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif}
+header,main,footer{margin:auto;width:min(1050px,calc(100% - 64px))}
+header,.identity,nav,.byline,.action,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:23px 0}
+header{border-bottom:1px solid var(--line)}
+.identity{gap:10px}.identity strong{font-size:21px;letter-spacing:-.6px}.badge{background:#ffead4;color:var(--accent);border-radius:15px;padding:1px 10px;font-size:13px;font-weight:650}
+a{color:var(--accent);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{color:#813006}a:focus-visible,summary:focus-visible{outline:3px solid #a83a00;outline-offset:5px}
+nav{gap:22px}nav a{text-decoration:none;color:#5b5248;font-weight:550}
+h1,h2,h3,p,ol{margin:0}h1{font-size:clamp(28px,3.45vw,41px);line-height:1.26;letter-spacing:-.8px}
+h2{font-size:22px;font-weight:650;margin-bottom:10px;line-height:1.4}
+p{color:#514b44}p+p{margin-top:8px}
+small,footer,.fine{color:var(--quiet);font-size:13px}
+.hero{padding:36px 0 24px}.hero p{margin-top:9px;font-size:16px}
+.eyebrow{color:#925023;text-transform:uppercase;letter-spacing:1.3px;font-weight:700;font-size:12px;margin:0 0 8px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:18px}
+.card,article,details{background:white;border:1px solid var(--line);border-radius:19px;padding:24px;min-width:0;box-shadow:0 3px 10px #432d1604}
+.card{display:flex;flex-direction:column;justify-content:space-between}
+.primary{background:linear-gradient(110deg,#fff3e5,#fffcf6);border-color:#edcfad}
+.byline{justify-content:space-between;gap:6px;margin-bottom:14px}.byline b{font-size:14px;color:var(--accent)}.byline span{font-weight:650;font-variant-numeric:tabular-nums}
+.action{margin-top:22px;gap:12px;font-size:14px}.button{padding:9px 17px;border-radius:10px;color:white;background:#ad430c;text-decoration:none;font-weight:650;min-width:120px;text-align:center}
+.button:hover{color:white;background:#853209}.alt{background:#342e29}.alt:hover{background:#574333}
+article{margin-bottom:18px}.guide{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+ol{padding-left:1.4em}li{padding-left:.15em}li+li{margin-top:5px}li::marker{font-weight:650;color:var(--accent)}
+aside{margin:18px 0 0;background:#fff7ed;border-radius:10px;padding:10px 14px;font-size:14px;color:#744521}
+code{font:13px/1.5 Consolas,"Microsoft YaHei UI",monospace;overflow-wrap:anywhere}
+footer{gap:8px}.plain{display:flex;gap:18px;flex-wrap:wrap}
+details{padding:15px 22px}summary{cursor:pointer;font-weight:600}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:13px;margin-top:12px;table-layout:fixed}
+td,th{border-top:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}
+th{width:36%;padding-right:15px;font-weight:550}td code{font-size:12px}
+@media(max-width:800px){header,main,footer{width:calc(100% - 32px)}.guide,.row{grid-template-columns:1fr;gap:14px}.hero{padding:22px 0}.card,article{padding:19px}nav{gap:16px}header{gap:10px;padding:16px 0}.action{margin-top:17px}.guide{gap:24px}}
+@media(max-width:440px){.hero p{font-size:14px}.identity{gap:7px}.identity strong{font-size:19px}nav{font-size:14px}.badge{font-size:11px}.action{align-items:flex-start;flex-direction:column}.button{width:100%}details{padding:14px}h2{font-size:20px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="identity"><img alt="" width="35" height="35" src="data:image/png;base64,<!--LOGO-->"><strong>QuickGloss</strong><span class="badge"><!--VER--></span></div>
+  <nav aria-label="随附文件"><a href="<!--report-->">验收报告</a><a href="<!--report-->#papers">论文对比</a><a href="#files">源码与校验</a></nav>
+</header>
+<main>
+  <section class="hero">
+    <div class="eyebrow">Windows x64 &nbsp; / &nbsp; 本机测试版 · 未签名</div>
+    <h1>选择适合你的安装方式</h1>
+    <p>这是 2.0.0-beta1 修订 3。两个安装包还原相同文件。请先从托盘退出旧版，保留旧目录并选择新位置。已装首份 beta1 或修订 2 时请用完整包或 ZIP。</p>
+  </section>
+  <div class="row" id="packages">
+    <section class="card primary">
+      <div><div class="byline"><b>首次安装 · 通用</b><span><!--compact-size--></span></div>
+      <h2>完整安装包</h2><p>内置七个词库和中英双向离线翻译。旧版文件不完整时也能用，同一账户的已保存设置仍可继承。</p></div>
+      <div class="action"><a id="compact" class="button" href="<!--compact-->">使用完整包</a><a id="portable" href="<!--portable-->">便携 ZIP · <!--portable-size--></a></div>
+    </section>
+    <section class="card">
+      <div><div class="byline"><b>仅适用于 1.30.1 r15</b><span><!--upgrade-size--></span></div>
+      <h2>离线增量升级包</h2><p>选择原版文件夹或原始 ZIP。程序会核对摘要并复用相同资源。旧文件曾被自动更新时，优先选原始 ZIP。</p></div>
+      <div class="action"><a id="upgrade" class="button alt" href="<!--upgrade-->">使用升级包</a><a href="<!--report-->#install">查看迁移和回退记录</a></div>
+    </section>
+  </div>
+  <article>
+    <div class="guide">
+      <section>
+        <h2>第一次运行</h2>
+        <ol>
+          <li>升级前备份 <code>%LOCALAPPDATA%\QuickGloss</code>，保留旧程序和旧设置。</li>
+          <li>打开新目录中的 <code>QuickGloss.exe</code>，不要移走 <code>Resources</code>。需 .NET Framework 4.8，网页阅读另需 WebView2。</li>
+          <li>启用过开机启动或 PDF 右键菜单时，请在新版点一次「保存设置」更新路径。</li>
+        </ol>
+      </section>
+      <section>
+        <h2>云端订阅与 API</h2>
+        <ol>
+          <li>打开「云端 → ChatGPT 订阅」，点 <b lang="en">Continue with ChatGPT</b>，在系统浏览器完成授权。</li>
+          <li>选择账户可用模型并保存。订阅用完后会暂停。若已保存密钥，手动选「云端 → OpenAI」，确认模型并保存即可启用 API，费用另计。</li>
+          <li><a href="https://developers.openai.com/siwc/token-sharing-open-source/sign-in" target="_blank" rel="noreferrer">官方登录说明</a> · <a href="https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference" target="_blank" rel="noreferrer">模型列表</a> · <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noreferrer">管理用量</a></li>
+        </ol>
+      </section>
+    </div>
+    <aside>2.0 和 1.30.1 分开保存设置。各版 beta1 共用新版设置。个人词典、收藏和阅读记录仍然共享。回退前请先退出新版。</aside>
+  </article>
+  <article>
+    <h2>对照阅读与翻译打印</h2>
+    <p>划词直接使用主界面的档位。对照阅读和文档翻译默认均衡，首次使用按需安装 Hy-MT3，使用 CPU。点各自的「设置」可以单独选档位、服务和模型，保存后窗口保持打开。全文极速翻译需先在基础设置中勾选并确认。</p>
+<p>ChatGPT 订阅和 OpenAI 的空心闪电表示标准模式，橙色实心表示快速模式。启用前请确认额外消耗。若不可用，可先刷新模型列表。</p>
+<p>文档翻译费用确认窗口可点「更新价格」。OpenAI 和 DeepSeek 单价只读，每 7 天自动检查一次。仅自定义 API 可填写单价，实际费用以服务商账单为准。</p>
+    <p>请核对关键数字、复杂表格和公式。网页未展开的内容、图注或单独标签页里的声明可能未被读取。<a href="<!--report-->#limits">查看其他已知问题</a></p>
+  </article>
+  <article id="files">
+    <h2>交付文件</h2>
+    <div class="plain">
+      <a href="<!--source-->">完整源码 · <!--source-size--></a>
+      <a href="<!--archive-->">测试数据 · <!--archive-size--></a>
+      <a href="<!--report-->">验收报告 · <!--report-size--></a>
+      <a href="QuickGloss-<!--VER-->-Windows/RELEASE-<!--VER-->.md">更新说明</a>
+      <a href="QuickGloss-<!--VER-->-Windows/ThirdParty.txt">第三方许可</a>
+    </div>
+    <p class="fine">此页使用同目录的本地文件。仅复制此 HTML 无法安装。QuickGloss 自有代码沿用 MITNC-1.0，第三方作品各自保留原协议。</p>
+  </article>
+  <details id="digests">
+    <summary>查看文件 SHA-256</summary>
+    <table><thead><tr><th>文件</th><th>校验值</th></tr></thead><tbody><!--CHECKS--></tbody></table>
+  </details>
+</main>
+<footer><span>QuickGloss <!--VER--> · 2026 年 12 月 26 日</span><span>此页不自动下载文件，也不会自动登录</span></footer>
+</body>
+</html>

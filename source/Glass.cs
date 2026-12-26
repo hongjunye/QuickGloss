@@ -26,6 +26,12 @@ namespace QuickGloss {
                 DwmSetWindowAttribute(handle,34,ref none,4);      // DWMWA_COLOR_NONE
             } catch (DllNotFoundException) {} catch (EntryPointNotFoundException) {}
         }
+        internal static void TrimMenuPopup(ContextMenu menu) {
+            menu.Opened+=delegate {
+                var surface=PresentationSource.FromVisual(menu) as HwndSource;
+                if(surface!=null) NoFrame(surface.Handle);
+            };
+        }
         internal static void TrimMenu(ComboBox box) {
             box.DropDownOpened+=delegate {
                 var popup=box.Template.FindName("PART_Popup",box) as System.Windows.Controls.Primitives.Popup;
@@ -181,7 +187,7 @@ namespace QuickGloss {
             var brush=new DrawingBrush(drawing); brush.Freeze(); return brush;
         }
 
-        internal static void Attach(Window window) {
+        internal static void Attach(Window window,bool opaque=false) {
             IntPtr h=new WindowInteropHelper(window).EnsureHandle();
             NoFrame(h);
             var panel=(Border)window.FindName("Surface");
@@ -190,7 +196,7 @@ namespace QuickGloss {
             var frost=new Backdrop(window.Topmost);
             bool translucent=false;
             var tintSize=new Size();
-            panel.Background=SurfaceBrush(false,tintSize,radius);
+            if(!opaque) panel.Background=SurfaceBrush(false,tintSize,radius);
             int oldW=0,oldH=0,oldR=0;
             bool updating=false,closed=false;
             var settle=new System.Windows.Threading.DispatcherTimer {
@@ -222,11 +228,11 @@ namespace QuickGloss {
                             else {oldW=w;oldH=hgt;oldR=r;}
                         }
                     }
-                    bool glass=frost.Sync(h,Bands(bounds,r));
+                    bool glass=!opaque && frost.Sync(h,Bands(bounds,r));
                     if (glass!=translucent || tintSize!=panel.RenderSize) {
                         translucent=glass;
                         tintSize=panel.RenderSize;
-                        panel.Background=SurfaceBrush(glass,tintSize,radius);
+                        if(!opaque) panel.Background=SurfaceBrush(glass,tintSize,radius);
                     }
                 } finally { updating=false; }
             };

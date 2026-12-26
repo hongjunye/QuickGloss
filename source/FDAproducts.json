@@ -1,0 +1,20 @@
+{
+  "source": "https://www.fda.gov/drugs/drug-approvals-and-databases/drugsfda-data-files",
+  "url": "https://www.fda.gov/media/89850/download?attachment",
+  "archiveSha256": "f96ca64661edb19972a4f521977d36abd20a652e1169dbcc45ee37b4019c1b53",
+  "productsFileDate": "2026-12-21",
+  "statuses": [
+    1,
+    2
+  ],
+  "join": [
+    "ApplNo",
+    "ProductNo"
+  ],
+  "matched": 27034,
+  "unmatched": 3,
+  "productNames": 4583,
+  "pairs": 4623,
+  "snapshot": "FDAproducts.tsv",
+  "sha256": "35afb89e76c09baae7edaf5993f88ccfec43cecab62a398dcc01a5027bd6a25b"
+}

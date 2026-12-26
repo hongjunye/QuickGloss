@@ -1,0 +1,171 @@
+id	group	input	lemma
+F001	uppercase	AFFINITY	affinity
+F002	uppercase	ANTIBODY	antibody
+F003	uppercase	ANTIGEN	antigen
+F004	uppercase	PROTEIN	protein
+F005	uppercase	GLUCOSE	glucose
+F006	uppercase	PLACEBO	placebo
+F007	uppercase	RECEPTOR	receptor
+F008	uppercase	KINASE	kinase
+F009	uppercase	INSULIN	insulin
+F010	uppercase	KIDNEY	kidney
+F011	uppercase	LIVER	liver
+F012	uppercase	PLASMA	plasma
+F013	uppercase	NUCLEUS	nucleus
+F014	uppercase	BACTERIA	bacteria
+F015	uppercase	DIABETES	diabetes
+F016	uppercase	THERAPY	therapy
+F017	uppercase	GENOME	genome
+F018	uppercase	SAMPLE	sample
+F019	uppercase	DISEASE	disease
+F020	uppercase	PATIENT	patient
+F021	uppercase	CULTURE	culture
+F022	uppercase	OUTCOME	outcome
+F023	uppercase	TREATMENT	treatment
+F024	uppercase	METABOLISM	metabolism
+F025	uppercase	ENZYME	enzyme
+F026	uppercase	IMMUNITY	immunity
+F027	uppercase	VACCINE	vaccine
+F028	uppercase	PATHWAY	pathway
+F029	uppercase	TISSUE	tissue
+F030	uppercase	MEMBRANE	membrane
+F031	uppercase	INFECTION	infection
+F032	uppercase	TOXICITY	toxicity
+F033	uppercase	MUTATION	mutation
+F034	uppercase	EFFICACY	efficacy
+F035	uppercase	SAFETY	safety
+F036	uppercase	BIOLOGY	biology
+F037	uppercase	DIAGNOSIS	diagnosis
+F038	uppercase	ANALYSIS	analysis
+F039	uppercase	PHARMACOLOGY	pharmacology
+F040	uppercase	PROTEINS	proteins
+F041	uppercase	ANTIBODIES	antibodies
+F042	uppercase	GENES	genes
+F043	uppercase	STUDIES	studies
+F044	uppercase	TRIALS	trials
+F045	uppercase	EFFECTS	effects
+F046	uppercase	RECEPTORS	receptors
+F047	uppercase	VACCINES	vaccines
+F048	uppercase	THERAPIES	therapies
+F049	uppercase	INHIBITOR	inhibitor
+F050	restricted	DNA	DNA
+F051	restricted	RNA	RNA
+F052	restricted	mRNA	mRNA
+F053	restricted	HLA	HLA
+F054	restricted	PD-1	PD-1
+F055	restricted	IgG	IgG
+F056	restricted	AIDS	AIDS
+F057	restricted	FISH	FISH
+F058	restricted	STING	STING
+F059	restricted	ACE	ACE
+F060	restricted	CAT	CAT
+F061	restricted	ALK	ALK
+F062	restricted	STAT3	STAT3
+F063	restricted	APC	APC
+F064	restricted	RAP1	RAP1
+F065	restricted	BRCA1	BRCA1
+F066	restricted	TP53	TP53
+F067	restricted	P53	P53
+F068	restricted	IL-6	IL-6
+F069	restricted	GLP-1	GLP-1
+F070	restricted	HER2	HER2
+F071	restricted	AKT1	AKT1
+F072	restricted	SARS-CoV-2	SARS-CoV-2
+F073	restricted	CYP3A4	CYP3A4
+F074	restricted	ABC	ABC
+F075	restricted	ABL	ABL
+F076	restricted	BRAF	BRAF
+F077	restricted	WT1	WT1
+F078	restricted	GATA3	GATA3
+F079	restricted	HIF-1	HIF-1
+F080	restricted	HIST1H2AC	HIST1H2AC
+F081	quick	antibodies	antibody
+F082	quick	antigens	antigen
+F083	quick	mitochondria	mitochondrion
+F084	quick	amino acids	amino acid
+F085	quick	adverse events	adverse event
+F086	quick	cell lines	cell line
+F087	quick	clinical trials	clinical trial
+F088	quick	confidence intervals	confidence interval
+F089	quick	drug interactions	drug interaction
+F090	quick	genes	gene
+F091	quick	inhibitors	inhibitor
+F092	quick	interleukins	interleukin
+F093	quick	lymph nodes	lymph node
+F094	quick	lymphocytes	lymphocyte
+F095	quick	meta-analyses	meta-analysis
+F096	quick	metastases	metastasis
+F097	quick	monoclonal antibodies	monoclonal antibody
+F098	quick	odds ratios	odds ratio
+F099	quick	T cells	T cell
+F100	quick	transcription factors	transcription factor
+F101	irregular	alveoli	alveolus
+F102	irregular	loci	locus
+F103	irregular	bacilli	bacillus
+F104	irregular	mitochondria	mitochondrion
+F105	irregular	nucleoli	nucleolus
+F106	irregular	nuclei	nucleus
+F107	irregular	emboli	embolus
+F108	irregular	thrombi	thrombus
+F109	irregular	fungi	fungus
+F110	irregular	bacteria	bacterium
+F111	irregular	phenomena	phenomenon
+F112	irregular	criteria	criterion
+F113	irregular	diagnoses	diagnosis
+F114	irregular	metastases	metastasis
+F115	irregular	matrices	matrix
+F116	irregular	indices	index
+F117	irregular	appendices	appendix
+F118	irregular	cortices	cortex
+F119	irregular	ganglia	ganglion
+F120	irregular	genera	genus
+F121	irregular	villi	villus
+F122	irregular	vertebrae	vertebra
+F123	irregular	larvae	larva
+F124	irregular	ova	ovum
+F125	irregular	radii	radius
+F126	irregular	maxillae	maxilla
+F127	irregular	septa	septum
+F128	irregular	corpora	corpus
+F129	irregular	hippocampi	hippocampus
+F130	irregular	hypotheses	hypothesis
+F131	irregular	data matrices	data matrix
+F132	irregular	risk indices	risk index
+F133	irregular	sensitivity analyses	sensitivity analysis
+F134	irregular	bacterial genera	bacterial genus
+F135	irregular	cerebral cortices	cerebral cortex
+F136	irregular	cell nuclei	cell nucleus
+F137	irregular	marker loci	marker locus
+F138	irregular	nerve ganglia	nerve ganglion
+F139	irregular	nasal septa	nasal septum
+F140	irregular	pulmonary emboli	pulmonary embolus
+F141	verbs	began	begin
+F142	verbs	begun	begin
+F143	verbs	bought	buy
+F144	verbs	brought	bring
+F145	verbs	chose	choose
+F146	verbs	chosen	choose
+F147	verbs	drew	draw
+F148	verbs	drawn	draw
+F149	verbs	drank	drink
+F150	verbs	driven	drive
+F151	verbs	grew	grow
+F152	verbs	grown	grow
+F153	verbs	kept	keep
+F154	verbs	knew	know
+F155	verbs	known	know
+F156	verbs	lost	lose
+F157	verbs	made	make
+F158	verbs	ran	run
+F159	verbs	held	hold
+F160	verbs	readings	reading
+F161	verbs	sought	seek
+F162	verbs	sent	send
+F163	verbs	spent	spend
+F164	verbs	taught	teach
+F165	verbs	wrote	write
+F166	verbs	written	write
+F167	verbs	treated	treat
+F168	verbs	dropped	drop
+F169	verbs	classified	classify
+F170	verbs	comparing	compare

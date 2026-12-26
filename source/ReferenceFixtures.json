@@ -1,0 +1,26 @@
+{
+  "prisma20": {
+    "url": "https://journals.plos.org/plosmedicine/article/file?id=10.1371/journal.pmed.1003583&type=printable",
+    "sha256": "a09df7b2977b925736d0dd7bf0087d8e918a6bbdf52cb7af1246965dd06663a7"
+  },
+  "meals": {
+    "url": "https://journals.plos.org/plosmedicine/article/file?id=10.1371/journal.pmed.1002052&type=printable",
+    "sha256": "e8c6a828749acb8f94055a8b420f48d2e5a6343ff6d3ce357f3aa4eec00ca386"
+  },
+  "wmt20": {
+    "url": "https://aclanthology.org/2020.wmt-1.76.pdf",
+    "sha256": "e761d77d46e5dec5db7b5dced157b4a9c486523608945dec5ec030426c6faf5c"
+  },
+  "fnirs": {
+    "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2018.00277/pdf",
+    "sha256": "17ef3568d206e9d6ac84f866e1dc3dd1f7b57acec87f1b14b666f414bc62b5d8"
+  },
+  "prisma09": {
+    "url": "https://journals.plos.org/plosmedicine/article/file?id=10.1371/journal.pmed.1000097&type=printable",
+    "sha256": "e0b0b3717e905d9d9de18db3c9fcd3ea1a4a8de1ac743b83b27f28416ca35077"
+  },
+  "plosone": {
+    "url": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0021181&type=printable",
+    "sha256": "5305b08294a6f7d10370c950164d208a11c20fadc8807d6d5d42a9470cbf47b7"
+  }
+}

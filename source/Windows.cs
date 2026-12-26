@@ -63,14 +63,14 @@ namespace QuickGloss
         internal volatile bool CrossedWebText;
         internal bool TextGesture { get { return IBeam || PdfPage || (BrowserDrag && CrossedWebText); } }
         internal bool Reverse { get { return End.X<Start.X; } }
-        internal bool WideDrag { get { return !Keyboard && Math.Abs(Start.X-End.X)>=24; } }
+        internal bool WideDrag { get { return !Keyboard && (Math.Abs(Start.X-End.X)>=24 || Math.Abs(Start.Y-End.Y)>=24); } }
         internal Point Interior {
             get {
                 if (OverText.HasValue) return OverText.Value;
                 int dx=Start.X-End.X;
                 // The middle of a whole-line drag can be on text even when both
                 // endpoints are many pixels outside it. Sample on the release line.
-                return new Point(End.X+dx/2,End.Y);
+                return new Point(End.X+dx/2,Math.Abs(dx)<24?End.Y+(Start.Y-End.Y)/2:End.Y);
             }
         }
         internal static bool IsChromium(string windowClass, string focusClass) {
@@ -92,8 +92,38 @@ namespace QuickGloss
         }
         internal IntPtr Window, Focus;
         internal bool Keyboard, IBeam;
+        internal bool WordPane, LineClick;
+        internal bool InWordPane() {
+            if(Keyboard || Adobe || Browser || Native.Class(Window)!="OpusApp") return false;
+            var here=Native.WindowFromPoint(End);
+            return Native.GetAncestor(here,2)==Window && Native.Class(here)=="_WwG" &&
+                (Start==End || Native.WindowFromPoint(Start)==here);
+        }
         // Retain an accessibility provider, never text, while the icon is visible.
         internal Hit Probe;
+        Rectangle? pdfBounds;
+        bool copiedReverse;
+        internal int InheritPdfGeometry(Candidate previous) {
+            // Acrobat replaces the drag candidate with a clipboard generation.
+            // Keep only position and direction for the same visible document.
+            if(!PdfPage || !CopiedPdf.HasValue || Window==IntPtr.Zero || previous==null ||
+                previous.Window!=Window || !previous.PdfPage || previous.Keyboard ||
+                (Focus!=previous.Focus && Focus!=IntPtr.Zero && previous.Focus!=IntPtr.Zero)) return 1;
+            pdfBounds=previous.SelectionBounds;
+            copiedReverse=previous.CopiedPdf.HasValue?previous.copiedReverse:previous.Reverse;
+            return copiedReverse?-1:1;
+        }
+        internal Rectangle? SelectionBounds {
+            get {
+                if(Probe!=null && Probe.Bounds.HasValue) return Probe.Bounds;
+                if(PdfPage && pdfBounds.HasValue) return pdfBounds;
+                if(Keyboard || CopiedPdf.HasValue || !WideDrag) return null;
+                // Providers without accessible line geometry still have the
+                // actual drag endpoints. Cover both lines, in either order.
+                return Rectangle.FromLTRB(Math.Min(Start.X,End.X),Math.Min(Start.Y,End.Y)-12,
+                    Math.Max(Start.X,End.X)+1,Math.Max(Start.Y,End.Y)+12);
+            }
+        }
         internal bool Confirmed { get { return Probe!=null && Probe.Kind==State.Found; } }
         internal bool Valid {
             get {
@@ -195,7 +225,8 @@ namespace QuickGloss
                 if (n >= 0 && !disposed && (m == 0x201 || m == 0x202 || m == 0x204 || m == 0x207 || m == 0x20A || m == 0x20E))
                 {
                     Point pt = new Point(Marshal.ReadInt32(data), Marshal.ReadInt32(data, 4));
-                    bool own = Native.Pid(Native.WindowFromPoint(pt)) == Native.Self;
+                    IntPtr under=Native.WindowFromPoint(pt);
+                    bool own = Native.Pid(under) == Native.Self;
                     if (m == 0x201) {
                         pressed = !own;
                         if (!own) {
@@ -207,11 +238,14 @@ namespace QuickGloss
                         }
                     } else if (m == 0x202) {
                         upTime = Environment.TickCount;
-                        if (pressed && !own && (multi || Native.Down(0x10) ||
-                            Math.Abs(pt.X-start.X) >= dragSize.Width || Math.Abs(pt.Y-start.Y) >= dragSize.Height)) {
+                        bool gesture=multi || Native.Down(0x10) ||
+                            Math.Abs(pt.X-start.X)>=dragSize.Width || Math.Abs(pt.Y-start.Y)>=dragSize.Height;
+                        // In Word's selection bar one click selects a line. A
+                        // caret click elsewhere must not start a clipboard probe.
+                        if (pressed && !own && (gesture || (!textCursor && !overText.HasValue && !IBeam() && Native.Class(under)=="_WwG"))) {
                             IntPtr fg = Native.GetForegroundWindow();
                             if (fg != IntPtr.Zero && Native.Pid(fg) != Native.Self) {
-                                var c = new Candidate { Start=start, End=pt, Window=fg, Multiple=multi, IBeam=textCursor || IBeam() || overText.HasValue, OverText=overText };
+                                var c = new Candidate { Start=start, End=pt, Window=fg, LineClick=!gesture, Multiple=multi, IBeam=textCursor || IBeam() || overText.HasValue, OverText=overText };
                                 Post(() => select(c));
                             }
                         }

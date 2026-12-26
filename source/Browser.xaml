@@ -30,7 +30,10 @@
     <TextBlock Name="Location" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}"/>
    </Border>
   </DockPanel>
-  <TextBlock DockPanel.Dock="Bottom" Name="Notice" Margin="19,10" TextWrapping="Wrap" Foreground="#644D3C" FontSize="13"/>
+  <DockPanel DockPanel.Dock="Bottom" Margin="16,7">
+   <Button Name="ExpandCaptions" DockPanel.Dock="Right" Visibility="Collapsed" Content="展开图注" ToolTip="展开本页可见的表格或图注，确认内容显示后再导入"/>
+   <TextBlock Name="Notice" Margin="3,4" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="#644D3C" FontSize="13"/>
+  </DockPanel>
   <Grid Name="BrowserHost" Background="White"/>
  </DockPanel>
 </Window>

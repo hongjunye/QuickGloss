@@ -1,0 +1,37 @@
+id	split	target	mode	source
+d01	dev	zh	Literal	The library closes at six on Fridays.
+d02	dev	en	Auto	明天我们可以提前十分钟出发。
+d03	dev	zh	Extended	Do you have a minute to check the new schedule?
+d04	dev	zh	Auto	The council postponed the vote until next week.
+d05	dev	en	Literal	车站附近的书店每周一休息。
+d06	dev	zh	Auto	The median follow-up was 18 months, but the difference was not statistically significant.
+d07	dev	en	Auto	在这项研究中，两组的生活质量没有显著差异。
+d08	dev	zh	Extended	Save 25% on your first order, through Sunday.
+d09	dev	en	Extended	忙完给我回个电话就好，不着急。
+d10	dev	zh	Literal	The two trials used different measures of treatment response.
+d11	dev	en	Literal	根据权利要求 2 所述的装置，还包括一个独立电源。
+d12	dev	en	Extended	新展览下周开放，学生可免费参观。
+v01	heldout	zh	Auto	A new bridge cuts the commute in half
+v02	heldout	zh	Extended	I'm running late, so go ahead without me.
+v03	heldout	en	Auto	这个周末图书馆照常开放吗？
+v04	heldout	en	Extended	刚才没听清，可以再说一遍吗？
+v05	heldout	zh	Literal	Participants were allocated to one of 3 groups.
+v06	heldout	zh	Auto	The association was stronger in adults but did not establish causation.
+v07	heldout	en	Literal	平均随访时间为 12 个月，研究人员未报告中位数。
+v08	heldout	en	Auto	目前的证据还不足以排除选择偏倚。
+v09	heldout	zh	Auto	The committee found no evidence that hospital visits increased.
+v10	heldout	en	Literal	两项独立研究的结论并不一致。
+v11	heldout	zh	Extended	Less waiting, more time to explore.
+v12	heldout	en	Extended	手慢无，限时优惠今晚结束。
+v13	heldout	zh	Literal	The device of claim 7 further comprises an optical sensor.
+v14	heldout	en	Literal	该方法包括获取原始图像并输出亮度分布图。
+v15	heldout	zh	Auto	The results may not apply to people with mild symptoms.
+v16	heldout	en	Auto	研究团队计划公开经匿名处理的数据。
+v17	heldout	zh	Extended	That patch did the trick, thanks for the heads-up!
+v18	heldout	en	Extended	我还以为赶不上了，结果火车也晚点了。
+v19	heldout	zh	Literal	At 6 months, the estimated response rate was 32%.
+v20	heldout	en	Auto	实际费用比预算低 15%，没有影响服务质量。
+v21	heldout	zh	Extended	Could we move the meeting to the afternoon?
+v22	heldout	en	Literal	图中阴影表示置信区间，虚线表示参考值。
+v23	heldout	zh	Auto	The forecast remains uncertain despite the recent improvement.
+v24	heldout	en	Extended	等天气转晴，我们就把剩下的路走完。

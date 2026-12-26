@@ -1,0 +1,49 @@
+id	split	category	source	target
+D01	format	diagnosis	这项研究纳入了120例慢性阻塞性肺疾病患者。	chronic obstructive pulmonary disease
+D02	format	diagnosis	我们比较了两种结直肠癌筛查方案的费用。	colorectal cancer
+D03	format	diagnosis	样本来自18例系统性红斑狼疮患者。	systemic lupus erythematosus
+D04	format	diagnosis	研究人员没有排除类风湿关节炎患者。	rheumatoid arthritis
+D05	format	diagnosis	受试者均有慢性肾脏病史。	chronic kidney disease
+D06	format	diagnosis	报告记录了3例新诊断的急性髓系白血病。	acute myeloid leukemia
+D07	format	diagnosis	两组的肝细胞癌发病率相近。	hepatocellular carcinoma
+D08	format	diagnosis	这项分析只关注克罗恩病的长期结局。	Crohn's disease
+D09	format	diagnosis	研究发现，帕金森病患者的生活质量有所改善。	Parkinson's disease
+D10	format	diagnosis	我们评估了多发性骨髓瘤患者的疲劳程度。	multiple myeloma
+D11	format	diagnosis	肾细胞癌队列的年龄中位数为62岁。	renal cell carcinoma
+D12	format	diagnosis	住院期间未观察到细胞因子释放综合征。	cytokine release syndrome
+D13	format	diagnosis	医院新设了一个代谢综合征门诊。	metabolic syndrome
+D14	format	diagnosis	阿尔茨海默病的早期诊断仍然困难。	Alzheimer's disease
+D15	format	diagnosis	我们对20名患有溃疡性结肠炎的成人进行了访谈。	ulcerative colitis
+D16	format	diagnosis	这本手册介绍了炎症性肠病的常见症状。	inflammatory bowel disease
+D17	format	diagnosis	新登记的病例中有14例鳞状细胞癌。	squamous cell carcinoma
+D18	format	diagnosis	该问卷用于评估非小细胞肺癌患者的睡眠。	non-small cell lung cancer
+D19	format	diagnosis	这篇论文没有讨论小细胞肺癌。	small cell lung cancer
+D20	format	diagnosis	急性淋巴细胞白血病患儿的中位随访时间为6年。	acute lymphoblastic leukemia
+D21	format	diagnosis	前列腺癌的诊断时间记录在附表中。	prostate cancer
+D22	format	diagnosis	研究排除了有冠状动脉疾病史的成人。	coronary artery disease
+D23	format	diagnosis	我们分别报告了1 型糖尿病与2 型糖尿病的数据。	type 1 diabetes+type 2 diabetes
+D24	format	diagnosis	研究团队正在分析心血管疾病与睡眠之间的关系。	cardiovascular disease
+D25	format	diagnosis	我们收集了20份弥漫大 B 细胞淋巴瘤的病理报告。	diffuse large B-cell lymphoma
+D26	format	diagnosis	约一半参与者报告了自身免疫性疾病家族史。	autoimmune disease
+D27	format	diagnosis	只有6名患者发生了转移性癌症。	metastatic cancer
+D28	format	diagnosis	50%的晚期癌症患者完成了调查。	advanced cancer
+D29	format	diagnosis	队列中同时包括系统性红斑狼疮和类风湿关节炎患者。	systemic lupus erythematosus+rheumatoid arthritis
+D30	format	diagnosis	该项目比较了克罗恩病与溃疡性结肠炎。	Crohn's disease+ulcerative colitis
+D31	format	diagnosis	只有2 型糖尿病与这一变化相关。	type 2 diabetes
+D32	format	diagnosis	没有证据表明慢性肾脏病会导致肝细胞癌。	chronic kidney disease+hepatocellular carcinoma
+D33	format	control	考试前，请先看看说明。	-
+D34	format	control	这些病例都发生在2月。	-
+D35	format	control	保留9.5小时的记录即可。	-
+D36	format	control	下午2点以后才接受新订单。	-
+D37	format	control	我想研究研究这份分类表。	-
+D38	format	control	她说自己还需要考虑考虑。	-
+D39	format	control	短期内没有观察到新的不良事件。	-
+D40	format	control	我们查阅了基线特征表。	-
+D41	format	control	这段文字描述的是基因特征。	-
+D42	format	control	帕果帕果是个地名。	-
+D43	format	control	应该用什么方式表示结局？	-
+D44	format	control	报告包括18个中心的资料。	-
+D45	format	control	晚上我们再练习练习。	-
+D46	format	control	这个消息让我非常非常高兴。	-
+D47	format	control	请逐个文件检查，不要跳过空行。	-
+D48	format	control	目前的证据仍不足以得出结论。	-

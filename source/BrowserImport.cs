@@ -108,9 +108,10 @@ namespace QuickGloss {
         internal readonly WebView2 View=new WebView2();
         readonly Uri initial;
         readonly TextBlock notice,location;
-        readonly Button go,print,back,reload;
+        readonly Button go,print,back,reload,expand;
         bool closed,ready,working;
         int revision;
+        ulong navigation;
         // WebView2 needs GetContentAsync during the response event. Keep a
         // bounded, memory-only cache per navigation, never cookies or request headers.
         readonly Dictionary<string,byte[]> images=new Dictionary<string,byte[]>();
@@ -161,31 +162,49 @@ namespace QuickGloss {
                 } finally { if(id==revision) inFlight--; }
             } catch { } // Unsupported responses still have the ordinary URL loader.
         }
+        // A native table and an embedded bitmap both have a Figure but no URL.
+        // Publishers also commonly link a high-resolution file while the
+        // in-page image is the only one available in the browser's session.
+        bool PictureBytes(Uri address,out byte[] data) {
+            data=null;
+            if(address==null) return false;
+            string key=address.AbsoluteUri.Split('#')[0];
+            for(int j=0;j<5 && redirects.ContainsKey(key);j++) key=redirects[key];
+            return images.TryGetValue(key,out data);
+        }
         async Task ImportPictures(Reading article,int id) {
-            for(int t=0;t<20 && !closed && id==revision && inFlight>0;t++) await Task.Delay(50);
+            var pending=article.AllRows.Where(r=>r.HasFigure && !r.HasTable && r.Figure.Url!=null &&
+                r.Figure.Picture==null).Select(r=>r.Figure).ToArray();
+            if(pending.Length==0) return;
             int remaining=24000000;
-            for(int i=0;i<article.Count && remaining>0;i++) {
-                var rows=await article.Page(i,CancellationToken.None);
-                foreach(var row in rows) {
-                    if(closed || id!=revision || remaining<=0) return;
-                    var figure=row.Figure;
-                    if(figure==null) continue;
-                    string key=figure.Url.AbsoluteUri.Split('#')[0];
-                    for(int j=0;j<5 && redirects.ContainsKey(key);j++) key=redirects[key];
+            // Do not wait for unrelated images, logos or ads.
+            for(int t=0;t<10 && !closed && id==revision && inFlight>0;t++) {
+                byte[] found;
+                if(pending.All(f=>PictureBytes(f.Url,out found) || PictureBytes(f.Fallback,out found))) break;
+                await Task.Delay(50);
+            }
+            foreach(var figure in pending) {
+                if(closed || id!=revision || remaining<=0) return;
+                foreach(var address in new[]{figure.Url,figure.Fallback}) {
                     byte[] data;
-                    if(!images.TryGetValue(key,out data)) continue;
+                    if(!PictureBytes(address,out data)) continue;
                     try {
                         using(var bytes=new MemoryStream(data,false)) {
-                            var picture=await Task.Run(()=>WebSource.DecodeImage(bytes));
+                            string mime=address.AbsolutePath.EndsWith(".svg",StringComparison.OrdinalIgnoreCase)?"image/svg+xml":"";
+                            var picture=await Task.Run(()=>WebSource.DecodeArticleImage(bytes,mime,CancellationToken.None));
+                            if(closed || id!=revision) return;
                             remaining-=picture.PixelWidth*picture.PixelHeight;
+                            figure.BrowserPreview=address!=figure.Url;
                             figure.Set(picture,null);
+                            break;
                         }
-                    } catch { } // Decode only figures in the imported article.
+                    } catch { } // Isolate a bad response; the reader can still load its URL.
                 }
             }
         }
         static bool configured;
         static readonly string root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"QuickGloss");
+        internal static string BrowserFolder=Path.Combine(root,"BrowserData");
         internal static void PrepareLoader() {
             if(configured) return;
             string arch=!Environment.Is64BitProcess?"x86":
@@ -216,6 +235,8 @@ namespace QuickGloss {
             go=Btn("Import"); print=Btn("Print"); back=Btn("Back"); reload=Btn("Reload");
             location.Text=address.GetLeftPart(UriPartial.Authority);
             notice.Text="正在打开浏览器…";
+            expand=Btn("ExpandCaptions");
+            expand.Click+=delegate {ExpandCaptions();};
             go.Click+=delegate { Import(false); };
             print.Click+=delegate { Import(true); };
             back.Click+=delegate { if(View.CanGoBack) View.GoBack(); };
@@ -229,7 +250,7 @@ namespace QuickGloss {
         }
         void Update() {
             if(closed) return;
-            go.IsEnabled=print.IsEnabled=ready && !working;
+            go.IsEnabled=print.IsEnabled=expand.IsEnabled=ready && !working;
             back.IsEnabled=!working && View.CanGoBack;
             reload.IsEnabled=!working && View.CoreWebView2!=null;
         }
@@ -237,7 +258,7 @@ namespace QuickGloss {
             try {
                 PrepareLoader();
                 View.CreationProperties=new CoreWebView2CreationProperties {
-                    UserDataFolder=Path.Combine(root,"BrowserData"), IsInPrivateModeEnabled=true
+                    UserDataFolder=BrowserFolder, IsInPrivateModeEnabled=true
                 };
                 ((Grid)Window.FindName("BrowserHost")).Children.Add(View);
                 await View.EnsureCoreWebView2Async();
@@ -247,7 +268,8 @@ namespace QuickGloss {
                 core.NavigationStarting+=(s,e)=>{
                     try { WebSource.Address(e.Uri); }
                     catch { e.Cancel=true; notice.Text="仅支持 HTTP 或 HTTPS 网页。"; return; }
-                    revision++; ClearImages(); ready=false; Update();
+                    navigation=e.NavigationId;
+                    revision++; incompletePrint=-1; ClearImages(); ready=false; expand.Visibility=Visibility.Collapsed; Update();
                     notice.Text="正在加载网页…";
                 };
                 core.SourceChanged+=delegate {
@@ -255,11 +277,33 @@ namespace QuickGloss {
                     if(Uri.TryCreate(core.Source,UriKind.Absolute,out current))
                         location.Text=current.GetLeftPart(UriPartial.Authority);
                 };
+                // An article may be readable long before third-party resources
+                // finish. Keep validation of the actual visible page on click.
+                core.DOMContentLoaded+=async (s,e)=>{
+                    int id=revision;
+                    if(closed || e.NavigationId!=navigation || working || ready) return;
+                    try {
+                        if(WebSource.IsAccessPage(core.DocumentTitle)) return;
+                        var usable=await core.ExecuteScriptAsync(@"(()=>{
+                            if(!document.body || document.querySelector('#challenge-form')) return false;
+                            const body=document.querySelector('article,main,[role=main]');
+                            return !!body && body.getClientRects().length>0 && !!body.querySelector('p,figure,table') && body.innerText.length>=80;
+                        })()");
+                        if(closed || working || ready || id!=revision || usable!="true") return;
+                        ready=true; Update();
+                        notice.Text="正文已就绪，可先导入。网页其余资源仍在加载。";
+                        ShowCaptions(core,id);
+                    } catch { } // NavigationCompleted remains the fallback.
+                };
                 core.NavigationCompleted+=(s,e)=>{
+                    if(closed || e.NavigationId!=navigation) return;
                     ready=e.IsSuccess && e.HttpStatusCode<400;
                     Update();
-                    notice.Text=ready?"私密浏览  ·  请核对网址，待正文显示后导入。":
+                    if(working) return;
+                    notice.Text=ready?"私密浏览  ·  待正文显示后导入。":
+                        e.HttpStatusCode==403?"网站要求验证或拒绝访问（HTTP 403）。请等待正文显示后导入。":
                         "尚未加载正文，可在系统浏览器中复制正文或下载 PDF。";
+                    ShowCaptions(core,revision);
                 };
                 core.Navigate(initial.AbsoluteUri);
             } catch {
@@ -267,19 +311,90 @@ namespace QuickGloss {
                 notice.Text="内置浏览器无法启动。请用系统浏览器打开文章，复制正文后返回 QuickGloss 粘贴。";
             }
         }
+        static bool TablePage(string source) {
+            Uri uri;
+            return Uri.TryCreate(source,UriKind.Absolute,out uri) && uri.Scheme==Uri.UriSchemeHttps &&
+                uri.IsDefaultPort && uri.UserInfo=="" && uri.Host=="www.ahajournals.org" &&
+                Regex.IsMatch(uri.AbsolutePath,@"(?i)^/doi/10\.1161/JAHA\.\d{3}\.\d{6}/?$");
+        }
+        static bool CaptionPage(string source) {
+            Uri uri;
+            return Uri.TryCreate(source,UriKind.Absolute,out uri) && uri.Scheme==Uri.UriSchemeHttps &&
+                uri.IsDefaultPort && uri.UserInfo=="" &&
+                (TablePage(source) || (uri.Host=="elifesciences.org" &&
+                  System.Text.RegularExpressions.Regex.IsMatch(uri.AbsolutePath,@"^/articles/\d+/?$")) ||
+                 (uri.Host=="rupress.org" &&
+                  System.Text.RegularExpressions.Regex.IsMatch(uri.AbsolutePath,@"^/jem/article/\d+/\d+/e\d+/\d+(?:/[^/]*)?$")));
+        }
+        async Task<int> CaptionCount(CoreWebView2 core) {
+            int n;
+            return CaptionPage(core.Source) && Int32.TryParse(await core.ExecuteScriptAsync(importScript.Value+"('folded')"),out n)?n:0;
+        }
+        async void ShowCaptions(CoreWebView2 core,int id) {
+            if(closed || working || !ready || id!=revision || !CaptionPage(core.Source)) return;
+            try {
+                int count=await CaptionCount(core);
+                if(closed || working || !ready || id!=revision) return;
+                expand.Visibility=count>0?Visibility.Visible:Visibility.Collapsed;
+                if(count>0) {
+                    bool table=TablePage(core.Source);
+                    expand.Content=(table?"展开表格 (":"展开图注 (")+count+")";
+                    notice.Text=table?"网页只显示了部分表格行，可先展开再导入正文或 PDF。":"有图表说明被折叠。可先展开，再导入正文或 PDF。";
+                }
+            } catch { } // A publisher script or navigation cannot block ordinary import.
+        }
+        async void ExpandCaptions() {
+            if(closed || working || !ready || expand.Visibility!=Visibility.Visible) return;
+            int id=revision;
+            working=true;Update();
+            try {
+                var core=View.CoreWebView2;
+                if(!CaptionPage(core.Source)) return;
+                bool table=TablePage(core.Source);
+                notice.Text=table?"正在展开表格…":"正在展开图表说明…";
+                int before=await CaptionCount(core);
+                if(closed || id!=revision) return;
+                if(before>0) await core.ExecuteScriptAsync(importScript.Value+"('expand')");
+                int remaining=before;
+                for(int i=0;remaining>0 && i<8;i++) {
+                    await Task.Delay(130);
+                    if(closed || id!=revision) return;
+                    remaining=await CaptionCount(core);
+                }
+                if(closed || id!=revision) return;
+                expand.Visibility=remaining>0?Visibility.Visible:Visibility.Collapsed;
+                if(remaining>0) expand.Content=(table?"展开表格 (":"展开图注 (")+remaining+")";
+                notice.Text=remaining>0?"部分内容仍折叠，可在网页中手动展开。":
+                    table?"请确认所需行已显示，再导入文章。":"请确认图表说明已显示，再导入文章。";
+            } catch {
+                if(!closed && id==revision) notice.Text="请在网页中手动展开图表内容。";
+            } finally { working=false;Update(); }
+        }
+        static readonly Lazy<string> importScript=new Lazy<string>(delegate {
+            using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("VisibleArticle.js"))
+            using(var reader=new StreamReader(stream,Encoding.UTF8)) return reader.ReadToEnd();
+        });
+        int incompletePrint=-1;
         async Task<string> VisibleHtml(CoreWebView2 core,bool asPdf,int id) {
             if(WebSource.IsAccessPage(core.DocumentTitle)) throw new WebAccess("当前是验证或登录页，请等到正文显示后再导入。");
-            string script;
-            using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("VisibleArticle.js"))
-            using(var reader=new StreamReader(stream,Encoding.UTF8)) script=reader.ReadToEnd();
-            if(!asPdf) {
-
-                for(int i=0;i<20 && !closed && id==revision;i++) {
-                    if(await core.ExecuteScriptAsync(script+"('prepare')")!="\"pending\"") break;
-                    await Task.Delay(150);
-                }
+            string script=importScript.Value;
+            string status=await core.ExecuteScriptAsync(script+(asPdf?"('preparePrint')":"('prepare')"));
+            bool confirmed=asPdf && incompletePrint==id;
+            var clock=System.Diagnostics.Stopwatch.StartNew();
+            int budget=asPdf?(confirmed?500:12000):2200;
+            while(status=="\"pending\"" && clock.ElapsedMilliseconds<budget) {
                 if(closed || id!=revision) throw new OperationCanceledException();
+                if(asPdf && clock.ElapsedMilliseconds>500) notice.Text="正在等待正文插图加载，完成后生成 PDF…";
+                await Task.Delay(125);
+                if(closed || id!=revision) throw new OperationCanceledException();
+                status=await core.ExecuteScriptAsync(script+"('status')");
             }
+            if(closed || id!=revision) throw new OperationCanceledException();
+            if(asPdf && !confirmed && (status=="\"pending\"" || status=="\"failed\"")) {
+                incompletePrint=id;
+                throw new Problem("部分插图未加载完成。可刷新重试，或再次点「按 PDF 导入」保留当前可见内容。");
+            }
+            if(asPdf) notice.Text="正在生成 PDF…";
             string json=await core.ExecuteScriptAsync(script+"("+(asPdf?"true":"false")+")");
             if(String.IsNullOrEmpty(json) || json=="null" || json.Length>14000000)
                 throw new WebAccess("请完成验证并打开文章正文，或用系统浏览器复制需要的段落。");
@@ -311,16 +426,21 @@ namespace QuickGloss {
                 Uri current=WebSource.Address(core.Source);
                 notice.Text=asPdf?"正在生成 PDF…":"正在读取正文和插图…";
                 string html=await VisibleHtml(core,asPdf,id);
-                if(closed || id!=revision) return;
+                if(closed || id!=revision) throw new OperationCanceledException();
                 var article=asPdf?await PrintPage(core,core.DocumentTitle):
                     await Task.Run(()=>WebSource.Parse(html,current,CancellationToken.None,initial));
                 if(!asPdf) await ImportPictures(article,id);
-                if(closed || id!=revision) { article.Close(); return; }
+                if(closed || id!=revision) { article.Close(); throw new OperationCanceledException(); }
                 Result=article;
                 Window.Close();
             } catch(Exception ex) {
-                if(!closed) notice.Text=ex is Problem?ex.Message:"无法导入此页。请尝试另一种导入方式，或在系统浏览器中复制正文。";
-            } finally { working=false; Update(); }
+                if(!closed && id==revision) notice.Text=ex is Problem?ex.Message:"无法导入此页。请尝试另一种导入方式，或在系统浏览器中复制正文。";
+            }
+            if(!closed && id==revision) {
+                try {await View.CoreWebView2.ExecuteScriptAsync(importScript.Value+"('restore')");} catch { }
+            }
+            working=false; Update();
+            if(!closed && id!=revision && ready) notice.Text="网页已切换，请重新导入。";
         }
     }
 }

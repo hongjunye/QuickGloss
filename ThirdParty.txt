@@ -1,3 +1,16 @@
+QuickGloss 许可范围 / License scope
+QuickGloss 自有代码沿用 MITNC-1.0。第三方代码、模型、词典、字体、数据和其他资源各自保留原许可证及署名要求。MITNC-1.0 的附加限制不适用于第三方作品。独立的 BabelDOC 适配脚本遵循其随附的 AGPL-3.0-only。在线服务受各服务商条款约束。
+MITNC-1.0 governs the original QuickGloss code covered by LICENSE. Third-party code, models, dictionaries, fonts, data and assets retain their original licenses and attribution requirements. The MITNC restrictions do not apply to third-party works. The separate BabelDOC adapter is distributed under its own AGPL-3.0-only license. Online services retain their own terms.
+
+图文指南 / Documentation screenshots
+Miguel Á. González-Gay et al. PLOS Medicine 22(12), e1004841 (2025).
+© 2025 González-Gay et al. https://doi.org/10.1371/journal.pmed.1004841
+CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+Screenshots contain excerpts, reformatted text, charts, highlights and unofficial machine translations.
+These source materials retain their original license. No endorsement is implied.
+Original article and complete author list  https://pmc.ncbi.nlm.nih.gov/articles/PMC12680241/
+Independent PDF adapter  https://github.com/hongjunye/QuickGloss/tree/v2.0.0-beta1/source/bridge
+
 PdfPig 0.1.16, UglyToad  |  https://github.com/UglyToad/PdfPig
 Unmodified binary distribution under the Apache License 2.0
                                  Apache License
@@ -417,3 +430,35 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ---------------------------------------------------------
+
+Offline table OCR (complete x64 bundle)
+
+Tesseract OCR and the English and Simplified Chinese tessdata_fast 4.1.0 models
+Apache License 2.0, see Resources/Ocr/LICENSE
+https://github.com/tesseract-ocr/tesseract
+https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0
+
+Leptonica 1.82.0
+Copyright (C) 2001-2020 Leptonica. All rights reserved.
+See Resources/Ocr/leptonica.txt for the original terms.
+
+The two native libraries are from the x64 directory of
+https://www.nuget.org/packages/Tesseract/5.2.0
+Only the native OCR libraries are loaded. The .NET wrapper is not bundled.
+
+---------------------------------------------------------
+
+Optional document filter (2.0.0-beta1)
+
+Resources/BabelBridge/pdf_stdio.py is editable source distributed separately
+under AGPL-3.0-only. Its license and protocol are in the same directory.
+BabelDOC 0.8.2, PyMuPDF and the Windows Python runtime are optional upstream
+downloads. Their individual terms, asset inventory and source links are in
+Resources/Notices/Babel.notices.md and Babel.lock.json. The QuickGloss license
+does not apply additional restrictions to these separately licensed works.
+
+Offline resources and original acknowledgements are in Resources/Notices.
+Mozilla / Bergamot, ECDICT, NAER, Wikidata, OpenCC and optional Hy-MT3,
+llama.cpp and ECDICT SQLite are described there. For the compact installer
+only, the public domain C# decoder comes from the LZMA SDK 26.06.
+https://www.7-zip.org/sdk.html

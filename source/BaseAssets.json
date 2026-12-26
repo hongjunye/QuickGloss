@@ -1,0 +1,96 @@
+[
+  {
+    "Id": "mozilla",
+    "Name": "mozilla",
+    "Bytes": 92113220,
+    "Hash": "0cd0936ccdcee8dd0e22262ef94a13a8cefef55c2cd7ea999afb5edd49aa82ed",
+    "Count": 0,
+    "Url": "https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-mozilla.zip",
+    "DownloadBytes": 92169575,
+    "DownloadHash": "0dfed6c17686f61e701e17229592e93ae3d12f42cf5a5a964870c0b4ec5b9f92"
+  },
+  {
+    "Id": "base",
+    "Name": "base",
+    "Bytes": 21118946,
+    "Hash": "640c3efee9d159b22fee25e5551235b1bbc22ad78e887ea87468f01fef056334",
+    "Count": 770611,
+    "Url": "https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-base.zip",
+    "DatabaseHash": "a935e5ff82425973d7fc15466ab2b121a4a2a9f25720999c7a3c2a8e895c9017",
+    "DatabaseBytes": 48742400,
+    "DownloadBytes": 21175301,
+    "DownloadHash": "a1a4d6011b88efb4901091b8abbef99092b22ae43b89a9797c1272dfd6578a02"
+  },
+  {
+    "Id": "cross",
+    "Name": "cross",
+    "Bytes": 39726,
+    "Hash": "c03984605e7bdc68afd8c1c52cc4da0f9e963ba3e5b677697faa901ca5852960",
+    "Count": 885,
+    "Url": "https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-cross.zip",
+    "DatabaseHash": "073fe5df64f83e871fb3a54a0eba6e3956d37df8084780901e310397d365eaba",
+    "DatabaseBytes": 94208,
+    "DownloadBytes": 96081,
+    "DownloadHash": "8110a7719bd4f0c390f7b11c82652df4a98ec67304a26a91ee8c92680e5a5053"
+  },
+  {
+    "Id": "life",
+    "Name": "life",
+    "Bytes": 422171,
+    "Hash": "e85a26265f063488325cfea650dd6fccc8c1abf737674d84a1e6d670d783411e",
+    "Count": 9225,
+    "Url": "https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-life.zip",
+    "DatabaseHash": "c17571c86c6fbf7690e997ca14f800e126a96dbf1672806ea8c68eebf4e27b87",
+    "DatabaseBytes": 991232,
+    "DownloadBytes": 478526,
+    "DownloadHash": "736e8565665b85eb42735076b4f023d7317606ca8b2fd082661c5241c9d8c9ce"
+  },
+  {
+    "Id": "medicine",
+    "Name": "medicine",
+    "Bytes": 1333011,
+    "Hash": "9ca9c483ecf0c0dfbf51a4fb8faf5618528662355babf1ab96416d595e197a0f",
+    "Count": 30797,
+    "Url": "https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-medicine.zip",
+    "DatabaseHash": "937f36ccedee9092fb7c009350a80fa9b50acdb2cf03450a19d4f1a6c3aada9d",
+    "DatabaseBytes": 3461120,
+    "DownloadBytes": 1389366,
+    "DownloadHash": "7188396eb6b677de7e8b23d6fb7b20917058e3bedbedf6c8f9914b217e1fce6d"
+  },
+  {
+    "Id": "pharma",
+    "Name": "pharma",
+    "Bytes": 237435,
+    "Hash": "7afe611abc29371ec15cfb686fb969a34589c76dbb3cba7786243ad107ad0e65",
+    "Count": 5208,
+    "Url": "https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-pharma.zip",
+    "DatabaseHash": "916633f893522a4ab019f00b1da0bacc5178597702bdc5c9f0038ca4ae9e8f28",
+    "DatabaseBytes": 536576,
+    "DownloadBytes": 293790,
+    "DownloadHash": "9c90b9e9196401b1bca60f9fc695cbab12e3c5d6a5f159b294daa908d4ea171c"
+  },
+  {
+    "Id": "quick",
+    "Name": "quick",
+    "Bytes": 459377,
+    "Hash": "971a8b56fd4cf9a921a4c1710735999a22ca73c682b1e897739cef77e2a5ba81",
+    "Count": 8441,
+    "Url": "https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-quick.zip",
+    "DatabaseHash": "e477b50f1924432905e119fcd18951a46dc8f4f87a45853162154d3f73ac3c03",
+    "DatabaseBytes": 1601536,
+    "DownloadBytes": 515732,
+    "DownloadHash": "301b4bde70ee4ad7b1d1dbf3b34c647940a7a45acfb80037f737f89ffe21d262"
+  },
+  {
+    "Id": "wiki",
+    "Name": "wiki",
+    "Bytes": 663794,
+    "Hash": "3326bff84f5c4c9fed02f5ed625dfc7043beb8a3469313c88ddebe4489bea308",
+    "Count": 13461,
+    "Url": "https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-wiki.zip",
+    "DatabaseHash": "279f510b7fb3239db9e20624db58a623ea7d5ed3825c7d0e67a850f39ec708e0",
+    "DatabaseBytes": 1392640,
+    "DownloadBytes": 720149,
+    "DownloadHash": "081e10f685d6d8acedef0bfd28f60f1d4fd2a3d71159cbe35cf5975cb791b95b"
+  }
+]

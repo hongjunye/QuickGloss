@@ -1,0 +1,239 @@
+{
+  "groups": {
+    "D": [
+      {
+        "batch": "diagnoses-63a",
+        "phase": "a",
+        "file": "punctuation-20261224-062519.jsonl",
+        "sha": "04f9eea40d03a4b64980f85bd0386898a0d882c890d9699e12e3b6749100f7d5"
+      },
+      {
+        "batch": "diagnoses-63b",
+        "phase": "b",
+        "file": "punctuation-20261224-062607.jsonl",
+        "sha": "f93b9def76edafc0ac51b2238ed3110760ac1a49aa538141a9fa4027d3b4f8c2"
+      },
+      {
+        "batch": "diagnoses-63c",
+        "phase": "c",
+        "file": "punctuation-20261224-062754.jsonl",
+        "sha": "b3f42751a6555076e6444119188b05aed5c9d64330a433379cde93f3c61179d1"
+      },
+      {
+        "batch": "diagnoses-63d",
+        "phase": "d",
+        "file": "punctuation-20261224-062957.jsonl",
+        "sha": "7810ada5bf907e8685cf49c57ee189fde2ccaf40426d5d576b46baa42ef96973"
+      },
+      {
+        "batch": "diagnoses-63e",
+        "phase": "e",
+        "file": "punctuation-20261224-063010.jsonl",
+        "sha": "d8315eaaa9004c6ce6342f8ee012dafe1a9fe82fe83eb1f5f4e50cf788676244"
+      },
+      {
+        "batch": "diagnoses-63f",
+        "phase": "f",
+        "file": "punctuation-20261224-063023.jsonl",
+        "sha": "fc08c5c47b91d6f4a00f7042a1b116821d91d806c10f6ed4f0f966aa61b73078"
+      },
+      {
+        "batch": "diagnoses-63g",
+        "phase": "g",
+        "file": "punctuation-20261224-063209.jsonl",
+        "sha": "5d731e45d120c14cbf3b736e8a7c12d129e14caa3ffe660a4e7c6f9cd8244340"
+      },
+      {
+        "batch": "diagnoses-63h",
+        "phase": "h",
+        "file": "punctuation-20261224-063253.jsonl",
+        "sha": "216a0c656981536fa7b99000fff0b76f8b2d5716d13e27800391a68d5975186e"
+      },
+      {
+        "batch": "diagnoses-63k",
+        "phase": "k",
+        "file": "punctuation-20261224-063636.jsonl",
+        "sha": "29fa39eaf0ff25c6c5a9b5f865b9c11f65da68bcb0a64129110449108fb763e4"
+      },
+      {
+        "batch": "diagnoses-63m",
+        "phase": "m",
+        "file": "punctuation-20261224-063757.jsonl",
+        "sha": "29521baf0e7e614d225ca5b82689a12354c34c1aaac89b2b15fc563dd4d8c7fd"
+      }
+    ],
+    "T": [
+      {
+        "batch": "diagnoses-transfer-63a",
+        "phase": "a",
+        "file": "punctuation-20261224-062704.jsonl",
+        "sha": "225e6f069e909f19c99a9fcb48bcf59a89193c523a32fe89f7f246a882a9a5e4"
+      },
+      {
+        "batch": "diagnoses-transfer-63b",
+        "phase": "b",
+        "file": "punctuation-20261224-062711.jsonl",
+        "sha": "f85cdc3ec25294ca1c0041b27d72643074ecd6ee6341668d7f18b28148749e53"
+      },
+      {
+        "batch": "diagnoses-transfer-63c",
+        "phase": "c",
+        "file": "punctuation-20261224-062800.jsonl",
+        "sha": "d45eeb53223c6d5d74a1037c131b50f0b52f28562759013f028f0649d0b3a662"
+      },
+      {
+        "batch": "diagnoses-transfer-63d",
+        "phase": "d",
+        "file": "punctuation-20261224-063003.jsonl",
+        "sha": "f32efeb91c77027add9bc071b67de8867338fcf240b605b9d1852c38bf2b4305"
+      },
+      {
+        "batch": "diagnoses-transfer-63e",
+        "phase": "e",
+        "file": "punctuation-20261224-063016.jsonl",
+        "sha": "6043ba7b61ac223e8d4678ae5c0983b7abb26d8b542e9ab8c479e41f04f9dc73"
+      },
+      {
+        "batch": "diagnoses-transfer-63f",
+        "phase": "f",
+        "file": "punctuation-20261224-063029.jsonl",
+        "sha": "b12aae56f5a16c095ed0342d5684c0bfe8250e53ba9e500e2cd33b1806e6d6e1"
+      },
+      {
+        "batch": "diagnoses-transfer-63g",
+        "phase": "g",
+        "file": "punctuation-20261224-063215.jsonl",
+        "sha": "325cd9bc6ce0905cfd21c33cc6c28a0bfa9ab218dca01a1ccdecf628f9002b1c"
+      },
+      {
+        "batch": "diagnoses-transfer-63h",
+        "phase": "h",
+        "file": "punctuation-20261224-063259.jsonl",
+        "sha": "a43025a4f75de4ecc94f4ac1b19dfc0b2c9215a4a1f3e5e7c2a667aac39ca909"
+      },
+      {
+        "batch": "diagnoses-transfer-63k",
+        "phase": "k",
+        "file": "punctuation-20261224-063642.jsonl",
+        "sha": "8653fb4c6e40f7ff89a50e8b9a18ccaa4294fddccdffb73cd60bc7cb97c5ec68"
+      },
+      {
+        "batch": "diagnoses-transfer-63m",
+        "phase": "m",
+        "file": "punctuation-20261224-063803.jsonl",
+        "sha": "d5031a2878943a62b52d7eebea25930f9140bf3f2bf9f03f75f6fcb6d0a95234"
+      }
+    ],
+    "V": [
+      {
+        "batch": "diagnoses-check-63v",
+        "phase": "v",
+        "file": "punctuation-20261224-063623.jsonl",
+        "sha": "a1b5e2367b92aca404d659832f4b1bbab5a8955a906fa65f48779d87cbba7860"
+      },
+      {
+        "batch": "diagnoses-check-63k",
+        "phase": "k",
+        "file": "punctuation-20261224-063629.jsonl",
+        "sha": "8ee1ec3568b58c333b289636ba76a20cc7939d0146561685b2bb5f67c503ef6a"
+      },
+      {
+        "batch": "diagnoses-check-63m",
+        "phase": "m",
+        "file": "punctuation-20261224-063809.jsonl",
+        "sha": "f3b5b8b35880da5463c1f52abeda78c0ffca49c54e088b9bc7bb5707a3c08377"
+      }
+    ],
+    "Z": [
+      {
+        "batch": "diagnoses-independent-63w",
+        "phase": "w",
+        "file": "punctuation-20261224-063856.jsonl",
+        "sha": "69d62a6ea9f630c344ff5b74f248fca4db7444783304011529e60cf0d45c79f6"
+      },
+      {
+        "batch": "diagnoses-independent-63n",
+        "phase": "n",
+        "file": "punctuation-20261224-063902.jsonl",
+        "sha": "ca97875a1001c900866aef9763cad51a262d852286d46a9a33f38506e5c9c95e"
+      }
+    ]
+  },
+  "initial": {
+    "utc": "2026-12-24T06:36:20.178467+00:00",
+    "before": {
+      "Lexicon.cs": "ce15986ce9df2b083c5586b98d5d214660b0dedafee089872965d6e7c4dcd5c5",
+      "Offline.cs": "344833eab3b31daa69ef7c074d74c9e6d448f55217b3c62b268207213366fc07",
+      "LocalEngine.cs": "214edbca60089bbbefc5e4a839122c90cb72d000c6f2377e94d9a928e2f55989",
+      "BenchmarkApp.cs": "bf41fb8b27aadd323d0ba59f77f1735d07ea8779b56afd608c8936be68fed18e"
+    },
+    "after": {
+      "Lexicon.cs": "ba0ed4a47b080d57c8f745034f1cde4712c4f61ce8c1aab75d56675b4825e42f",
+      "CompoundName.cs": "a133f409dd82ca7a6d2a33e5b097225648328cc740e80a151207035c058b4a23",
+      "Offline.cs": "298c87c112a04cc27204db74c62fd85d9a1e9d433cf1dc9619d2fb61229aa8fe",
+      "LocalEngine.cs": "08c8c0c3227f90ed0df376c7b412248f696d932778875dc273c0d2a77034105f",
+      "BenchmarkApp.cs": "bf41fb8b27aadd323d0ba59f77f1735d07ea8779b56afd608c8936be68fed18e"
+    },
+    "inputs": {
+      "DiagnosisCases.tsv": "7ee8dace2937f7cfd82677ff8dc1b38a07bff66df729d9c762d5e6e6055b3863",
+      "DiagnosisTransfer.tsv": "e0cd789a61a9a2e41a79151b07248d154a1cbac77c7894f9d33c80255428c128",
+      "DiagnosisChecks.tsv": "ec7c506c1c563b7b894fcefde1df7107ca65c3a1b5cea924c30f64504e3a3504"
+    }
+  },
+  "frozen": {
+    "utc": "2026-12-24T06:38:53.199804+00:00",
+    "before": {
+      "Lexicon.cs": "ce15986ce9df2b083c5586b98d5d214660b0dedafee089872965d6e7c4dcd5c5",
+      "Offline.cs": "344833eab3b31daa69ef7c074d74c9e6d448f55217b3c62b268207213366fc07",
+      "LocalEngine.cs": "214edbca60089bbbefc5e4a839122c90cb72d000c6f2377e94d9a928e2f55989",
+      "BenchmarkApp.cs": "dd354f5d6d5b6a8ee2398124da4f81304677b74240b18f8fa202d146b251eb64"
+    },
+    "after": {
+      "Lexicon.cs": "ba0ed4a47b080d57c8f745034f1cde4712c4f61ce8c1aab75d56675b4825e42f",
+      "CompoundName.cs": "3b8945e42bb973051ec319666aa1177f4135b720ca41c4bbe6e714fc6f7641b7",
+      "Offline.cs": "298c87c112a04cc27204db74c62fd85d9a1e9d433cf1dc9619d2fb61229aa8fe",
+      "LocalEngine.cs": "08c8c0c3227f90ed0df376c7b412248f696d932778875dc273c0d2a77034105f",
+      "BenchmarkApp.cs": "dd354f5d6d5b6a8ee2398124da4f81304677b74240b18f8fa202d146b251eb64"
+    },
+    "inputs": {
+      "DiagnosisCases.tsv": "7ee8dace2937f7cfd82677ff8dc1b38a07bff66df729d9c762d5e6e6055b3863",
+      "DiagnosisTransfer.tsv": "e0cd789a61a9a2e41a79151b07248d154a1cbac77c7894f9d33c80255428c128",
+      "DiagnosisChecks.tsv": "ec7c506c1c563b7b894fcefde1df7107ca65c3a1b5cea924c30f64504e3a3504",
+      "DiagnosisIndependent.tsv": "9c56d131e6527e0beaef471fa043c5563511a4c3ebf1c7cff88032ae0c740b39"
+    }
+  },
+  "loops": {
+    "sha": {
+      "pairs.jsonl": "fd31e3e06942b677e24cf0043e84c83abc2c36651cac2b7ee313384f52386887",
+      "ratings.jsonl": "cc5458d44da88f45302758cf091365771f18b903c29c3ad0df93d3b2a2a08e3b",
+      "ids.txt": "83e3712c37e467e3f302cd3a586a12f5949853c3a38daa124f0c6f53957f9567"
+    },
+    "count": 9364,
+    "found": [
+      {
+        "id": "biowmtm2-5",
+        "position": 132
+      },
+      {
+        "id": "biowmtm2-7",
+        "position": 134
+      },
+      {
+        "id": "biowmtm2-17",
+        "position": 144
+      },
+      {
+        "id": "biowmtm2-71",
+        "position": 198
+      },
+      {
+        "id": "articlepdf-1272",
+        "position": 5826
+      },
+      {
+        "id": "patentpdf-50",
+        "position": 6773
+      }
+    ]
+  }
+}

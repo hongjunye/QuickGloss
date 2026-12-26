@@ -1,0 +1,65 @@
+id	split	category	source	criterion
+B01	senses	shopping	Get free delivery on your first order of $40 or more.	首笔订单满 40 美元免运费
+B02	senses	shopping	Your first order will ship on Monday.	周一寄出首单
+B03	senses	shopping	The shop gave us a 12% discount on our second order.	第二笔购物订单折扣 12%
+B04	senses	shopping	I returned the jacket from my third order and kept the shoes.	退还第三笔订单的夹克，留鞋
+B05	senses	shopping	Use this coupon when you place your first order online.	线上首次下单时使用优惠券
+B06	senses	shopping	Only the first order from each customer qualifies for free shipping.	每位顾客仅首笔订单免运费
+B07	senses	shopping	Our first order arrived late, but the second order was on time.	第一笔订单迟到，第二笔准时
+B08	senses	shopping	The first order was canceled after the payment failed.	付款失败后取消首笔订单
+B09	senses	shopping	The bookstore confirmed my first order by email.	书店用邮件确认首单
+B10	senses	shopping	A new customer placed her first order yesterday.	新顾客昨天下了第一笔订单
+B11	senses	shopping	首次下单可享九折优惠。	第一笔订单优惠百分之十
+B12	senses	shopping	新用户首单免运费。	新用户的第一笔订单免邮
+B13	senses	shopping	在手机上购物，结账时立省 30 元。	在手机购物，结账立即节省 30 元
+B14	senses	shopping	现在下单可立省 50 元。	现在购买省 50 元
+B15	senses	shopping	我的第二笔订单还没发货。	第二单仍未寄出
+B16	senses	shopping	本周下单，最多可省 80 元。	本周订单最多省 80 元
+B17	senses	order	The first order of business was to elect a chair.	首要议程是选举主席
+B18	senses	order	The judge issued the first order in March.	法官三月下达首份命令或裁定
+B19	senses	order	His first order was to close the gate.	第一道命令为关大门
+B20	senses	order	The second order came from a different court.	第二份指令或裁定来自另一法院
+B21	senses	order	The first order derivative is positive near zero.	零附近一阶导数为正
+B22	senses	order	We only used a first order approximation.	仅使用一阶近似
+B23	senses	order	The first order term vanishes by symmetry.	一阶项因对称性消失
+B24	senses	order	The differential equation is of first order.	微分方程是一阶
+B25	senses	order	The algorithm uses a second order method.	算法采用二阶方法
+B26	senses	order	This third order polynomial has three real roots.	三阶或三次多项式有三个实根
+B27	senses	order	The textbook describes a first-order linear equation.	书中描述一阶线性方程
+B28	senses	order	The first order in this class contains three families.	分类中第一个目包含三个科
+B29	senses	order	Of the two taxonomic orders, only the first order includes this family.	两个分类目中仅首个目包含该科
+B30	senses	order	In the classification, the second order contains only one family.	分类中的第二个目只有一个科
+B31	senses	order	The papers are listed in alphabetical order.	文献按字母次序排列
+B32	senses	order	We left early in order to avoid traffic.	早出发的目的是躲开拥堵
+B33	senses	center	The effect remained small after adjustment for age and center.	按年龄和中心校正后效应仍小
+B34	senses	center	The estimates were adjusted for center, age, and sex.	校正中心、年龄、性别
+B35	senses	center	The trial was stratified by center and age group.	试验按研究中心和年龄组分层
+B36	senses	center	The analysis adjusted for study center and prior treatment.	校正研究中心和既往治疗
+B37	senses	center	The estimate changed after adjustment for centre and sex.	校正中心和性别后估计改变
+B38	senses	center	Results were similar after adjusting for clinical center.	校正临床中心后结果相似
+B39	senses	center	The adjusted model included center as a fixed effect.	模型将中心作为固定效应
+B40	senses	center	Patients were grouped by study centre before the comparison.	比较前按研究中心分组
+B41	senses	center	The confidence interval widened after adjustment for recruiting center.	校正招募中心后区间变宽
+B42	senses	center	The estimate was adjusted for the center of the distribution.	校正分布中心
+B43	senses	center	We placed the table in the center of the room.	房间中央放桌子
+B44	senses	center	The ticket office moved to the city centre.	售票处迁到市中心
+B45	senses	center	The center scored twice in the final period.	中锋在最后阶段得分两次
+B46	senses	center	Please center the title on the page.	标题居中
+B47	senses	center	The player at center made six assists.	中锋六次助攻
+B48	senses	center	The study measured the center of mass at baseline.	研究在基线时测量质心
+B49	senses	age	Only patients older than 60 years were invited.	严格大于 60 岁
+B50	senses	age	The children were younger than 12 years at enrollment.	入组时年龄严格小于 12 岁
+B51	senses	age	Women older than 42 years were excluded.	排除严格大于 42 岁的女性
+B52	senses	age	Participants younger than 21 years could not enroll.	严格小于 21 岁不能入组
+B53	senses	age	Volunteers older than 55 were analyzed separately.	严格大于 55 岁的志愿者单列分析
+B54	senses	age	Patients no older than 38 years could participate.	年龄不超过 38 岁者可参加
+B55	senses	age	Children no younger than 8 years were eligible.	至少 8 岁符合条件
+B56	senses	age	Adults aged 65 years or older were invited.	大于等于 65 岁
+B57	senses	age	The mean age at baseline was 52.7 years.	基线平均年龄 52.7 岁
+B58	senses	age	Their median age at enrollment was 46 years.	入组时中位年龄 46 岁
+B59	senses	age	The average age at diagnosis was 33 years.	确诊时平均年龄 33 岁
+B60	senses	age	The baseline median age was 63 years in both groups.	两组基线中位年龄均为 63 岁
+B61	senses	age	The average follow-up was 7 years.	平均随访 7 年
+B62	senses	age	The bridge was older than 60 years.	桥龄超过 60 年
+B63	senses	age	Only records older than 12 years were removed.	仅删除 12 年前的旧记录
+B64	senses	age	The children were followed for more than 5 years.	儿童随访超过 5 年

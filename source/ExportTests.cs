@@ -129,8 +129,16 @@ namespace QuickGloss {
                 ReaderLayout(w,"export",1080,625);
                 ClickReader(w,"AsGloss"); ClickReader(w,"CloseExport");
                 string shared=Path.Combine(directory,"walk.qgloss");
+                doc.Identity="sample-export";
+                Lexicon.Change(new[]{new[]{"river","河流"},new[]{"private phrase","隐私内容"},new[]{"iver","词中片段"},new[]{"石桥","translation only"}});
+                string termsFile=Path.Combine(directory,"walk-terms.qgloss");
+                await DocumentReader.ExportTo(doc,termsFile,true,true,token,null,true);
+                Check(ReadingFile.Open(termsFile,token).ImportedTerms.Single().SequenceEqual(new[]{"river","河流"}),"share only whole terms occurring in source, never unmatched private entries or output");
+                await DocumentReader.ExportTo(doc,termsFile,true,false,token,null,true);
+                Check(ReadingFile.Open(termsFile,token).ImportedTerms==null,"source-only exports omit document terms even when requested");
                 await DocumentReader.ExportTo(doc,shared,true,true,token);
                 var file=ReadingFile.Open(shared,token);
+                Check(file.ImportedTerms==null,"default export excludes document terms");
                 var copy=file.AllRows.ToList();
                 Check(file.Shared && file.ArticleUrl==null && copy[1].Output==rows[1].Output && copy[1].Marks.First().Complete &&
                     copy[3].Figure.Picture.PixelWidth==600 && copy[3].Figure.Url==null,"portable document restores both texts, marks and offline illustrations");

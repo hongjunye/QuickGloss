@@ -1,0 +1,32 @@
+{
+  "sources": {
+    "QG": "QuickGloss 项目对照，未逐条经药学专业审校。商品名可能随市场、剂型和时间变化。",
+    "core": "生物制品核心名，原英文后缀保留。",
+    "Wikidata": "Wikidata CC0 https://www.wikidata.org/wiki/Wikidata:Licensing",
+    "ChP": "中国药典 2025 年版目录，用于核对中文写法。ChP 后为卷号与 PDF 页码，不能据此确认英文配对或批准状态。",
+    "R": "仿制药参比制剂目录，R 后依次为本地来源编号、批次及目录序号，仅核对中英名称。"
+  },
+  "cn": "https://yjj.sh.gov.cn/qtgzwj/20250325/5006e28fe749459a8f63d47e1eb0c140.html",
+  "ChP2": "https://yjj.sh.gov.cn/cmsres/b2/b2acbd812c164c62aae7f3f954129acb/b855079b21d73590505e142c470384ba.pdf",
+  "ChP3": "https://yjj.sh.gov.cn/cmsres/11/116e0296057448de8b40319955368c79/4f4e72a565e0f6039533bab7ddafcbd8.pdf",
+  "R1": "https://mpa.shaanxi.gov.cn/ztzl/ypzcgl/fzyyzxpj/202206/t20220616_2422845.html",
+  "R2": "https://mpa.shaanxi.gov.cn/ztzl/ypzcgl/fzyyzxpj/201710/t20171012_2422421.html",
+  "R3": "https://mpa.shaanxi.gov.cn/ztzl/ypzcgl/fzyyzxpj/202205/t20220519_2422839.html",
+  "R4": "https://mpa.shaanxi.gov.cn/ztzl/ypzcgl/fzyyzxpj/202012/t20201221_2422705.html",
+  "R5": "https://mpa.shaanxi.gov.cn/ztzl/ypzcgl/fzyyzxpj/201802/t20180212_2422473.html",
+  "R6": "https://mpa.shaanxi.gov.cn/ztzl/ypzcgl/fzyyzxpj/202202/t20220214_2422792.html",
+  "R7": "https://mpa.shaanxi.gov.cn/ztzl/ypzcgl/fzyyzxpj/202108/t20210823_2422757.html",
+  "R8": "https://mpa.shaanxi.gov.cn/ztzl/ypzcgl/fzyyzxpj/202012/t20201221_2422699.html",
+  "R9": "https://mpa.shaanxi.gov.cn/ztzl/ypzcgl/fzyyzxpj/202102/t20210223_2422723.html",
+  "wikidataCompanyFilters": [
+    "P452 Q507443",
+    "P452 Q7108",
+    "P31 Q131784011"
+  ],
+  "wikidataDrugFilters": [
+    "P267",
+    "P715",
+    "P652",
+    "P352"
+  ]
+}

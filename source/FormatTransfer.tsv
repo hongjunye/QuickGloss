@@ -1,0 +1,49 @@
+id	split	category	source
+J01	format	sentence	共有93人完成测验。对照组有48人。
+J02	format	sentence	出售总额是460。未付部分为130。
+J03	format	sentence	预订号为318。请在前台出示证件。
+J04	format	sentence	标准误估计为0.14。区间上限是0.59。
+J05	format	sentence	低温组读数为3.20。高温组读数为4.90。
+J06	format	sentence	会议时长为45分钟。下一场安排在周五。
+J07	format	sentence	投票已经结束！结果将在今晚公布。
+J08	format	sentence	你需要收据吗？我可以现在打印。
+J09	format	sentence	项目共有27位参与者。个人资料没有公开。
+J10	format	sentence	通行证已过期。您可以在线重新申请。
+J11	format	sentence	独立评审给出的分值为91。内部评分为88。最终得分尚未确定。
+J12	format	sentence	目标差值是0.7。实际差值为0.75。
+J13	format	file	请把journal.docx另存为journal.txt。
+J14	format	file	输入文件叫summary_data.xlsx，右侧列出了处理时间。
+J15	format	file	上传的压缩文件是batch-21.zip。解压后请检查目录。
+J16	format	file	配置文件profile.json里没有这条记录。
+J17	format	file	请将确认邮件发至office+notice@example.org。我们会核对发件时间。
+J18	format	file	有关日程请查阅https://events.example.com/autumn。该页面每周更新。
+J19	format	file	在表格中输入record.start和record.stop，单位是秒。
+J20	format	file	原始图为panel_b.svg。请另存成PNG格式。
+J21	format	file	现在显示的是report.v2.pdf，请勿修订原件。
+J22	format	file	网页上的表格包含dose.mg和dose.unit两个字段。
+J23	format	file	相关页面在https://example.net/docs/list.html，请保存这个链接。
+J24	format	file	给值班邮箱help-desk@example.com发信。不要附带个人资料。
+J25	format	notation	表的列标题是K⁺和Cl⁻。
+J26	format	notation	图例中使用Ca²⁺和Mg²⁺，两种符号的顺序应当保持一致。
+J27	format	notation	请将H₂O和Na⁺的符号保留在同一行。
+J28	format	notation	两图左侧都标有Fe³⁺。
+J29	format	notation	文中列出了Na⁺、K⁺和Ca²⁺三种符号。
+J30	format	notation	横轴的单位是μg/mL，纵轴是百分比。
+J31	format	notation	这个标记由CO₂变为O₂，原因还不清楚。
+J32	format	notation	请勿删除样本ID中的下划线。保留代码AB-29。
+J33	format	Chinese	输入alpha.duration和group.threshold后即可查询。
+J34	format	Chinese	邮件地址是newsletter-team@example.edu。
+J35	format	Chinese	请访问https://preview.example.net/details/listing。
+J36	format	Chinese	变量patient.group和patient.score都保留在原表中。
+J37	format	Chinese	此表按PD-L1、HER2和BRCA1排序。
+J38	format	Chinese	报告涉及HIV、DNA、RNA和PCR。
+J39	format	Chinese	首选列名是trial.population，备选列名是study.subject。
+J40	format	Chinese	复核链接https://samples.example.com/reports/weekly.html。
+J41	format	English	The header 参考文献 is already present in the PDF.
+J42	format	English	Please keep the phrase 服务条款 in the final draft.
+J43	format	English	Open the appendix labelled 原始数据 before you compare the two estimates.
+J44	format	English	The English caption refers to 图三 and includes a link to a PDF.
+J45	format	English	We translated the label 不确定性 in two different ways.
+J46	format	English	The phrase 请稍候 can remain on the first screen.
+J47	format	English	The sentence contains 中文标点 and the value 0.047.
+J48	format	English	Does the label 知情同意 appear in this version?

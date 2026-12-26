@@ -1,0 +1,49 @@
+id	split	category	source	target
+Z01	format	diagnosis	为了绘制患者流程图，编辑需要核对慢性阻塞性肺疾病队列的实际人数。	chronic obstructive pulmonary disease
+Z02	format	diagnosis	问卷上把“急性髓系白血病”印错了，请更正后再导出。	acute myeloid leukemia
+Z03	format	diagnosis	患有系统性红斑狼疮的人也能参加这项调查吗？	systemic lupus erythematosus
+Z04	format	diagnosis	小细胞肺癌的缩写在表1中首次出现，但正文没有解释。	small cell lung cancer
+Z05	format	diagnosis	系统性红斑狼疮的病程记录到月，复发日期精确到日。	systemic lupus erythematosus
+Z06	format	diagnosis	多中心登记资料显示，急性淋巴细胞白血病病例数低于预期。	acute lymphoblastic leukemia
+Z07	format	diagnosis	新生儿病历中不应出现祖父的冠状动脉疾病诊断。	coronary artery disease
+Z08	format	diagnosis	已从附录中删除了有关疑似肾细胞癌病例的段落。	renal cell carcinoma
+Z09	format	diagnosis	第1名和第4名受试者有慢性肾脏病家族史。	chronic kidney disease
+Z10	format	diagnosis	关于细胞因子释放综合征的讨论延长了15分钟。	cytokine release syndrome
+Z11	format	diagnosis	炎症性肠病组的红色标记在黑白打印时难以辨认。	inflammatory bowel disease
+Z12	format	diagnosis	请用蓝色标出所有与系统性红斑狼疮相关的条目。	systemic lupus erythematosus
+Z13	format	diagnosis	表2中缺少急性髓系白血病组的年龄范围。	acute myeloid leukemia
+Z14	format	diagnosis	小细胞肺癌登记项目自启动以来一直接受独立审查。	small cell lung cancer
+Z15	format	diagnosis	你有没有读过那篇有关细胞因子释放综合征的综述？	cytokine release syndrome
+Z16	format	diagnosis	随访时间的差异可能影响肾细胞癌病例的统计结果。	renal cell carcinoma
+Z17	format	diagnosis	看起来慢性阻塞性肺疾病这一行和下一行对调了。	chronic obstructive pulmonary disease
+Z18	format	diagnosis	系统性红斑狼疮组的图注有两个脚注符号。	systemic lupus erythematosus
+Z19	format	diagnosis	慢性肾脏病组与总体人群的差异用灰色阴影表示。	chronic kidney disease
+Z20	format	diagnosis	入组时尚无证据表明受试者患有炎症性肠病。	inflammatory bowel disease
+Z21	format	diagnosis	会议议程把“鳞状细胞癌”列在茶歇之后。	squamous cell carcinoma
+Z22	format	diagnosis	鳞状细胞癌的样本来自三个不同地区，编号见图2。	squamous cell carcinoma
+Z23	format	diagnosis	只需将包括鳞状细胞癌的9条记录复制到新表。	squamous cell carcinoma
+Z24	format	diagnosis	有人问，为什么把鳞状细胞癌放在附录里？	squamous cell carcinoma
+Z25	format	diagnosis	B组中只有2人既往有鳞状细胞癌病史。	squamous cell carcinoma
+Z26	format	diagnosis	不同于首次报告，这次综述单列了鳞状细胞癌。	squamous cell carcinoma
+Z27	format	diagnosis	“弥漫大 B 细胞淋巴瘤”这一列的宽度应增加一倍。	diffuse large B-cell lymphoma
+Z28	format	diagnosis	文献检索未涵盖2005年以前的弥漫大B细胞淋巴瘤病例。	diffuse large B-cell lymphoma
+Z29	format	diagnosis	我们希望请一位熟悉弥漫大 B 细胞淋巴瘤的专家审阅摘要。	diffuse large B-cell lymphoma
+Z30	format	diagnosis	在有关弥漫大B细胞淋巴瘤的讨论中，有一处引文编号不对。	diffuse large B-cell lymphoma
+Z31	format	diagnosis	这张图包含两组数据，一组是慢性肾脏病，另一组是冠状动脉疾病。	chronic kidney disease+coronary artery disease
+Z32	format	diagnosis	封面只列出了鳞状细胞癌和小细胞肺癌两项。	squamous cell carcinoma+small cell lung cancer
+Z33	format	control	请记得把文件名末尾的空格去掉。	-
+Z34	format	control	每份报告均由两人录入，第三人核对。	-
+Z35	format	control	别着急，我们晚点再仔细看看。	-
+Z36	format	control	买两袋咖啡送一只杯子，数量有限。	-
+Z37	format	control	我不确定“本周”是否也包括今天。	-
+Z38	format	control	有3页缺少页码，另有4页包含重复标题。	-
+Z39	format	control	我反复想了想，还是明天再来吧。	-
+Z40	format	control	新条款适用于第一次下单的顾客。	-
+Z41	format	control	记录没有丢失，只是显示顺序变了。	-
+Z42	format	control	参加者可以在不透露姓名的情况下退出。	-
+Z43	format	control	在 A、B 两列之间插入一个空列。	-
+Z44	format	control	不同设备给出的结果并不总是一致。	-
+Z45	format	control	他们将大细胞与小细胞分开计数。	-
+Z46	format	control	作者没有披露哪一列是参考值。	-
+Z47	format	control	这个缩写只出现在第三章吗？	-
+Z48	format	control	请把重复的引用标出来，先别删。	-

@@ -1,0 +1,25 @@
+id	split	category	source	required	forbidden
+u01	independent	time	Before the records were merged, observation times ranged from 1.5 to 8 years.	1\.5;8\s*年;观察	岁
+u02	independent	time	Enrollment was limited to patients aged 67–84 years.	67;84\s*岁;患者|病人	
+u03	independent	time	Ages ranged from 22 to 59 years, with no difference between groups.	22;59\s*岁;无差|没有|未见|并无|无明显|无显著	
+u04	independent	time	Treatment duration ranged from 13 to 27 weeks in the second cohort.	13;27\s*周;治疗	
+u05	independent	time	That bridge is over 120 years old.	120\s*年;桥	
+u06	independent	time	The annual reports cover the period from 1997 to 2019.	1997;2019;年度|年报	
+u07	independent	statistics	The upper confidence limit was 1.03. The interval included 1.	1\.03;区间;包含|包括|含有	1\s*(名|例)
+u08	independent	statistics	The mean was unavailable, although the authors did report a median.	均数|均值|平均;中位;未|不|无|缺|没	
+u09	independent	statistics	At week 8, changes in two markers were associated with baseline values.	8;基线;相关|关联|关系|有关	导致
+u10	independent	statistics	Treatment allocation was concealed from the assessors but not from the nurses.	评估|评价|评审|评分|考核;护士;不|未|无|非|知晓|知道|没有	
+u11	independent	statistics	Neither estimate reached statistical significance, even after adjustment.	统计;显著;未|没|不|无	
+u12	independent	statistics	Only 4 of 71 patients reported fatigue. This does not rule out delayed effects.	4;71;疲劳|疲乏;不能|不排除|并不|无法|没有|未	
+u13	independent	meaning	The dose for group C was 3.6 mg/kg, not 36 mg/kg.	3\.6;36;mg/kg|毫克/千克;非|不是|而不|并不|而没	
+u14	independent	meaning	Our results do not establish that the marker caused the change.	不|未|没有|无法;导致|引起|造成|因果|引发	
+u15	independent	meaning	Unlike the reviewers, the students knew their assignments in advance.	学生;提前|预先|事先	分组情况|分配隐藏
+u16	independent	patent	A circuit as defined in claim 9, wherein the output terminal is connected to a resistor.	权利要求;9;电阻;输出	
+u17	independent	patent	The bracket of claim 14 comprises two tabs and a removable cover.	权利要求;14;支架|托架|托座|支撑;盖	
+u18	independent	patent	The passengers filed a claim for the cost of two overnight stays.	乘客|旅客;索赔|赔偿|报销|补偿	权利要求
+u19	independent	social	Her prediction aged like milk. The final tally was published the same night.	预测|预言;出错|错误|打脸|错了|不准|不成立|落空|不正确|有误|站不住|失准|不攻自破	牛奶
+u20	independent	social	We agreed to sleep on it before signing the lease.	考虑|想一想|再想|再决定|再做决定|再作决定|再说	睡在
+u21	independent	social	No hard feelings! It was a fair game.	介意|别|芥蒂|在意|没关系|怨|不满|记仇|气|无妨|怪|恩怨|放心上	
+u22	independent	social	She gave us a heads-up that the trains might be delayed.	提醒|通知|提前|预先|警告;可能|或许|也许|恐怕	
+u23	independent	zh-en	剔除重复记录后，两组之间的差异仍无统计学意义。	significan;not|no |non[- ]?significant|insignificant|lack|didn|failed;duplicat|redundan|repeated	
+u24	independent	zh-en	图中的虚线表示中位数，实线表示平均值。	dash|dotted|broken;median;solid|continuous;mean|average	

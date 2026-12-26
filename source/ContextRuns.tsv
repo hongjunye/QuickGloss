@@ -1,0 +1,9 @@
+set	stage	batch	file	sha256
+B	base	sense-base-60	relations-check-20261224-043048.jsonl	1d89714addf6663bc1192632d85724127cb1d3dc0f86adede1af35376763456b
+B	proposed	sense-tuned-60	relations-check-20261224-044415.jsonl	9267676b8ea7c4b9cc5f86329da11d7c5e5cbfcdf46d53a604139d8b3ae464f3
+B	interim	sense-revised-60h	relations-check-20261224-045708.jsonl	b979352759a1645a97582a661778fd37f2c8aad2403fa995652c0c772495153a
+G	base	sense-extra-before-60	relations-check-20261224-044616.jsonl	8032b8075c9193a2ecb45df25f38621b470676828345c1b8cc12d0f0870da854
+G	proposed	sense-extra-after-60	relations-check-20261224-044826.jsonl	02cd0e9baef986d206943a34228cee5e1a588afc4eda7716b4a5e5f0138f7c85
+G	interim	sense-new-revised-60h	relations-check-20261224-045917.jsonl	70cbf894d61ccfb0d13c5850b7fce294d2ee33881964c071467a9b1f5eae67ca
+B	final	sense-revised-60i	relations-check-20261224-050237.jsonl	3414d74bc6018c8de803d232f381e70b30f60a5a65496733e13bdfa64a984456
+G	final	sense-new-revised-60i	relations-check-20261224-050445.jsonl	021d586b17eb9cb299ec78b28bcd0a9dd1a40c6c0cc47b245d87244850f9244a

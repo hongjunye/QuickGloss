@@ -1,0 +1,7 @@
+name	file	batch	sha256
+fields-base	relations-check-20261224-032750.jsonl	relation-release-55	63a8bcddcc37d8f09e4edca1b455321b7d68fae4a9d2aca782dfefff1d4d26ed
+fields-probe	relations-probe-20261224-033924.jsonl	context-55	e016246b8c1aea0f40e91a3975d347a96018d1b6f0c541e0270f097f96752f5c
+fields-first	relations-retest-20261224-032923.jsonl	relation-release-55	39e633448df348e5358238ef06f4512ef3430749e058103392f454b1275adeae
+fields-current	relations-check-20261224-033533.jsonl	lex-56b	adf4ac0832e6b384f8a8f03aa13e5927a97c37fa910c7af9d4279eef6b4cb738
+fields-new	relations-check-20261224-034029.jsonl	context-56	5c4567b00d5be2a0f62ea46952a64087bbcc52e422f720fd410efbebbb77467d
+fields-repeat	relations-retest-20261224-033709.jsonl	lex-56b	9e09b1f6d62691bbb6e62a09ec49acc7be52e42ff551ee1b511b877b1e80cc66

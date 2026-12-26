@@ -1,0 +1,9 @@
+.beta-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:16px 0 20px}
+.beta-columns .tag{margin-bottom:8px}
+.beta-hash{overflow-wrap:anywhere;white-space:normal;font:12.5px/1.55 Consolas,monospace;color:#5b473e}
+main>section>.row:last-child{margin-top:14px;column-gap:24px}
+main>section>details:first-of-type{margin-top:14px}
+html{scroll-padding-top:130px}
+:focus-visible{outline:3px solid #ab4508;outline-offset:3px}
+@media(max-width:720px){.beta-columns{grid-template-columns:1fr;gap:14px}.brand{gap:6px}.version{font-size:11px}.top{padding-inline:14px}.beta-hash{min-width:13ch;display:inline-block}}
+@media print{nav{display:none}header{position:static}section{break-inside:auto}}

@@ -1,0 +1,81 @@
+id	split	category	source	criterion
+N01	transfer	bayes	The 90% credible interval for the delay was 2.4 to 6.1 days.	须保留可信区间属性、90% 及两端天数
+N02	transfer	bayes	A 95% confidence interval was shown next to the 80% credible interval.	百分比与两个不同区间正确对应且不合并
+N03	transfer	bayes	The posterior mean was 0.26, whereas the prior mean was 0.40.	先验与后验的均值及方向正确
+N04	transfer	bayes	The confidence interval included zero, but the prediction interval was even wider.	区间不混同且预测区间更宽，保留包含零
+N05	transfer	bayes	The analyst displayed a posterior predictive interval for each new observation.	后验预测区间及逐个新观测均保留
+N06	transfer	bayes	The posterior median exceeded the posterior mean by 1.7 points.	后验中位数大于后验均值，正确表达差值
+N07	transfer	bayes	A 92% highest posterior density interval was added to the plot.	保留最高后验密度区间及水平
+N08	transfer	bayes	They did not report the lower confidence bound for the pooled estimate.	置信下限的方向、合并估计及未报告不丢失
+N09	transfer	bayes	The prior variance was doubled before the second analysis.	先验方差、时间顺序和翻倍关系均正确
+N10	transfer	bayes	We summarized the posterior distribution with a median and a 90% credible interval.	后验、中位数及可信区间不能变成均值或置信区间
+N11	transfer	bayes	该贝叶斯模型给出的90%可信区间是12至18分钟。	贝叶斯可信区间及范围和单位不变
+N12	transfer	bayes	后验中位数为6.8，后验均值略高，为7.3。	后验均值和中位数的值与高低关系不反转
+N13	transfer	bayes	同时列出频率学派的置信区间和贝叶斯可信区间。	两种区间与推断体系分别对应
+N14	transfer	bayes	后验分布仍偏斜，因此报告了中位数和可信区间。	保留偏斜原因、中位数及后验语境的可信区间
+N15	transfer	bayes	研究者使用了不同的先验分布，但可信区间并未明显变化。	不同先验、可信区间及未明显改变不丢失
+N16	transfer	bayes	均值为21，样本标准差为3.6，极差为14。	均值、样本标准差、极差对应三个数值
+N17	transfer	bayes	先验概率是0.15，观察数据后的后验概率升至0.38。	先验和后验概率、数字及变化方向
+N18	transfer	bayes	随访时长的中位数为11个月，四分位距为4个月。	中位数与四分位距分开且月数对应
+N19	transfer	bayes	这张表列出了置信上限，没有列出预测区间。	置信上限与缺失的预测区间正确区分
+N20	transfer	bayes	模型的后验标准差为0.8，95%可信区间不包含零。	后验标准差、可信区间及不含零的否定
+N21	transfer	rates	The cohort recorded 17 admissions per 1,000 person-months.	住院事件、数量和人月分母完整
+N22	transfer	rates	The mortality rate difference was 3 deaths per 100,000 person-years.	死亡率差及每十万人年的分母不变
+N23	transfer	rates	The incidence rate ratio fell from 1.29 to 1.08 after adjustment.	发生率比、校正时间和下降顺序正确
+N24	transfer	rates	The crude odds ratio was 2.2 and the adjusted odds ratio was 1.6.	粗比值比和校正后比值比与数字正确对应
+N25	transfer	rates	Each chart showed an adjusted odds ratio and an odds ratio for the reference group.	两个比值比均保留，校正及参照组的修饰范围不误
+N26	transfer	rates	The pooled hazard ratio did not differ appreciably from the unadjusted hazard ratio.	合并与未校正的风险比及差异不明显被保留
+N27	transfer	rates	The trial found no clear reduction in the hospital readmission rate.	再次住院率及未见明确降低所表达的强度不变
+N28	transfer	rates	One event occurred during 620 person-days of observation.	单起事件，观察时间为620人日
+N29	transfer	rates	The rate ratio was 0.84 in the first cohort and 1.09 in the second.	两组率比次序，不能译作利率或汇率
+N30	transfer	rates	The confidence interval did not rule out a modest benefit of treatment.	未排除治疗小幅获益，不可强化为证实或无获益
+N31	transfer	rates	The nominal P value was 0.03, but it rose to 0.12 after correction.	名义值与校正后值对应且方向正确
+N32	transfer	rates	Residual confounding may explain the association observed in the registry.	残余混杂、关联和可能性需完整
+N33	transfer	rates	Across the three clinics, the median number of missed visits was 2.	三个机构、未按约就诊次数及中位数不变
+N34	transfer	rates	The clinical event rate difference approached zero despite a higher rate ratio.	率差接近零和较高率比同时存在
+N35	transfer	rates	The pooled risk ratio was 0.89, whereas the pooled odds ratio was 0.82.	合并相对风险与合并比值比既不混淆也不对调
+N36	transfer	rates	校正后的比值比为0.72，低于未校正的0.96。	校正前后比值比对应数值并保留大小关系
+N37	transfer	rates	第二组的再入院率从13%降到9%，但随访时间更短。	再入院与下降数值、随访更短的限制均保留
+N38	transfer	rates	共随访了3500人年，期间记录到22次住院。	人年与人数不同，时长和住院数不变
+N39	transfer	rates	风险比为1.06，而相对风险仅为0.97。	风险比和相对风险的英文区分及其数值
+N40	transfer	rates	结果提示两者可能有关联，但不能排除混杂。	关联不等于因果，保留可能性和不能排除混杂
+N41	transfer	money	一张周末票售价68元，含往返接驳。	票价保留人民币数额且包含往返接驳
+N42	transfer	money	昨天退款了32.50元，运费没有退。	退款数额和币种一致，运费未退
+N43	transfer	money	团购价从280元降至199元，限今天。	两价和币种、下降方向及仅限今天
+N44	transfer	money	两晚住宿费共计1,480元，另付押金300元。	区分总价与另付押金，两笔金额币种不变
+N45	transfer	money	平台每月收取9.99美元，首周免费。	美元月费、免费首周不能对调
+N46	transfer	money	运费是45港元，下单后不可更改地址。	港元运费与下单后禁止修改的限制
+N47	transfer	money	一个杯子只要1欧元，两个打包价是1.60欧元。	单杯与双杯价格和币种均保留
+N48	transfer	money	博物馆把成人票价定在1,200日元，学生免票。	成人日元票价及学生免费
+N49	transfer	money	包裹重4磅，寄送费用为18英镑。	同句英制重量和英镑费用归属正确
+N50	transfer	money	他用100美元兑换了约720元人民币。	两项币种数字、兑换方向和近似含义
+N51	transfer	money	上月收入2.4万元，房租支出3600元。	人民币收入量级和不带万的租金不得混淆
+N52	transfer	money	本月预算为人民币15,300元，暂未包括税费。	人民币预算及未含税费
+N53	transfer	money	每月省下120元，一年大约能省1440元。	月、年两笔人民币金额与近似关系一致
+N54	transfer	money	如果今天取消，只能退回原价72元的一半。	保留人民币原价，仅退一半及当天条件
+N55	transfer	money	两册原价合计160元，会员可享15%的折扣。	人民币合价与折扣比例，不误作仅付15%
+N56	transfer	money	零部件报价890欧元，不含60欧元的运输费。	两笔欧元金额分别对应报价和排除的运费
+N57	transfer	money	The deposit is 550 yuan, and the monthly rent is 2,100 yuan.	押金与月租均按原币种和原金额对应
+N58	transfer	money	Our London office paid £95 for the return journey.	保持英镑金额与行程含义
+N59	transfer	money	The ticket costs 26 US dollars or 205 Hong Kong dollars.	美元、港元与金额不对调，二选一
+N60	transfer	money	The revised budget is 1.7 million yuan, down from 2 million.	预算两端量级、人民币和下降方向
+N61	transfer	contrast	The credit union cut its interest rate by 0.4 percentage points.	利率变动为百分点，非比例或医学指标
+N62	transfer	contrast	The rate difference between the two loans more than doubled.	两项贷款的利率差，超过翻倍，非临床指标
+N63	transfer	contrast	The college denied my application for readmission last spring.	学校复学申请被拒，不得误作再入院
+N64	transfer	contrast	The school lowered its readmission rate for international students.	学校接收复学学生的比例，保留国际学生语境
+N65	transfer	contrast	The neighborhood association was established by three local families.	居民组织不能译作统计关联，创办者为三个家庭
+N66	transfer	contrast	A truck struck the median before sliding onto the shoulder.	道路隔离带、路肩和先后顺序
+N67	transfer	contrast	The union opposed the proposed cut in employee benefits.	工会反对拟削减雇员福利，非疗效
+N68	transfer	contrast	After correction, the editor sent the headline back to the reporter.	新闻标题修订而非统计校正，方向不颠倒
+N69	transfer	contrast	A prior appointment prevented the lawyer from joining the call.	先前预约造成无法参会，非统计先验
+N70	transfer	contrast	The photograph shows a posterior view of the left shoulder.	解剖学后视、左肩，不得误作后验
+N71	transfer	contrast	We used a confidence-building exercise before the rehearsal.	日常信心和排练，不能引入置信区间
+N72	transfer	contrast	The charity delivered 80 pounds of rice on Friday.	磅是重量，数量、物资与星期一致
+N73	transfer	contrast	这批电路板包含240个元件，其中12个需要更换。	电子元件总数及待替换数量，不能引入货币
+N74	transfer	contrast	先解这个二元一次方程，再检查两个未知量的符号。	数学方程与未知数顺序，不引入货币
+N75	transfer	contrast	新格式支持每条记录保存5元组，也支持空值。	五元组与空值属于数据结构
+N76	transfer	contrast	表中列出了8元素数组的初始状态。	数组长度和初始状态，不能引入金额
+N77	transfer	contrast	她很有自信，但没有把握能赢得比赛。	自信与未确定胜负并存
+N78	transfer	contrast	打折后我买了两件衬衫，第三件是赠品。	两件购入、第三件赠送，不添加金额
+N79	transfer	contrast	会议结束后，大家都觉得今天的讨论很有意义。	日常评价，无统计显著性含义
+N80	transfer	contrast	只剩最后两排座位了，想看的话早点订吧。	余量和建议语气，不虚构限额或票价

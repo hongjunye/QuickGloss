@@ -15,6 +15,7 @@ namespace QuickGloss
         internal State Kind;
         internal string Text;
         internal Point? Position;
+        internal Rectangle? Bounds;
         internal AutomationElement Provider;
         internal uint EmbeddedProcess;
         internal Hit(State kind) { Kind = kind; }
@@ -34,8 +35,18 @@ namespace QuickGloss
             if (await Task.WhenAny(work, Task.Delay(timeout)) != work) return new Hit(State.Unsupported);
             return await work;
         }
+        static bool WordSelectionBar(Candidate c,System.Windows.Rect line) {
+            // The select-line cursor is in the blank gutter, to the left
+            // of a visible nonempty UIA range on the very same line.
+            if (!c.WordPane || c.Keyboard || c.Browser || c.Adobe || c.PdfPage) return false;
+            double width=Math.Min(240,Math.Max(72,line.Height*4));
+            return c.End.Y>=line.Top && c.End.Y<line.Bottom && c.End.X<line.Left &&
+                line.Left-c.End.X<=width && c.Start.X<line.Left && line.Left-c.Start.X<=width;
+        }
         internal static bool Touches(Candidate c,System.Windows.Rect rect) {
             if (rect.IsEmpty || rect.Width<1 || rect.Height<1) return false;
+            if(WordSelectionBar(c,rect)) return true;
+            if(c.LineClick) return false;
             rect.Inflate(24,18);
             if (rect.Contains(c.Start.X,c.Start.Y) || rect.Contains(c.End.X,c.End.Y)) return true;
             if (c.OverText.HasValue && rect.Contains(c.OverText.Value.X,c.OverText.Value.Y)) return true;
@@ -45,6 +56,31 @@ namespace QuickGloss
             double enter=0, exit=1;
             return IntersectAxis(c.Start.X,c.End.X,rect.Left,rect.Right,ref enter,ref exit) &&
                    IntersectAxis(c.Start.Y,c.End.Y,rect.Top,rect.Bottom,ref enter,ref exit);
+        }
+        // UIA providers can append an empty caret rectangle after end-of-line.
+        // Use the last visible range for keyboard placement and require some
+        // valid rectangle on the drag path whenever geometry is available.
+        internal static bool RangeAnchor(Candidate c,System.Windows.Rect[] rectangles,out Point? position) {
+            Rectangle? ignored;
+            return RangeAnchor(c,rectangles,out position,out ignored);
+        }
+        internal static bool RangeAnchor(Candidate c,System.Windows.Rect[] rectangles,out Point? position,out Rectangle? bounds) {
+            position=null;
+            bounds=null;
+            bool near=false;
+            foreach(var box in rectangles) {
+                if(box.IsEmpty || box.Width<1 || box.Height<1 ||
+                    !(Math.Abs(box.X)<10000000 && Math.Abs(box.Y)<10000000 &&
+                      Math.Abs(box.Right)<10000000 && Math.Abs(box.Bottom)<10000000)) continue;
+                position=new Point((int)box.Right,(int)box.Bottom);
+                // Reuse the one UIA query already made for hit testing. Retain
+                // the visible outline only, never the selected text or ranges.
+                var line=Rectangle.FromLTRB((int)Math.Floor(box.Left),(int)Math.Floor(box.Top),
+                    (int)Math.Ceiling(box.Right),(int)Math.Ceiling(box.Bottom));
+                bounds=bounds.HasValue?Rectangle.Union(bounds.Value,line):line;
+                near|=c.Keyboard || Touches(c,box);
+            }
+            return near || (!c.LineClick && !position.HasValue);
         }
         static bool IntersectAxis(double a,double b,double lo,double hi,ref double enter,ref double exit) {
             if (a==b) return a>=lo && a<=hi;
@@ -62,12 +98,17 @@ namespace QuickGloss
             if (tp.SupportedTextSelection == SupportedTextSelection.None) return new Hit(State.Unsupported);
             var ranges = tp.GetSelection();
             if (ranges == null || ranges.Length == 0) return new Hit(State.Empty);
-            if (ranges.Length > 1) {
-                // Use the viewer's own Copy to serialize multi-column or multi-line
-                // PDF ranges. Never silently take only the first range.
-                return new Hit(SplitRange(c));
-            }
             var range = ranges[0];
+            if (ranges.Length > 1) {
+                // Join only contiguous browser ranges. Never include gaps between selections.
+                if(!c.Browser || c.PdfPage || ranges.Length>64) return new Hit(SplitRange(c));
+                range=range.Clone();
+                for(int i=1;i<ranges.Length;i++) {
+                    if(range.CompareEndpoints(TextPatternRangeEndpoint.End,ranges[i],TextPatternRangeEndpoint.Start)!=0)
+                        return new Hit(SplitRange(c));
+                    range.MoveEndpointByRange(TextPatternRangeEndpoint.End,ranges[i],TextPatternRangeEndpoint.End);
+                }
+            }
             if (range.CompareEndpoints(TextPatternRangeEndpoint.Start, range, TextPatternRangeEndpoint.End) == 0)
                 return new Hit(State.Empty);
             var hit = new Hit(State.Found) { Provider=el };
@@ -76,30 +117,77 @@ namespace QuickGloss
                 // checked at mouse-up. Avoid a second layout round-trip for long browser pages.
                 var rectangles = (read && c.Confirmed && Object.ReferenceEquals(el,c.Probe.Provider))
                     ? null : range.GetBoundingRectangles();
-                if (rectangles != null && rectangles.Length > 0) {
-                    var box = rectangles[rectangles.Length-1];
-                    if (!box.IsEmpty && box.Width > 0 && box.Height > 0) {
-                        hit.Position = new Point((int)box.Right, (int)box.Bottom);
-                        if (!c.Keyboard) {
-                            bool near = false;
-                            foreach (var r in rectangles) {
-                                if (r.IsEmpty || r.Width < 1 || r.Height < 1) continue;
-                                if (Touches(c,r)) { near=true; break; }
-                            }
-                            if (!near) return new Hit(State.Empty);
-                        }
-                    }
-                }
+                if (rectangles!=null && !RangeAnchor(c,rectangles,out hit.Position,out hit.Bounds)) return new Hit(State.Empty);
             } catch { }
             // Only a click on the icon reaches GetText.
             if (read) {
-                string s = range.GetText(TextRules.Limit + 1);
-                if (s != null && s.Length > TextRules.Limit) return new Hit(State.Oversize);
-                if (String.IsNullOrWhiteSpace(s)) return new Hit(State.Empty);
-                hit.Text = s;
+                if(!c.Valid || el.Current.IsPassword) return new Hit(State.Protected);
+                return ReadRange(range,c,hit);
             }
             return hit;
         }
+        internal static Hit ReadRange(TextPatternRange range,Candidate c,Hit hit) {
+            string s = range.GetText(TextRules.Limit + 1);
+            if (s != null && s.Length > TextRules.Limit) return new Hit(State.Oversize);
+            if (String.IsNullOrWhiteSpace(s)) return new Hit(State.Empty);
+            if(c.Browser && !c.PdfPage && (c.Keyboard || Math.Abs(c.Start.Y-c.End.Y)>8)) {
+                // Some providers support GetText but not line navigation. Keep their original text.
+                try { s=RestoreWrappedSpaces(range,s); } catch(InvalidOperationException) {}
+                catch(System.Runtime.InteropServices.COMException) {} catch(NotSupportedException) {}
+                catch(ElementNotAvailableException) {}
+                if(s.Length>TextRules.Limit) return new Hit(State.Oversize);
+            }
+            hit.Text = s;
+            return hit;
+        }
+        // Chromium sometimes omits a space at a soft wrap between inline elements.
+        // Do not query outside the selected range, or change any non-whitespace content.
+        static string RestoreWrappedSpaces(TextPatternRange selected,string text) {
+            if(text.Length<8 || text.Length>6000 || text.IndexOf("://",StringComparison.Ordinal)>=0) return text;
+            var start=TextPatternRangeEndpoint.Start;
+            var end=TextPatternRangeEndpoint.End;
+            var line=selected.Clone();
+            var timer=Stopwatch.StartNew();
+            var buffer=new System.Text.StringBuilder(); int spaces=0;
+            for(int i=0;i<32 && timer.ElapsedMilliseconds<150;i++) {
+                line.MoveEndpointByRange(end,line,start);
+                if(line.MoveEndpointByUnit(end,TextUnit.Line,1)<=0) return text;
+                bool last=line.CompareEndpoints(end,selected,end)>=0;
+                if(last) line.MoveEndpointByRange(end,selected,end);
+                if(line.CompareEndpoints(end,line,start)<=0) return text;
+                string part=line.GetText(text.Length+1);
+                // An inline range ending at a paragraph boundary may expose a final empty line.
+                if(String.IsNullOrEmpty(part) && !last) return text;
+                if(!String.IsNullOrEmpty(part)) {
+                    int offset=buffer.Length-spaces;
+                    if(offset+part.Length>text.Length || String.CompareOrdinal(text,offset,part,0,part.Length)!=0) return text;
+                    if(buffer.Length>0 && IsLatin(buffer[buffer.Length-1]) && IsLatin(part[0]) &&
+                       InlineBoundary(line)) {buffer.Append(' ');spaces++;}
+                    buffer.Append(part);
+                }
+                if(last) return spaces>0 && buffer.Length-spaces==text.Length?buffer.ToString():text;
+                line.MoveEndpointByRange(start,line,end);
+            }
+            return text;
+        }
+        // Chromium can drop layout whitespace between two inline text
+        // elements. A wrap inside one run (for instance CSS word-break)
+        // must not split an identifier or a drug name. Compare identities at
+        // the adjacent selected characters, without reading the parent text.
+        static bool InlineBoundary(TextPatternRange line) {
+            var start=TextPatternRangeEndpoint.Start;
+            var end=TextPatternRangeEndpoint.End;
+            var before=line.Clone();
+            before.MoveEndpointByRange(end,line,start);
+            if(before.MoveEndpointByUnit(start,TextUnit.Character,-1)!=-1) return false;
+            var after=line.Clone();
+            after.MoveEndpointByRange(end,line,start);
+            if(after.MoveEndpointByUnit(end,TextUnit.Character,1)!=1) return false;
+            var previous=before.GetEnclosingElement();
+            var next=after.GetEnclosingElement();
+            return previous!=null && next!=null && !Automation.Compare(previous,next);
+        }
+        static bool IsLatin(char c) {return c>='a' && c<='z' || c>='A' && c<='Z';}
         static bool TextAt(AutomationElement el,Point point) {
             if (el==null || el.Current.IsPassword) return false;
             var role=el.Current.ControlType;
@@ -244,7 +332,7 @@ namespace QuickGloss
         }
         static bool AllowCopy(Candidate c)
         {
-            if (!c.Valid || (!c.Confirmed && (c.Keyboard || !c.TextGesture))) return false;
+            if (c.LineClick || !c.Valid || (!c.Confirmed && (c.Keyboard || !c.TextGesture))) return false;
             string type = Native.Class(c.Window).ToLowerInvariant();
             if (type.Contains("console") || type.Contains("terminal") || type.Contains("mintty")
                 || type.Contains("putty") || type.Contains("shell_traywnd") || type == "progman" || type == "workerw") return false;
@@ -319,7 +407,8 @@ namespace QuickGloss
         static async Task<string> CopyCore(Candidate c,CancellationToken stop,string check,uint previous)
         {
             if (!AllowCopy(c)) return null;
-            if (Native.Down(16) || Native.Down(17) || Native.Down(18) || Native.Down(91) || Native.Down(92)) return null;
+            for(int i=0;i<8 && (Native.Down(16) || Native.Down(17));i++) await Task.Delay(20,stop);
+            if (!c.Valid || Native.Down(16) || Native.Down(17) || Native.Down(18) || Native.Down(91) || Native.Down(92)) return null;
             uint before = GetClipboardSequenceNumber(), pid = Native.Pid(c.Window);
             bool adobe=c.Adobe && c.PdfPage && Acrobat.ReaderWindow(c.Window);
             if (before==0 || (check!=null && (!adobe || previous!=before))) return null;
@@ -332,9 +421,17 @@ namespace QuickGloss
                 // Some desktop web views intercept Ctrl+C. Try Ctrl+Insert only if the
                 // clipboard has not changed, never reuse the old clipboard.
                 if (GetClipboardSequenceNumber()!=before || (check!=null && key!=67)) break;
+#if QUICKGLOSS_FIELD
+                // No input injection in the passive field build. Only wait
+                // for a separate confirmation by the tester in the PDF fixture.
+                if(!adobe || check==null || previous==0 || key!=67) return null;
+                int polls=2200;
+#else
                 var keys=new[]{Press(17,false),Press(key,false),Press(key,true),Press(17,true)};
                 if (SendInput(4,keys,Marshal.SizeOf(typeof(Input)))!=4) return null;
-                for (int i=0;i<Polls(c.PdfPage,key);i++) {
+                int polls=Polls(c.PdfPage,key)+(c.Browser?18:0);
+#endif
+                for (int i=0;i<polls;i++) {
                     await Task.Delay(i<6?8:20,stop);
                     if (!c.Valid) return null;
                     uint generation=GetClipboardSequenceNumber();

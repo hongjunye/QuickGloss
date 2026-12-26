@@ -19,6 +19,8 @@ namespace QuickGloss {
             var old=Options.Decode(json.Serialize(new {Key="sk-test_local_000000000",Model="gpt-6-luna",Direction=2,CopyFallback=false}));
             Check(old.Service==Provider.OpenAI && old.Key=="sk-test_local_000000000" && old.Model=="gpt-6-luna" &&
                     !old.CopyFallback && old.Direction==2 && old.Others.Count==0,"v1.4 OpenAI credentials and preferences migrate in memory");
+            Check(!old.Cloud,"saved credentials do not opt in to online translation");
+            old.Local.Tier=Tier.Cloud;
             var ds=old.For(Provider.DeepSeek);
             Check(ds.Model=="deepseek-flash" && ds.Key=="" && ds.Root=="https://api.deepseek.com","DeepSeek has its own key slot and default model");
             ds.Key=old.Key;
@@ -75,12 +77,51 @@ namespace QuickGloss {
             var third=next.Select(custom);
             Check(custom.Root=="https://api.example.com/v1" && custom.ModelsUrl=="https://api.example.com/v1/models" &&
                 third.Others.Count==2,"custom base URL normalization and namespaced models");
+            var automatic=third.Select(custom);
+            automatic.Direction=0; automatic.ForceEngine=true;
+            Func<Options,string,int,bool> routed=(options,input,expected)=>
+                Language.Prepare(options,input,TranslationMode.Auto).Prompt.StartsWith(
+                    TextRules.Prompt(expected,TranslationMode.Auto,input,options.Service,options.Biomedical),StringComparison.Ordinal);
+            const string english="We have 12 minutes left.";
+            Check(routed(automatic,english,1) && routed(automatic,"下周还要来吗？",2) && automatic.Direction==0,
+                "choose a single explicit target for monolingual compatible chat");
+            Check(routed(automatic,"PDF 明天发。",0) && routed(automatic,"7.6 (95%)",0) &&
+                  routed(automatic,"研究します",0) && routed(automatic,"Hello κόσμος",0),
+                "preserve automatic target selection for mixed and unknown scripts");
+            Check(routed(third,english,2),"honour manual direction on compatible endpoints");
+            foreach(var provider in new[]{Provider.OpenAI,Provider.DeepSeek}) {
+                var other=automatic.Select(automatic.For(provider));
+                Check(routed(other,english,0) && routed(other,"改到明天吧。",0),"retain vendor auto prompt for "+provider);
+            }
             var changed=third.Snapshot(); changed.BaseUrl="https://other.example.com/v1";
             Check(Rejects(()=>third.CheckDestination(changed)),"a custom credential stays bound to its saved address");
             string[] invalid={"relative","http://api.example.com","https://u:p@api.example.com/v1",
                 "https://api.example.com/?key=example","https://api.example.com/#pass","https://example.com\\redirect",
                 "https://localhost/v1"};
             Check(invalid.All(s=>Rejects(()=>ApiProfile.Normalize(s))),"reject insecure or ambiguous custom addresses");
+            var embedded=third.Snapshot();
+            embedded.BaseUrl="https://api.example.com/v1/"+third.Key;
+            int beforeGuard=handler.calls;
+            bool testBlocked=false,modelBlocked=false;
+            try {await client.Check(embedded,stop);} catch(Problem) {testBlocked=true;}
+            try {await client.ListModels(embedded,stop);} catch(Problem) {modelBlocked=true;}
+            Check(testBlocked && modelBlocked && handler.calls==beforeGuard,
+                "connection check and model list reject a credential pasted into the endpoint path before HTTP");
+            embedded.BaseUrl="https://api.example.com/v1/"+ds.Key.Replace("-","%2D");
+            Check(Rejects(()=>third.CheckDestination(embedded)) &&
+                Rejects(()=>ApiProfile.Normalize("https://api.example.com/v1/"+old.Key)),
+                "custom service cannot send another provider key in a URL, including escaped separators");
+            foreach(var secret in new[]{third.Key,ds.Key,old.Key,"github_pat_"+new String('x',34)}) {
+                bool blocked=false;
+                try {await client.Generate(third,"test","Context "+secret,output.Add,stop);}
+                catch(Problem) {blocked=true;}
+                Check(blocked && handler.calls==beforeGuard,"assembled prompt with credential never reaches HTTP");
+            }
+            var incorrect=third.Select(third.Snapshot());incorrect.Model="model/"+ds.Key;
+            bool invalidModel=false;
+            try {await client.Generate(incorrect,"test","translate",output.Add,stop);}
+            catch(Problem) {invalidModel=true;}
+            Check(invalidModel && handler.calls==beforeGuard,"model ID cannot include another stored provider key");
             handler.body=chunks+"data: [DONE]\n";
             result=await client.Translate(third,"你好",output.Add,stop);
             Check(result=="Hi!" && handler.url=="https://api.example.com/v1/chat/completions" &&
@@ -128,7 +169,7 @@ namespace QuickGloss {
             }
         }
         static void ProviderUiTests(bool render) {
-            var original=new Options {Key="sk-test_local_000000000",Model="gpt-6-luna"};
+            var original=new Options { Local=new PreferencesData{Tier=Tier.Cloud}, Key="sk-test_local_000000000",Model="gpt-6-luna"};
             var preferences=new Preferences(original);
             var w=preferences.Window;
             var model=(ComboBox)w.FindName("Model");
@@ -142,7 +183,7 @@ namespace QuickGloss {
             password.Password="mock-edited-key";
             ((RadioButton)w.FindName("SelectDeepSeek")).IsChecked=true;
             Check(password.SecurePassword.Length==0 && forget.Visibility==Visibility.Collapsed && model.Text=="deepseek-flash" &&
-                model.Items.Count==2 && ((TextBlock)w.FindName("Destination")).Text.Contains("DeepSeek"),"DeepSeek switch clears the key field and offers presets before authentication");
+                model.Items.Count==2 && w.FindName("Destination")==null && ((RadioButton)w.FindName("SelectDeepSeek")).IsChecked==true,"DeepSeek switch clears the key field and offers presets before authentication");
             if (render) Render(w,"deepseek",462);
             save(); Check(saved==null,"no automatic fallback to the OpenAI key");
             password.Password=original.Key; save();

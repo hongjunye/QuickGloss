@@ -1,0 +1,117 @@
+{
+  "fixtures": {
+    "SpecialtyCases.tsv": "3bb2aac64d3e2724d79573ff1adec8e9db6558595108793ed971d10704a140a7",
+    "SpecialtyCounts.tsv": "cbea66d5fe7b8e3cc5250043042b4b5dc2dd6d1f4f2a7969d1290c6dad352907"
+  },
+  "initial": {
+    "ContextTerms.cs": "6ab001be2b056366f3efd6711c824824541809f8b35c8b7adef4c8ee2d73454e",
+    "HyTranslation.cs": "c25786d80d92a5f979e74b7e7f9fefcb19dc15cc81df296164766efa32e8c089",
+    "Glossary.tsv": "8ef302aba576ae3db2872ab0b5f9e0c549f096cf914ab4caaf5ea4106d9d0c67",
+    "BaseAssets.json": "2d714cb0d4f318efb12a9e2ae80fb0afd71215d85221835af7e6cdda6babf606"
+  },
+  "primary": {
+    "Glossary.tsv": "eed0b8a2645f665c9160ef1e709ac26ed8e130f97c97b0c0d1af0a78438c5b48",
+    "BaseAssets.json": "0d85ce581a67353a1d8b6a83de7d3de0da18e5f8bf12812d1c07b8a0ef1b9e6c",
+    "HyTranslation.cs": "6db662ddaefe677b14b2314e6f8d3b73f428d41127d30adc7014c391ea68e353",
+    "ContextTerms.cs": "12f934f904e807ecd0f4bb5544a88104340e2bbf7206029e0db23ab18d877908",
+    "SpecialtyTrials.cs": "78e6b5a693fcfce8a391ea0faf462cd530c2fe5028373edc70b03a3db0eda690"
+  },
+  "counted": {
+    "ContextTerms.cs": "5b245f7480a2ba456aef34121ba5b2dc123e37721105c20685698dedd58f94a2"
+  },
+  "current": {
+    "SpecialtyTrials.cs": "93c6fe8a5cbf8245020b8a3b0f121f2974fdac2eecbaa99459b71892d6fc7d0a",
+    "HyTranslation.cs": "6db662ddaefe677b14b2314e6f8d3b73f428d41127d30adc7014c391ea68e353",
+    "ContextTerms.cs": "5245b9b403cf91627efe7614fe62cfe462cd4c47750b3fac8f3e24ddd7fc560c",
+    "BaseAssets.json": "0d85ce581a67353a1d8b6a83de7d3de0da18e5f8bf12812d1c07b8a0ef1b9e6c",
+    "Glossary.tsv": "eed0b8a2645f665c9160ef1e709ac26ed8e130f97c97b0c0d1af0a78438c5b48"
+  },
+  "timeline": {
+    "inputs": "2026-12-24T11:33:58.546574+00:00",
+    "primary": "2026-12-24T11:49:21.106610+00:00",
+    "counts": "2026-12-24T11:53:11.341798+00:00",
+    "new_cases": "2026-12-24T11:53:42.011668+00:00"
+  },
+  "trials": {
+    "scope-terms": [
+      {
+        "round": "scope-start-70",
+        "sha256": "6e45173a2621f2d095cdd316cdd56aa06496b7fd18f61f49e3f84caa13910e96"
+      },
+      {
+        "round": "scope-stop-70",
+        "sha256": "e5e64bc792fd09d8661064770585452dfbe820fe4cf6f8299679097342fe5f93"
+      },
+      {
+        "round": "scope-counted-71",
+        "sha256": "81bd6b23caf1b7e76890f6c673ac2c011628ef99ccf1f8770f55a73d3835f2e3"
+      },
+      {
+        "round": "scope-rechecked-71",
+        "sha256": "440bf25bf94e49b06f23f03e343cd4a70ad8b4989690129bf681e34ba99ae1d2"
+      },
+      {
+        "round": "terminology-74",
+        "sha256": "9fefad65e671d0b348956e0fa5564f9cb3bf63b4bec35d814ca8dad3ec2f83ee"
+      }
+    ],
+    "scope-check": [
+      {
+        "round": "scope-start-70",
+        "sha256": "154ae007fc800d1887f4bfedb3227a55923122003cecbdf922427cde7f33c010"
+      },
+      {
+        "round": "scope-stop-70",
+        "sha256": "2c7b720fe51af1683a4739dd69e3afa4e92b3d16c7f2a6f11d9b1510711dff82"
+      },
+      {
+        "round": "scope-counted-71",
+        "sha256": "d78c9a89c987c1580d74a5e8b3a2330f5ebf03ff0a323fb6d5f0cb745f4fa753"
+      },
+      {
+        "round": "scope-rechecked-71",
+        "sha256": "d4fae89571ee4d5c8d421d647db4510803ef279bc3335d91af48c5dc38a786b4"
+      },
+      {
+        "round": "terminology-74",
+        "sha256": "7055d2056ea05a70569353246848b952dc06f5a779882de91bd1749a1e799021"
+      }
+    ],
+    "scope-counts": [
+      {
+        "round": "scope-start-70",
+        "sha256": "aa18281d82287b2169f9b13e54f11d4c2d15e18a1cbd68437d1ffa99782073b8"
+      },
+      {
+        "round": "scope-stop-70",
+        "sha256": "95074ca09591b4ae14ee24717d990fdf43d3c2c795f503c2767df3f426312f00"
+      },
+      {
+        "round": "scope-counted-71",
+        "sha256": "6f186a86cc936362d2d4ad5d31bfb30fd588c0b516dd590cce3c64d0e6c67266"
+      },
+      {
+        "round": "scope-rechecked-71",
+        "sha256": "6a2005f9608a0c955deba76034425f1ff4d01a4823b3fb7dd2c80d9383a58e25"
+      },
+      {
+        "round": "terminology-74",
+        "sha256": "0968d46eeba0eea731091a28843b8303284ae8962345546c8e2babd2baad36d9"
+      }
+    ],
+    "scope-hy3": [
+      {
+        "round": "scope-start-70",
+        "sha256": "cb75750e0e092b7118ff2959f8a14828db86e973af6edf03bfe83c8921b813f3"
+      },
+      {
+        "round": "scope-rechecked-71",
+        "sha256": "62c99017913263a1c0b18d9a2c61c88e86359d1b16857c9c9cb8a452ebf7642d"
+      },
+      {
+        "round": "terminology-74",
+        "sha256": "9511dc38d90ec69f8d3656eb7e3c37b9fa09dc1f3892b70d64e2b1218d24bf88"
+      }
+    ]
+  }
+}

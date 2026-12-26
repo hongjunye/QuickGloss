@@ -20,6 +20,8 @@ namespace QuickGloss {
             Btn("CloseExport").Click+=delegate {HideExport();};
             Btn("AsPdf").Click+=delegate {ChooseFormat(false);};
             Btn("AsGloss").Click+=delegate {ChooseFormat(true);};
+            Find<RadioButton>("BothSides").Checked+=delegate {if(book!=null) ShowTermsExport();};
+            Find<RadioButton>("SourceOnly").Checked+=delegate {if(book!=null) ShowTermsExport();};
             Btn("SaveExport").Click+=delegate {SaveExport();};
             Window.PreviewMouseDown+=delegate {if(!exportCard.IsMouseOver && !Btn("Export").IsMouseOver) HideExport();};
             Window.PreviewKeyDown+=(s,e)=>{
@@ -45,12 +47,17 @@ namespace QuickGloss {
             if(book==null || exportJob!=null || loading!=null || translation!=null) return;
             HideChapters(); HideShelf(); HideMatchTip(); ClearSelection();
             Find<RadioButton>(book.AllRows.Any(p=>p.Done)?"BothSides":"SourceOnly").IsChecked=true;
+            Find<CheckBox>("IncludeTerms").IsChecked=false;
             ChooseFormat(false);
             exportCard.Visibility=Visibility.Visible;
             Btn("AsPdf").Focus();
         }
+        void ShowTermsExport() {
+            var button=Find<CheckBox>("IncludeTerms");
+            button.Visibility=Visible(shareFile && book!=null && Find<RadioButton>("BothSides").IsChecked==true && Lexicon.HasEntries());
+        }
         void ChooseFormat(bool share) {
-            shareFile=share;
+            shareFile=share;ShowTermsExport();
             foreach(string name in new[]{"AsPdf","AsGloss"}) {
                 bool on=(name=="AsGloss")==share;
                 Btn(name).Background=on?Brushes.White:Brushes.Transparent;
@@ -86,27 +93,28 @@ namespace QuickGloss {
             using(var op=new CancellationTokenSource()) {
                 exportJob=op; Update(); Note("正在导出…");
                 try {
-                    int missing=await ExportTo(book,dialog.FileName,shareFile,both,op.Token);
+                    int missing=await ExportTo(book,dialog.FileName,shareFile,both,op.Token,null,Find<CheckBox>("IncludeTerms").IsChecked==true);
                     if(exportJob==op) Note("已导出 "+Path.GetFileName(dialog.FileName)+(missing>0?"  ·  "+missing+" 张插图未加载，仅保留图注。":""));
                 } catch(Exception ex) {
                     if(exportJob==op) Note(ex is Problem?ex.Message:shareFile?"导出失败，请检查文件权限和空间。":"PDF 导出失败，请检查文件权限和 WebView2 运行时。");
                 } finally {if(exportJob==op) {exportJob=null; Update();}}
             }
         }
-        internal static async Task<int> ExportTo(Reading source,string path,bool share,bool both,CancellationToken token,string profile=null) {
+        internal static async Task<int> ExportTo(Reading source,string path,bool share,bool both,CancellationToken token,string profile=null,bool includeTerms=false) {
             if(source.Pdf==null) {
                 for(int i=0;i<50 && source.AllRows.Any(r=>r.HasFigure && r.Figure.Loading);i++) await Task.Delay(100,token);
             }
-            var data=await ReadingFile.Capture(source,both,token);
+            var data=await ReadingFile.Capture(source,both,token,!share);
+            if(share && both && includeTerms)
+                data.Terms=await Task.Run(()=>Lexicon.SharedTerms(data.Pages.SelectMany(p=>p).Select(p=>p.Source),token),token);
             string temp=Path.Combine(Path.GetDirectoryName(path),".quickgloss-"+Guid.NewGuid().ToString("N")+".tmp");
             try {
                 if(share) await Task.Run(()=>data.Write(temp,token),token);
                 else await PdfExport.Write(data,temp,token,profile);
                 token.ThrowIfCancellationRequested();
-                if(File.Exists(path)) File.Replace(temp,path,null);
-                else File.Move(temp,path);
+                LocalWrite.Commit(temp,path);
                 return data.Pages.SelectMany(p=>p).Count(p=>p.Image=="");
-            } finally {if(File.Exists(temp)) File.Delete(temp);}
+            } finally {if(File.Exists(temp)) LocalWrite.Retry(()=>File.Delete(temp));}
         }
     }
 }

@@ -1,0 +1,1171 @@
+[
+  {
+    "id": "PMC12680241-html-abstract",
+    "source": "543f7bd8e2a20d9fefa49d67254d7f9f18f6428342aca479da1b837d22209e28",
+    "output": "b8dc9f2b295b0aa7b9077c9f666058dae6715a2fdffb465606057083b7b7b7f5",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "释义",
+    "note": "IFN 的亚型译作干扰素 α 和 γ，括号仍保留相应的 IFN 缩写。"
+  },
+  {
+    "id": "PMC12680241-pdf-abstract",
+    "source": "543f7bd8e2a20d9fefa49d67254d7f9f18f6428342aca479da1b837d22209e28",
+    "output": "5ba17ffa50c104c796dc4f04382f24452463aed5114013c1041443761bdc7b45",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "释义",
+    "note": "IFN 的亚型译作干扰素 α 和 γ，括号仍保留相应的 IFN 缩写。"
+  },
+  {
+    "id": "PMC12680207-pdf-body",
+    "source": "ac10c150c085501ab400206d5adf2f392dc0fcbbcd4ecdf7c16cfed5d4922bca",
+    "output": "fafcb7bcc572add0c8e68cd4787c71254c03274154c2816decd63db7828ce1cb",
+    "fields": [
+      "abbr",
+      "number",
+      "value"
+    ],
+    "kind": "复现",
+    "note": "原文用 this pollutant 回指，译文再次写出 PM₂.₅，数字 2 和 5 随术语各多出现一次。"
+  },
+  {
+    "id": "PMC12755774-pdf-numeric",
+    "source": "19e95642e2cfe940f2321a6f2f031a7afa60e72f3474caa3f7379ba9239bbe2e",
+    "output": "59ee80efc6230bcc9b65de141ce5b4e0e84b262bcf134d97567d1e8b55c75636",
+    "fields": [
+      "number",
+      "value"
+    ],
+    "kind": "待核",
+    "note": "four 译为 4。原文还有残缺的交叉引用“s 3 and 4”，应回看图文，不能凭译文确定指向。"
+  },
+  {
+    "id": "PMC12755151-html-body",
+    "source": "a886624f003e7af230948f30cebcede2e597a67d0bcb70bde85cd470df49bee7",
+    "output": "69f0bf1c4e6b5e0060ed6969010ef325462c8839e190e2947b067ab6021e3615",
+    "fields": [
+      "number",
+      "value"
+    ],
+    "kind": "写法",
+    "note": "Six 和 eight 译为 6 和 8，分别与 26.09% 和 30.77% 对应。"
+  },
+  {
+    "id": "PMC12755151-pdf-body",
+    "source": "5d37639559c865d7441633f7b4efa6e89b45d0354c527b900f67f6b1557fcb9b",
+    "output": "aa1d5983250b0c88e3f0607a6c04202e84ed07b4675baf4c02cd0d802a1650ea",
+    "fields": [
+      "number",
+      "value"
+    ],
+    "kind": "写法",
+    "note": "Six 和 eight 译为 6 和 8，分别与 26.09% 和 30.77% 对应。"
+  },
+  {
+    "id": "PMC12797422-html-abstract",
+    "source": "ca0268ee0d6756a2d1302b0ead3610b2359948a4c3331c697fca0c5f1325eae7",
+    "output": "194baf5b80c16538b7c6fdf75c60c10bbfd561a2aecfecc7f929407a8c68fec6",
+    "fields": [
+      "number"
+    ],
+    "kind": "换算",
+    "note": "49.2 million 换算为 4920 万，数值相等。"
+  },
+  {
+    "id": "PMC12797422-pdf-abstract",
+    "source": "ca0268ee0d6756a2d1302b0ead3610b2359948a4c3331c697fca0c5f1325eae7",
+    "output": "ad2d8348b4e39d0c83bea39db738841b8110037c076d6f06afcb6581b1177a5c",
+    "fields": [
+      "number"
+    ],
+    "kind": "换算",
+    "note": "49.2 million 换算为 4920 万，数值相等。"
+  },
+  {
+    "id": "PMC12864733-html-numeric",
+    "source": "f50452816cb34644196b61358eb89fdf11570a4131d6155aa23fdabf8ac276b2",
+    "output": "804325c3f07f2e04fee261ea01e9b5b1df81846ff4e30d535880abcc5d2e097a",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "NRMSEs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12864733-pdf-numeric",
+    "source": "b42ad46536b9da1e5b33b76b894b868ce8bd19cfd7b7077e788a6e9ae29f880e",
+    "output": "35aeb4175bbd5efad69d5e093ec4028c9e32a1f3afbfded13acbb288b7e17c07",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "NRMSEs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12774685-html-numeric",
+    "source": "c19c02f682858baba0dc44d8f904c4ca4da75b6c9a362829625fe0e5bb21af47",
+    "output": "481e89dfc285b988ab63fb6ee04d92e1337e989a5a51a1f739f1fa19dc21bb62",
+    "fields": [
+      "number"
+    ],
+    "kind": "偏差",
+    "note": "19.8 million 换算为 1980 万，数值相等。LBW 在此指低出生体重，相应比例不宜写成患病率，宜用低出生体重率。",
+    "reference": "lbw",
+    "sense": "indicator"
+  },
+  {
+    "id": "PMC12774685-pdf-numeric",
+    "source": "67cc71ec6a35cc375d2a4e17ab1cbaa00aa22c072aa3ef33fed3c45dba6d045d",
+    "output": "126f5606bc2baf02cf99a2139e10ab15b73f777af0fe1dc51e7c3a728c6cb3f5",
+    "fields": [
+      "number"
+    ],
+    "kind": "偏差",
+    "note": "19.8 million 换算为 1980 万，数值相等。LBW 在此指低出生体重，相应比例不宜写成患病率，宜用低出生体重率。",
+    "reference": "lbw",
+    "sense": "indicator"
+  },
+  {
+    "id": "PMC12882655-html-abstract",
+    "source": "72f1747609b459a358780be89594118618d0156f86655b52983be8be047b722a",
+    "output": "5d2ed605edd0d5dfac4abef6c2cd9744d464c7c11177c606e0dca1af92bf0d1a",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "ECECs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12882655-pdf-abstract",
+    "source": "c641bcb73d3e5cd41921e67ae65b87556da86b360b11c55cfec8be522e3cdfad",
+    "output": "febfcac9a0a21867cd8a1514c44d568b2dd174b05bdb45a957a635f5bd63dca3",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "ECECs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12682362-html-abstract",
+    "source": "e482040fdd4db66cf034fdcd00f75039e6caa09ba5f6231a216f477ad93e0a06",
+    "output": "fb66e8ff3567f9a9a625a9d22ee3c353c42eb57e9091e8d59487e535984934f9",
+    "fields": [
+      "number",
+      "value"
+    ],
+    "kind": "复现",
+    "note": "译文在解释同一对象时再次写出 CD11c，术语里的 11 也多计一次。"
+  },
+  {
+    "id": "PMC12682362-pdf-abstract",
+    "source": "3250b8562f8e633292fb2c63a33a9e9a75c6548bc1d2bef984ab1781e649d099",
+    "output": "a4467ffa0f2e2645a4b9e91c86a590d7e0ba09d9f09bd17155fcbb64eb860b99",
+    "fields": [
+      "number",
+      "value"
+    ],
+    "kind": "复现",
+    "note": "译文在解释同一对象时再次写出 CD11c，术语里的 11 也多计一次。"
+  },
+  {
+    "id": "PMC12723186-html-numeric",
+    "source": "9bc941336098e7c445ea242b90ec29ac8fb577e997ce972678ca4f3790a26a5b",
+    "output": "ff855057cb093b8016da01b0701d2ff51e3b7918f076e76ba5ba0c3874aac11e",
+    "fields": [
+      "number",
+      "value"
+    ],
+    "kind": "写法",
+    "note": "One hundred fifty-eight 译为 158。统计符号中的平方标记仍在。"
+  },
+  {
+    "id": "PMC12723186-pdf-numeric",
+    "source": "ee3e40b2ce83d15dc87a839e4177ddae43514127754ba1bc83e2a7220a00cbfd",
+    "output": "5a4d7602aa7b20a50fb73c88188021fbfefaffe1da72ef54a6d78e3c37944208",
+    "fields": [
+      "number",
+      "value"
+    ],
+    "kind": "写法",
+    "note": "One hundred fifty-eight 译为 158。统计符号中的平方标记仍在。"
+  },
+  {
+    "id": "PMC12822601-html-title",
+    "source": "6429acad30538287617f73cbcb73b33b13fd0066904fb6c5c631766cc04ab35d",
+    "output": "82aa74da4a8d0a632ea41a89a6b4103cca98ee9a830b6cf4ef8747143243897d",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "写法",
+    "note": "原文括号中的 TNM 和版次 8 在译文中合写为 TNM8。"
+  },
+  {
+    "id": "PMC12822601-pdf-title",
+    "source": "6429acad30538287617f73cbcb73b33b13fd0066904fb6c5c631766cc04ab35d",
+    "output": "0c77633c1b435c1bec8a7f728fb43d3c4d2813a24ff2756177bbd76715de171e",
+    "fields": [],
+    "kind": "偏差",
+    "note": "TNM 中的 N 指区域淋巴结。将 node 译成节点会改变分期含义。",
+    "reference": "tnm"
+  },
+  {
+    "id": "PMC12822601-html-numeric",
+    "source": "0fdc143f16b75cd4beb43daf0241977cfd42c47c6108372a84bdb0eef35675fb",
+    "output": "cca029b84adc6adeac346ce94f043c42bc9a8ce47e5295813cda35aceb57c9b0",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "复现",
+    "note": "译文在并列的 TNM8 队列比较中再次写出 DM，两个队列的百分比均在。"
+  },
+  {
+    "id": "PMC12822601-pdf-numeric",
+    "source": "0fdc143f16b75cd4beb43daf0241977cfd42c47c6108372a84bdb0eef35675fb",
+    "output": "6c83d76a819ebc5a54d005eed1cfb66b5034116203a9268b517e080d7f862160",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "复现",
+    "note": "译文在并列的 TNM8 队列比较中再次写出 DM，两个队列的百分比均在。"
+  },
+  {
+    "id": "PMC12817992-html-body",
+    "source": "35ae6b9cbe764185d9c9dff64c7803b68de8a983b4d64cdac0fb0da9fc269bc8",
+    "output": "768bd731bd6a07626050a0476a01d1c3a2861d46365d9cfe00100af7a72f9044",
+    "fields": [],
+    "kind": "对照",
+    "note": "出生患病率指先天异常在出生人群中的比例。保留疾病含义，不套用行为统计的措辞。",
+    "sense": "disease"
+  },
+  {
+    "id": "PMC12817992-pdf-body",
+    "source": "35ae6b9cbe764185d9c9dff64c7803b68de8a983b4d64cdac0fb0da9fc269bc8",
+    "output": "c8e7ab6d40c824ca6724c3910426cfffd41830149bbcbfe23c5045bb49c4f55f",
+    "fields": [],
+    "kind": "对照",
+    "note": "出生患病率指先天异常在出生人群中的比例。保留疾病含义，不套用行为统计的措辞。",
+    "sense": "disease"
+  },
+  {
+    "id": "PMC12646374-pdf-numeric",
+    "source": "cb99f97829c78cc814be89565890ba4c487762214ff02042f66e6613e7504046",
+    "output": "903123dee9fb41cfe58f28f676b7d4297822f880ad71060e4acd145cc27156cf",
+    "fields": [],
+    "kind": "偏差",
+    "note": "正文前的小标题 Feature prevalence 统计数据集中各特征出现的比例，误写成了特征患病率。",
+    "sense": "indicator"
+  },
+  {
+    "id": "PMC12766809-html-title",
+    "source": "4117510d8317acdd7ce14800f1b0cb7487079dcde633ed8446a3eb19b1c56fe8",
+    "output": "01e52e9dd6443063e8e82d07c492a5aa17594828629c5814ae53cef9cc7a709a",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "释义",
+    "note": "UK 译为英国。"
+  },
+  {
+    "id": "PMC12766809-pdf-title",
+    "source": "4117510d8317acdd7ce14800f1b0cb7487079dcde633ed8446a3eb19b1c56fe8",
+    "output": "5e52ded5450cfce6613fd1f3f51164e8bdfa5c9086c0ce9c16e9ca78e05fd77e",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "释义",
+    "note": "UK 译为英国。"
+  },
+  {
+    "id": "PMC12730756-html-figure",
+    "source": "63ff5f18ea66ee8789b0355edb37cc4f92e5da3d4de0f961b54875a112d2fcc2",
+    "output": "cf5b61953940ba8cdc69950828eaa767cb1b61a40c63a31ae54a9871cf2d0648",
+    "fields": [],
+    "kind": "偏差",
+    "note": "图注统计不同时间遭受身体暴力的女性所占比例，患病率会误导读者。",
+    "reference": "ipv",
+    "sense": "indicator"
+  },
+  {
+    "id": "PMC12730756-pdf-figure",
+    "source": "197fadc6cdee366bff03738744dacf38783b9517074feb658578593e787c576b",
+    "output": "4cf4874f81a3b06a089af75f1466b75e0d47a2d8b60148a83fe846807546cbfe",
+    "fields": [],
+    "kind": "偏差",
+    "note": "图注统计不同时间遭受身体暴力的女性所占比例，患病率会误导读者。",
+    "reference": "ipv",
+    "sense": "indicator"
+  },
+  {
+    "id": "PMC12742071-html-abstract",
+    "source": "16a2787b229a0d38bce1f77c901fa7c143a41aa4aa86142d6c6aa88f338ceb4c",
+    "output": "9bcdb5a39cabf2e6b4ec4d25db450f6ed98faeb7344824228355766b99ef006b",
+    "fields": [
+      "number",
+      "value"
+    ],
+    "kind": "待核",
+    "note": "两处 November 至 December 均写成 11 月至 12 月。这里的 IPV 是亲密伴侣暴力。写成发生率可能被理解为只统计新发事件，建议用遭受暴力的比例。",
+    "reference": "ipv",
+    "sense": "indicator"
+  },
+  {
+    "id": "PMC12742071-pdf-abstract",
+    "source": "fbcf00252577406a7d0788173b2c640264eab258b56977e600347bf202d62173",
+    "output": "d351511067c054d6e80efe0c93feb6143618f1266c6a26bcb038afde014190cc",
+    "fields": [
+      "number",
+      "value"
+    ],
+    "kind": "偏差",
+    "note": "两处 November 至 December 均写成 11 月至 12 月。这里的 IPV 是亲密伴侣暴力。不宜称作患病率。",
+    "reference": "ipv",
+    "sense": "indicator"
+  },
+  {
+    "id": "PMC12750760-pdf-numeric",
+    "source": "8267b034afeec93942de59624a9eb351f56382b69a2b7413e0f7d5cc988940ab",
+    "output": "0b29646d8712f652cf4e41280763299330d138df8f67bf8eaf0f0ef2c8ffb15f",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "释义",
+    "note": "大写小标题 OBJECTIVES 译为研究目的。"
+  },
+  {
+    "id": "PMC12809608-html-abstract",
+    "source": "80db683885aac84affcca1b2c804c3eec43ec90820c95c47ef02ec04b1699862",
+    "output": "e716591d7142aaa27e6e21fe4470288ed42b630f55e56c35f7967a0fc502963b",
+    "fields": [],
+    "kind": "对照",
+    "note": "同篇网页摘要保留了体重正常组的 46.5% 和 47.8%，可与 PDF 的漏译处对照。",
+    "sense": "indicator"
+  },
+  {
+    "id": "PMC12809608-pdf-abstract",
+    "source": "80db683885aac84affcca1b2c804c3eec43ec90820c95c47ef02ec04b1699862",
+    "output": "082e3f79826eea8a93ef72b3540187fd2c326ec4116cf41b6b6f94706c715a3a",
+    "fields": [
+      "number",
+      "unit",
+      "value"
+    ],
+    "kind": "偏差",
+    "note": "体重正常组的 46.5% 和 47.8% 在摘要译文中均缺失。对照网页译文并回看原文。",
+    "sense": "indicator"
+  },
+  {
+    "id": "PMC12809606-html-title",
+    "source": "d1fa3bb7963ac29ad819e5ce858fb4b1d85d4970284423a229ef69d6e45eb6c3",
+    "output": "77d6b024d716a06f1da0137fa016495b33f7e8bdf407371ba07fd8be226699f8",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "偏差",
+    "note": "UAE 译为阿联酋。标题问的是经常吃快餐的人占多少，prevalence 误译为患病率，宜用比例。",
+    "reference": "behaviour",
+    "sense": "indicator"
+  },
+  {
+    "id": "PMC12809606-pdf-title",
+    "source": "d1fa3bb7963ac29ad819e5ce858fb4b1d85d4970284423a229ef69d6e45eb6c3",
+    "output": "77d6b024d716a06f1da0137fa016495b33f7e8bdf407371ba07fd8be226699f8",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "偏差",
+    "note": "UAE 译为阿联酋。标题问的是经常吃快餐的人占多少，prevalence 误译为患病率，宜用比例。",
+    "reference": "behaviour",
+    "sense": "indicator"
+  },
+  {
+    "id": "PMC12713212-html-numeric",
+    "source": "56a2327c661db8f2f66dd7d2bebd5dce83ac8010a49924d5aa289b59ec9925e3",
+    "output": "8b6185d8c473f1f3a5b1b646b3df2240f82f2c178b9abfd00912d11145b968ed",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "待核",
+    "note": "译文在货号后重复 AR 和 CK 来说明对应关系，需核对两个标记与货号的先后顺序。"
+  },
+  {
+    "id": "PMC12716468-html-body",
+    "source": "a5b27d69c55f38e87d7b25ac8baa5637c2da3f814f4eb6b924b866ccf62cb9df",
+    "output": "2a8ff395d3dd83e822d40c888ae5959dbe53c210a7690f0e831e93a240fafccf",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "AUCs 和 VIFs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12716468-pdf-body",
+    "source": "a5b27d69c55f38e87d7b25ac8baa5637c2da3f814f4eb6b924b866ccf62cb9df",
+    "output": "d5a21a24282ead87faed536f83ac2e63e25d781fe1478c9b0a0b217fa8d644e2",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "AUCs 和 VIFs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12704129-html-numeric",
+    "source": "4805baa0359ee9837acdae2848dcf7c927578f2a42dbcb5bbc6805a827b466e8",
+    "output": "6f1975bb2061e0fade27a209d8e860317895f37fa2f1694a3a10db3c6e3bd87a",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "DSCs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12704129-pdf-numeric",
+    "source": "4805baa0359ee9837acdae2848dcf7c927578f2a42dbcb5bbc6805a827b466e8",
+    "output": "2b3ceb0ff0b86eace64216895eed0d15c964f65010f59f8692191239a567efbc",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "DSCs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC11773512-html-abstract",
+    "source": "70c6b61d0e0d40c3f3e3d2302ef42dec09a4db4039396fb1ce5f84367c4d696f",
+    "output": "d51c8e15803db40b6b73eddfe987962f3d332631e1f0fcbfa7baf38b99b84975",
+    "fields": [
+      "abbr",
+      "number",
+      "value"
+    ],
+    "kind": "写法",
+    "note": "月份 May 译为 5 月。DHIs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC11773512-pdf-abstract",
+    "source": "a889d2b264240b944e3d80d950380eea58167f308e210ecdc02476ca6b573f56",
+    "output": "1840c50c32758db2adcfa3e954d1911a5ef52788e2916a33352668cc93276863",
+    "fields": [
+      "abbr",
+      "number",
+      "value"
+    ],
+    "kind": "写法",
+    "note": "月份 May 译为 5 月。DHIs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC11752559-html-abstract",
+    "source": "21c770f28fdbc3c60d2840c3fa730966a05203e7dca4cf23c2c2fd79acb4afe7",
+    "output": "14e385f8fbecebc5a8adb1a3359b6acd181c53b04323a7d6668f21ee3276ca5d",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "PHRs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC11752559-pdf-abstract",
+    "source": "d95db67215d3aa9c7e597956a9d7dff3c5efd14d5281a406a6c5ac6256dc4f4a",
+    "output": "931092efa76ab218719c43240fb7b5f01645a53aad921290ef5851e1e0d97dcb",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "复现",
+    "note": "PHRs 在中文中去掉复数词尾，后文又写了一次 PHR。"
+  },
+  {
+    "id": "PMC12716424-html-body",
+    "source": "938c14984cdfa42e3bbc0d845ca23df95dd66df767d3fd5bd48a62ea3eee6fac",
+    "output": "e3751c9553cae68be7fa0ea0ec67b4719de7bc2d20d59675e6573ab8bd12a5e0",
+    "fields": [
+      "number",
+      "unit",
+      "value"
+    ],
+    "kind": "待核",
+    "note": "化合物名称 1-phenylethan-1-ol 简写为 1-苯乙醇，少写一个位次数字，需按命名规范核对。51 至 80 的范围两端都标了百分号。"
+  },
+  {
+    "id": "PMC12716424-pdf-body",
+    "source": "938c14984cdfa42e3bbc0d845ca23df95dd66df767d3fd5bd48a62ea3eee6fac",
+    "output": "a56259470dbe32ff201f0f0944d8218208c07db91bd49c13820b872e25d73aba",
+    "fields": [
+      "number",
+      "unit",
+      "value"
+    ],
+    "kind": "待核",
+    "note": "化合物名称 1-phenylethan-1-ol 简写为 1-苯乙醇，少写一个位次数字，需按命名规范核对。51 至 80 的范围两端都标了百分号。"
+  },
+  {
+    "id": "PMC12710694-html-figure",
+    "source": "8afbc1a5b8c92be1ce37ecaac8d67ade7ede9e97d300704f80bfb9fc1ef40bf7",
+    "output": "05142e42bf138017c76fc7f8723f43cb525bc5f0d62e27ce81fa32259eed5b3e",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "复现",
+    "note": "TFTs 去掉英语复数词尾，下一分句又写了一次 TFT。"
+  },
+  {
+    "id": "PMC12700213-html-numeric",
+    "source": "3b0c63a2e4248515934278a8caa0f6797bed6d0400bee4715da6e9673e079688",
+    "output": "c981d633957846f5bbc7799ab502639fbffd721233d3505a42a7c44fe517367c",
+    "fields": [
+      "number",
+      "value"
+    ],
+    "kind": "待核",
+    "note": "4-point-probe 译为四探针，Twenty-five 译为 25。尺寸范围保留了悬空连字符，需核对 0.13 至 0.17 mm 的排版。"
+  },
+  {
+    "id": "PMC12700213-pdf-numeric",
+    "source": "1f967fc7260bb5025e9cf19468c8b7971615395870ec2f10a2b2ee8e22eda88e",
+    "output": "6a0020cb818d0ee30d7362c6cb8ef983442ce5b970f03e56aca3310cf71667f4",
+    "fields": [
+      "number",
+      "value"
+    ],
+    "kind": "待核",
+    "note": "4-point-probe 译为四探针，Twenty-five 译为 25。尺寸范围保留了悬空连字符，需核对 0.13 至 0.17 mm 的排版。"
+  },
+  {
+    "id": "PMC12786907-html-abstract",
+    "source": "e5c4e2989cc86c16b364fbb327d3037978a0aea98df51d45e14715d2e15681bf",
+    "output": "6da99a03adc0f8583443198800e942ed07b89827d05fc6477bd7272889968e58",
+    "fields": [],
+    "kind": "对照",
+    "note": "该句分别列出淀粉样变性的发病率与患病率，两个概念在译文中都有对应。",
+    "sense": "disease"
+  },
+  {
+    "id": "PMC12786907-pdf-abstract",
+    "source": "e5c4e2989cc86c16b364fbb327d3037978a0aea98df51d45e14715d2e15681bf",
+    "output": "c512529fca81365e162385b17dd2828aaba2ae34aea63361133794364f5ef1cb",
+    "fields": [],
+    "kind": "对照",
+    "note": "该句分别列出淀粉样变性的发病率与患病率，两个概念在译文中都有对应。",
+    "sense": "disease"
+  },
+  {
+    "id": "PMC12786716-html-body",
+    "source": "3404de8cc21863ceb91d761bb826c61a82c6943df02e3ab14a459a9d86990fdb",
+    "output": "c59a101add96560342cec8fc8407dd05c9e3c0ae547e24ab066ae9130f2e4ed2",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "ICUs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12786716-pdf-body",
+    "source": "9b863fab83fdb8177a71eee5ff341995e1a5f8f96280ad4d1f3db9ce64e32972",
+    "output": "e7c4b39739e9f394afa2d9f09d7772fc06a64c0f4505605fda95a79fa9baf7ae",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "ICUs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12787222-html-numeric",
+    "source": "5c547e3aa85b3ae47329b58e09b568be6e94af00cc63a3bc2fc9db1dd0070494",
+    "output": "8e70728b4b7d5941b64f9538a9393c5667bfb5495a66ceffee79c4d7662b673a",
+    "fields": [
+      "number",
+      "value"
+    ],
+    "kind": "写法",
+    "note": "one year 用数字写成 1 年，原有的另一处 1 year 也译作 1 年。"
+  },
+  {
+    "id": "PMC12787222-pdf-numeric",
+    "source": "5c547e3aa85b3ae47329b58e09b568be6e94af00cc63a3bc2fc9db1dd0070494",
+    "output": "befa23c208f4ead3af7fafb215f2b9ab7699b2fb614f59729d08be6b68ec2db1",
+    "fields": [
+      "number",
+      "value"
+    ],
+    "kind": "写法",
+    "note": "one year 用数字写成 1 年，原有的另一处 1 year 也译作 1 年。"
+  },
+  {
+    "id": "PMC12786886-html-abstract",
+    "source": "440702512ade17bd1a247f1a0081aa1ffc21042ba7a3d2192a3a4649102ce344",
+    "output": "c3c2b76f8d35df8d2c0c9b5aa14179c3d6ff21a815d9b23261c41e1002e7a805",
+    "fields": [
+      "abbr",
+      "number",
+      "value"
+    ],
+    "kind": "写法",
+    "note": "four 和 one 译作 4 例和 1 例。RSAs、PFs 在中文中去掉英语复数词尾。"
+  },
+  {
+    "id": "PMC12786886-pdf-abstract",
+    "source": "440702512ade17bd1a247f1a0081aa1ffc21042ba7a3d2192a3a4649102ce344",
+    "output": "0342d4e24158305a95524e70dc688c67dc6ee83b5c209a7e73096f7647b6dac2",
+    "fields": [
+      "abbr",
+      "number",
+      "value"
+    ],
+    "kind": "写法",
+    "note": "four 和 one 译作 4 例和 1 例。RSAs、PFs 在中文中去掉英语复数词尾。"
+  },
+  {
+    "id": "PMC12755882-html-body",
+    "source": "b087fa968ad6fd1871012da3e9c3f2e9fbcec8bdc90c814a1e362febfbdad12a",
+    "output": "fd4942a62fb7e49ca6a92d355ebc552aefd6ded8486652d69c1e8ee709eec030",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "RTs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12755882-pdf-body",
+    "source": "b087fa968ad6fd1871012da3e9c3f2e9fbcec8bdc90c814a1e362febfbdad12a",
+    "output": "1110071e1d6a76030959b9f611b27087782a465a9edf8fa64c65db1efd148f85",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "RTs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12755883-html-numeric",
+    "source": "9c8badc7f9d1638a56265d4f952ea57b194e1d61663b7fd8916e8656ef64a1e9",
+    "output": "0f126143727464435946132f4f18564f6fd5d26836c665f2c0934969bf5de7d5",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "释义",
+    "note": "地名缩写 CA 译为加利福尼亚州。"
+  },
+  {
+    "id": "PMC12747522-html-numeric",
+    "source": "7fa52996c7df1cf407340efea55efef44d6db1b900b0282af457b12696ec6a87",
+    "output": "60a253932fa4ea562d8679208e4468bab2400a3ffc8af70cecc61c4269ce35fd",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "BAs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12747522-pdf-numeric",
+    "source": "7fa52996c7df1cf407340efea55efef44d6db1b900b0282af457b12696ec6a87",
+    "output": "ce1056cb8c717d9d5e36290a6b5d828b6af1b2672b6d1352078f79d3b6d64d8f",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "BAs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12784141-html-body",
+    "source": "dabb48d2d654b3c26427672ca6e2af4e57530f56176f294d26d7ccaafd209acb",
+    "output": "ff38959a2e2b1fa10e6da1d10fed2964a25bf1535f883495461cd30ab107fc38",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "LLMs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12784141-pdf-body",
+    "source": "dabb48d2d654b3c26427672ca6e2af4e57530f56176f294d26d7ccaafd209acb",
+    "output": "17cc90aea596034a4e8d9c15e3335626c154f2dd997bcf724c215b3d274df436",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "LLMs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12775752-html-abstract",
+    "source": "f543f1984bb5d076d4fd6338acb3e592d6cd77059f7ef34cd817d003950a3c38",
+    "output": "f38cd632cef18860758ab9880ea8ec445bab511f653dae5be703e149cfc8d494",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "EMRs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12724066-html-numeric",
+    "source": "483aafac5412797c9257932d3b2d8d9b0347bb526af5882c6780f7103b79caab",
+    "output": "a2f24ba2f4dc9ec2c4666f04c06dc3ccc0256d8ce5e4915978849cec76aedc37",
+    "fields": [],
+    "kind": "对照",
+    "note": "该句讨论银屑病患病率，保留疾病含义。",
+    "sense": "disease"
+  },
+  {
+    "id": "PMC12724066-pdf-numeric",
+    "source": "483aafac5412797c9257932d3b2d8d9b0347bb526af5882c6780f7103b79caab",
+    "output": "20434fcdd20c0f20077ff6c98617c94f7f4744ce3f593b829e6f56d417d4d119",
+    "fields": [],
+    "kind": "对照",
+    "note": "该句讨论银屑病患病率，保留疾病含义。",
+    "sense": "disease"
+  },
+  {
+    "id": "PMC12892888-html-body",
+    "source": "defde8d870159b98badf453e8fb9624f0e0f9375ec241e3c9b28e93aca1dca3c",
+    "output": "e0f415499277361e1f632509f79abd9b8e83127b3cedb1925dfe8ae1d7036660",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "ASDEs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12890481-pdf-numeric",
+    "source": "aebf2563ec4d39813f95390a15d71640580c47d701ed7dfdaf944c05b4d8ef35",
+    "output": "2a5829f39fe9ae5efebad16655488545f287db51608f85a0c6ba45ffdc22c830",
+    "fields": [
+      "unit"
+    ],
+    "kind": "释义",
+    "note": "hour 和 minutes 换用中文时间单位小时和分钟。"
+  },
+  {
+    "id": "PMC12890503-pdf-title",
+    "source": "5c2c7da97b3101b33ca93b7010689a8d599ee0d5e3722381abe2216fbad66dc1",
+    "output": "caa6e06dbfb17f0f62be74c2ea42ac0131b151799604ac65930d1c27e53315b3",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "偏差",
+    "note": "标题漏译 thromboinflammation（血栓炎症），末尾还出现了原文没有的日历标记 VEVENT。",
+    "reference": "thrombo"
+  },
+  {
+    "id": "PMC12890498-html-numeric",
+    "source": "3d79585b40594eb7086e7348d30365fe65445e1bfa3c8f4499498d0ce7f8644e",
+    "output": "e0c43936b2d3ba616454a04e68374564b19e04582ea54e16f3ed9fae3ef52340",
+    "fields": [
+      "number",
+      "value"
+    ],
+    "kind": "写法",
+    "note": "Seven-week-old 换用数字写成年龄 7 周龄。"
+  },
+  {
+    "id": "PMC12890498-pdf-numeric",
+    "source": "3d79585b40594eb7086e7348d30365fe65445e1bfa3c8f4499498d0ce7f8644e",
+    "output": "c34e2f9baa34dda006625ceadfd9d16c3d7124a08550aa70dfc3045e273b591e",
+    "fields": [
+      "number",
+      "value"
+    ],
+    "kind": "写法",
+    "note": "Seven-week-old 换用数字写成年龄 7 周龄。"
+  },
+  {
+    "id": "PMC12892902-html-abstract",
+    "source": "e936a656ccc2aa950933f213eab639b8c4c341447d9ca531deff908e13d7f908",
+    "output": "74aec110d02270406a8cd099d11309361a3bde9b9de81033a7e04d31b466cec1",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "部分 HBCs 在中文里改写为 HBC，第一次括注仍保留 HBCs。"
+  },
+  {
+    "id": "PMC12892902-pdf-abstract",
+    "source": "e936a656ccc2aa950933f213eab639b8c4c341447d9ca531deff908e13d7f908",
+    "output": "58485a2345670539960f61958dade51de92d75d7b39ebd3527e466d9583a414c",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "原文混用 HBC 和 HBCs，译文统一使用 HBCs。"
+  },
+  {
+    "id": "PMC12892906-html-numeric",
+    "source": "d2d22bb9c0d62955986cecac8fbe77e9fa481de3a2069bd1c31d4eb171de9440",
+    "output": "b919d6e0b49ae970e373b538ddf85c704b946df9c9809f53583419e3d3522134",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "PMOs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12892906-pdf-numeric",
+    "source": "d2d22bb9c0d62955986cecac8fbe77e9fa481de3a2069bd1c31d4eb171de9440",
+    "output": "331fe39ddeb6e5fc8a66d0239106421e0cbc4abff7c8b32b7c47b8a49ea2cc97",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "PMOs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12486407-html-abstract",
+    "source": "2728e8f9326b244a246b010ff4ad2b72906a44f54e7163bea01c4ecfc570fe6e",
+    "output": "29139b83dbf6c73299254f52997808cf448cfade0b01314e029c21c82e91e3d5",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "GBMs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12486407-pdf-abstract",
+    "source": "2728e8f9326b244a246b010ff4ad2b72906a44f54e7163bea01c4ecfc570fe6e",
+    "output": "b2cc3f2d5e2700af2b4a65b216b5ed6768fe5b9e9e43d96983c6895c385776f2",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "GBMs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12780520-html-abstract",
+    "source": "5f494aee1041994873430d716652c0cae699409f577fcada42deef7428e4fae8",
+    "output": "95d2da47607b90f696f05a404cae644277e13a0ccfbfc131ec16a17ccefdba5c",
+    "fields": [],
+    "kind": "对照",
+    "note": "该段讨论营养不良在不同人群中的患病率，未套用饮食行为的措辞。",
+    "sense": "disease"
+  },
+  {
+    "id": "PMC12780520-pdf-abstract",
+    "source": "5f494aee1041994873430d716652c0cae699409f577fcada42deef7428e4fae8",
+    "output": "5f14ce0d20c9037b3edf31ab877d9ba78bdeedb68fb7112fb509c21458ed9bf8",
+    "fields": [],
+    "kind": "对照",
+    "note": "该段讨论营养不良在不同人群中的患病率，未套用饮食行为的措辞。",
+    "sense": "disease"
+  },
+  {
+    "id": "PMC12865290-html-body",
+    "source": "9635fd2ec2bd72c74cbda8e77c782eae293b7be586b69a09969a59151c1edc6b",
+    "output": "97e7730439cb3da3528c437fe2050f4c261e76899da89b5cbe78802afd878984",
+    "fields": [],
+    "kind": "对照",
+    "note": "该段按地区比较疾病患病率，保留原文的疾病含义。",
+    "sense": "disease"
+  },
+  {
+    "id": "PMC12865290-pdf-body",
+    "source": "c494df260a4893254f9255c6ac3737ebda6e929e4cf293d8a1bd7294fc50beab",
+    "output": "2ae5c60dab64e08728fc95b26f0192551303e1af608934606f775a9d66e738d2",
+    "fields": [],
+    "kind": "对照",
+    "note": "该段按地区比较疾病患病率，保留原文的疾病含义。",
+    "sense": "disease"
+  },
+  {
+    "id": "PMC13560017-pdf-body",
+    "source": "0ac2bf3a0660fde50e7a531d25c4faf6091229fbf108ee20ff37367bafe50f1b",
+    "output": "b05c8b80020664423177d75e17a93c0b96ae395826d28feaba7c2a18f902c929",
+    "fields": [
+      "number",
+      "value"
+    ],
+    "kind": "写法",
+    "note": "One patient 用数字写成 1 例。"
+  },
+  {
+    "id": "PMC12719155-pdf-abstract",
+    "source": "208d9afd65eed243dcbcc43def1b1b766a137ee15f1a2421fa7190f30e7b6731",
+    "output": "170e447b577b0de48c806ba9eb3641c169b788bdd9eeabfcdb9fc453ffe3085d",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "释义",
+    "note": "第二处 MM 改用全称多发性骨髓瘤。"
+  },
+  {
+    "id": "PMC12757529-pdf-body",
+    "source": "6845ce95e8b2c582f4fa9bf16dba0a23c9fd428b26d8f6d9a6cb0cc5b8148d92",
+    "output": "f6ea0491dbfc58bd661369612f80487ce43a36f5942490831958a28785877e1f",
+    "fields": [
+      "number",
+      "value"
+    ],
+    "kind": "写法",
+    "note": "course 2 使用中文序数第二疗程。"
+  },
+  {
+    "id": "PMC12686794-html-title",
+    "source": "7dd0d141f06069fa8dd79b594f472a883fcf576cde35888842329a47fcca5804",
+    "output": "416f619f2d869379bf8a195f8090754221fd476c348722ed0f8aac3adecaa4bf",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "释义",
+    "note": "BTKi 译成 BTK 抑制剂。"
+  },
+  {
+    "id": "PMC12686794-pdf-title",
+    "source": "7dd0d141f06069fa8dd79b594f472a883fcf576cde35888842329a47fcca5804",
+    "output": "06f25e369387892d3be478fdb03b8411e05ef5938a9e53fa47468e1ff41bf585",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "释义",
+    "note": "BTKi 译成 BTK 抑制剂。"
+  },
+  {
+    "id": "PMC12686794-html-numeric",
+    "source": "a0d8370863f9d5e8b1ccd41d97cc89e6cd3543ea9707a7da1c8fa74a5984323d",
+    "output": "a18ca578509ee213b828f2294dbed4f04d17b940f4243f1c20062dcde1f5cf84",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "TRAEs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12686794-pdf-numeric",
+    "source": "a0d8370863f9d5e8b1ccd41d97cc89e6cd3543ea9707a7da1c8fa74a5984323d",
+    "output": "0616b5b42c11af4d0601ae557761b4606df8eb24de5bec472ca1a16fbfb8455f",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "TRAEs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC7617191-html-abstract",
+    "source": "801188e3ded7ca0d72bff75cb3fe6eb44465e54cf308ad7e1b11a33a81d5d350",
+    "output": "3a5ab96a7b5237fdcc26f647647244bd29ee1f65e1dd45ff3c9f5f9c7b52f77e",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "部分 STATs 去掉英语复数词尾，HSCs 和 pSTATs 保持复数写法。"
+  },
+  {
+    "id": "PMC7617191-pdf-abstract",
+    "source": "801188e3ded7ca0d72bff75cb3fe6eb44465e54cf308ad7e1b11a33a81d5d350",
+    "output": "368e158dbe6ee1ec7bbeef312c3624efa548e3cd945191885e0f5f1937944c0e",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "STATs、HSCs 和 pSTATs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC13055844-html-numeric",
+    "source": "ccc9f4117aeea6f3aca7ca919a64f38bf907997cb672ade142d7182966beec35",
+    "output": "a57d0cb92d5423a8def7b2e02559c7ceeefa68a38260797c79a491809be9c7d6",
+    "fields": [
+      "unit"
+    ],
+    "kind": "释义",
+    "note": "hours 和 30-minute 分别换用小时和 30 分钟。"
+  },
+  {
+    "id": "PMC13055844-pdf-numeric",
+    "source": "cce889f29b063acddbad9a250caba4a8e161c8d15e3f6485c2e1a0bdfd491c32",
+    "output": "daf145f9f0e95e63364f20785bf9b92431fd3210f1a0283e5eeee12e66015a20",
+    "fields": [
+      "unit"
+    ],
+    "kind": "释义",
+    "note": "hours 和 30-minute 分别换用小时和 30 分钟。"
+  },
+  {
+    "id": "PMC12748529-pdf-abstract",
+    "source": "c9542dce89f596206b690419c1b537bda2769a68c287ebc40dff879411c27ac4",
+    "output": "f68bc9eef8864a5250d41fc623ab54d711a12b70938211c31f2e1da2cd7ea9e6",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "释义",
+    "note": "大写小标题 BACKGROUND 译作背景。"
+  },
+  {
+    "id": "PMC12887208-html-body",
+    "source": "fdf3c5f046dddf8686027e78091bb7ba596ab0612904b00b30a9964d33a91ecd",
+    "output": "c5f244c6383cc1d4013a1260e79e1bdcb4a8fbdf8924fe4a75809a87408c85e1",
+    "fields": [
+      "abbr",
+      "unit"
+    ],
+    "kind": "释义",
+    "note": "15 minutes 换用 15 分钟。LVOs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12887208-pdf-body",
+    "source": "c466517ea1399e3919dbd0ff304c3449f402edbf07fe9509fffadfcd1cd36aea",
+    "output": "a5f2e22f34096d0ad482a2dab8b1843dbb5d4b3ad8d7927a2c0772f7ad54ed13",
+    "fields": [
+      "abbr",
+      "unit"
+    ],
+    "kind": "释义",
+    "note": "15 minutes 换用 15 分钟。LVOs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12809762-html-body",
+    "source": "540a814d3dabe5b7a4ca413f6efae2100ef265e025b373ba4e4b932a8a48413d",
+    "output": "97c44563dbc9901acedcaa5554df54a401fc279fb6db500495f807ab920096a1",
+    "fields": [
+      "abbr",
+      "unit"
+    ],
+    "kind": "释义",
+    "note": "地名缩写 CA 译为加利福尼亚州。45–70% 的范围两端均标出了百分号。"
+  },
+  {
+    "id": "PMC12809762-pdf-body",
+    "source": "5d2b363367507b8f97b16dd16af58baa1d604b146079836a8b0559b2fec74add",
+    "output": "ad15f9b9838c6a21bf9343562939e04ea9b39ca64ff0b7b4c60a78364b7d6df7",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "释义",
+    "note": "地名缩写 CA 译为加利福尼亚州。"
+  },
+  {
+    "id": "PMC12809577-html-title",
+    "source": "6277bf1ce8b671833ee9587130aab77bd77a93f8c738ca7b7f1a0df03fbe10e8",
+    "output": "217eafdc200d72e0576a9fe00d40d5738a827c3a3ced3355d0ebd2ec0733ea7c",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "偏差",
+    "note": "大写的 CASSAVA 译为木薯。Andiroba 油被误译成了另一种植物的印楝油，需区分 Andiroba 与 neem。",
+    "reference": "andiroba"
+  },
+  {
+    "id": "PMC12809577-pdf-title",
+    "source": "6277bf1ce8b671833ee9587130aab77bd77a93f8c738ca7b7f1a0df03fbe10e8",
+    "output": "d27a0d40d58be8ed6465b6300964b7af2d9a60eb28755bbbf18f7c39d6d202a0",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "偏差",
+    "note": "大写的 CASSAVA 译为木薯。Andiroba 油被误译成了另一种植物的印楝油，需区分 Andiroba 与 neem。",
+    "reference": "andiroba"
+  },
+  {
+    "id": "PMC12824936-html-figure",
+    "source": "4e9bfae6fcfacb4e15379cdb8a8f3445e2b25c848b5a8a7a87f719d15a31bff9",
+    "output": "9fd000a63de064ff15c696a16240714c3d67a60b2d4bc6328d61ade92e6878ad",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "LVs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12824936-pdf-figure",
+    "source": "18d54da005af435fa2ce6dfdf5ea4190cbf72eb7d19d5a9ad5cb0c093999ef83",
+    "output": "b6e7d7fed657feb4be85febf8625ae0718cba84bd739421588a53c3c3bbf3df0",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "LVs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12755866-html-abstract",
+    "source": "01e5780f595899e50fd1b3654c4206bec488a4c73db03f71bccd12aa12b3c4ac",
+    "output": "4c3a1bada687f1ec0b218102cb2726cb7d783cba3910256c74b38b998feadcb4",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "释义",
+    "note": "mRNAs 使用中文名称信使 RNA。"
+  },
+  {
+    "id": "PMC12755866-pdf-abstract",
+    "source": "b08201d40d6ac90cf489ce35159c9ca546ab992ffc5b2107a3d20cfecbd16ea8",
+    "output": "f182c6ea34b46847175ff781ccef54be31431553a399207905407c2cb7a373f0",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "释义",
+    "note": "mRNAs 使用中文名称信使 RNA。"
+  },
+  {
+    "id": "PMC12679993-html-figure",
+    "source": "ea87ebf25a36b467a4aa04033fbaa5e7a5b20de19a0cbfe7d17c6e72b1041b04",
+    "output": "cf7b7408fec10edc697968de3082520f009e87b19c11240fe934364a3126be00",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "DCs 和 CTAs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12679993-pdf-figure",
+    "source": "279e9f0ddee783cb77f30f384780a81f1e72a67175cf1681d4a3a623ecda43d0",
+    "output": "e9f73fd4e2a44ccf6ab7b770b5e9599ffda163449d6e3c9b19a597364367a53a",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "DCs 和 CTAs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12651234-html-abstract",
+    "source": "e409a0ffb22240bc65b721ef2c25a0b1675a0c9ff5c8fb51726de1d26d207551",
+    "output": "a5118339150e85dacd28a3f49648be332d96c051a86090fed97b28ea33a0844d",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "FRCs 和 VSMCs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12651234-pdf-abstract",
+    "source": "e409a0ffb22240bc65b721ef2c25a0b1675a0c9ff5c8fb51726de1d26d207551",
+    "output": "fa1d65acdc4aec65e1bb2e5130d96f10b630bcf8db45c0d702d32f28b37df6e4",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "词形",
+    "note": "FRCs 和 VSMCs 在中文中省略英语复数词尾。"
+  },
+  {
+    "id": "PMC12716435-html-abstract",
+    "source": "93a6b45eec00eb0892d4d25be5c479ae84d64e28b539959a8a9f24321f4d4f3a",
+    "output": "b45dcb11c98dc0627a685409e601017369fa4536f5134e1289928df506567dbf",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "复现",
+    "note": "译文补全了游离 DNA 的括注，cfDNA 随之重复。"
+  },
+  {
+    "id": "PMC12716144-pdf-figure",
+    "source": "dd99442938abd7282da133b46c798c4fef2f18226d14d0b570524d7f9d088479",
+    "output": "ee196cf484a15356c4c2ac1f2a23033298d99b77fe70d693e774e60193391009",
+    "fields": [
+      "abbr"
+    ],
+    "kind": "续页",
+    "note": "图 3 在本页内止于未完成的比较句。原文标出下页继续，FRC 在中文里又出现一次，比较结论需连下页阅读。"
+  },
+  {
+    "id": "PMC12700113-html-body",
+    "source": "67176c600d65e171d6f63e4936a60062587a3e51272587ea3abce79a8acfd463",
+    "output": "5cb854d6ac8333762ee0644c85e4bebfcf05185624208314ee2916f337be48e5",
+    "fields": [
+      "unit"
+    ],
+    "kind": "释义",
+    "note": "30-minute 换用中文时间单位写成 30 分钟。"
+  },
+  {
+    "id": "PMC12700113-pdf-body",
+    "source": "67176c600d65e171d6f63e4936a60062587a3e51272587ea3abce79a8acfd463",
+    "output": "736bb153f618fad33f76c1d98cd1c37aa279e564f961a921f235048b04fa45b1",
+    "fields": [
+      "unit"
+    ],
+    "kind": "释义",
+    "note": "30-minute 换用中文时间单位写成 30 分钟。"
+  }
+]

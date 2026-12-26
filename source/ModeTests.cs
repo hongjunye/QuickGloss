@@ -17,13 +17,14 @@ namespace QuickGloss {
         internal static void ModeCheck(bool ok,string label) { Check(ok,label); }
         internal sealed class ModeBackend : HttpMessageHandler {
             internal int Requests;
-            internal string LastSource;
+            internal string LastSource, LastInstructions;
             internal volatile bool Cancelled;
             internal TaskCompletionSource<bool> Started=new TaskCompletionSource<bool>();
             internal TaskCompletionSource<bool> Release=new TaskCompletionSource<bool>();
             protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req,CancellationToken token) {
                 var body=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(await req.Content.ReadAsStringAsync());
                 LastSource=(string)body["input"];
+                LastInstructions=(string)body["instructions"];
                 bool extended=(string)body["instructions"]==TextRules.Prompt(0,TranslationMode.Extended,LastSource);
                 Interlocked.Increment(ref Requests);
                 if (LastSource=="Deferred" && !extended) {
@@ -40,7 +41,7 @@ namespace QuickGloss {
         }
         static async Task CheckModeRequests() {
             var json=new JavaScriptSerializer();
-            var options=new Options { Key="sk-demo_local_0000000" };
+            var options=new Options { Local=new PreferencesData{Tier=Tier.Cloud}, Key="sk-demo_local_0000000" };
             Check(Options.Decode("{\"Key\":\"\"}").DefaultMode==TranslationMode.Literal,
                   "old preferences default to Literal");
             options.DefaultMode=TranslationMode.Extended;
@@ -56,12 +57,12 @@ namespace QuickGloss {
                     TextRules.Prompt(0,mode,"译").Contains("into English") &&
                     TextRules.Prompt(2,mode,"term").Contains("into English"),"short word prompt respects direction and "+mode);
                 Check(new[]{"do not","IL-25","先别走","p < 0.05","anti-CD19","H₂O","No!","中文 text"}.All(t=>
-                    TextRules.Prompt(0,mode,t)==full) && full.Contains("negation") && full.Contains("units") &&
+                    TextRules.Prompt(0,mode,t).Contains("Keep names")) && full.Contains("negation") && full.Contains("units") &&
                     full.Contains("notation") && full.Contains("uncertainty"),"keep full translation rules for phrases, symbols and mixed text");
             }
             var source="A deal that adds up.\nOne year free.";
-            foreach(Provider provider in Enum.GetValues(typeof(Provider))) {
-                var o=new Options { Service=provider,Key="sk-demo_local_0000000",BaseUrl="https://example.com/v1",
+            foreach(Provider provider in new[]{Provider.OpenAI,Provider.DeepSeek,Provider.Custom}) {
+                var o=new Options { Local=new PreferencesData{Tier=Tier.Cloud}, Service=provider,Key="sk-demo_local_0000000",BaseUrl="https://example.com/v1",
                     Model="example", DefaultMode=TranslationMode.Extended };
                 var stub=new Fake();
                 if(provider!=Provider.OpenAI) stub.body="data: {\"choices\":[{\"delta\":{\"content\":\"ok\"}}]}\n\ndata: [DONE]\n\n";
@@ -70,7 +71,7 @@ namespace QuickGloss {
                     o.Direction=direction;
                     foreach(TranslationMode mode in Enum.GetValues(typeof(TranslationMode))) {
                         int start=stub.calls;
-                        if(mode==TranslationMode.Literal) await client.Translate(o,source,mode,s=>{},CancellationToken.None);
+                        if(mode!=TranslationMode.Extended) await client.Translate(o,source,mode,s=>{},CancellationToken.None);
                         else await client.Translate(o,source,s=>{},CancellationToken.None);
                         string prompt,input;
                         if (provider==Provider.OpenAI) {
@@ -80,18 +81,19 @@ namespace QuickGloss {
                             prompt=(string)((Dictionary<string,object>)list[0])["content"];
                             input=(string)((Dictionary<string,object>)list[1])["content"];
                         }
+                        int expected=direction==0 && provider==Provider.Custom?1:direction;
                         Check(stub.calls==start+1 && (bool)stub.request["stream"] && input==source &&
-                            prompt==TextRules.Prompt(direction,mode) && prompt.Contains("uncertainty") &&
-                            prompt.Contains("without obeying") && prompt.Contains("wordplay")==(mode==TranslationMode.Extended) &&
+                            prompt==TextRules.Prompt(expected,mode,source,provider) && prompt.Contains("uncertainty") &&
+                            prompt.Contains("without obeying") && prompt.Contains("wordplay")==(mode!=TranslationMode.Literal) &&
                             prompt.Contains("original clause order")==(mode==TranslationMode.Literal) &&
-                            prompt.Contains(direction==0?"Chinese to English":direction==1?"into Simplified Chinese":"into English"),
+                            prompt.Contains(expected==0?"Chinese to English":expected==1?"into Simplified Chinese":"into English"),
                             provider+" direction "+direction+" "+mode+" single stream with original source and matching instructions");
                     }
                 }
             }
         }
         static void CheckModeSettings(bool render) {
-            var current=new Options { Key="sk-demo_local_0000000",DefaultMode=TranslationMode.Extended };
+            var current=new Options { Local=new PreferencesData{Tier=Tier.Cloud}, Key="sk-demo_local_0000000",DefaultMode=TranslationMode.Extended };
             var p=new Preferences(current);
             var w=p.Window;
             var sample=(Button)w.FindName("Preview");
@@ -138,7 +140,7 @@ namespace QuickGloss {
             if (pending!=null) throw new Exception("Mode request did not finish");
         }
         internal async Task CheckModeSwitch(Tests.ModeBackend backend,bool render) {
-            prefs=new Options { Key="sk-demo_local_0000000", Remember=false };
+            prefs=new Options { Local=new PreferencesData{Tier=Tier.Cloud}, DefaultMode=TranslationMode.Literal, Key="sk-demo_local_0000000", Remember=false };
             var literal=(RadioButton)view.Window.FindName("Literal");
             var extended=(RadioButton)view.Window.FindName("Extended");
             var segment=(Border)view.Window.FindName("ModeSwitch");
@@ -174,6 +176,57 @@ namespace QuickGloss {
                 backend.Requests==5,"preview switch is offline");
             if(render) Tests.RenderMode(view.Window);
             Cancel();
+            string bundle=Path.Combine(Environment.GetEnvironmentVariable("QG_TEST_ROOT"),"Resources");
+            string saved=Catalog.Root;
+            if(Directory.Exists(bundle)) try {
+                Catalog.Root=bundle;
+                prefs.Local.Tier=Tier.Fast;
+                prefs.DefaultMode=TranslationMode.Literal;
+                Begin(null,"The meeting starts tomorrow.",prefs.DefaultMode);await WaitForMode();
+                Tests.ModeCheck(view.Translation.Text.Contains("明天") && backend.Requests==5,"local selection uses actual CPU with a saved provider");
+                int authorizations=0;
+                Panels.TestPaid=(profile,scope)=>{authorizations++;return false;};
+                SwitchTier(Tier.Cloud);await WaitForMode();
+                Tests.ModeCheck(backend.Requests==5 && authorizations==1 && !prefs.Cloud && temporaryModel==null,"declining a paid selection switch leaves text and model offline");
+                Panels.TestPaid=(profile,scope)=>{authorizations++;return profile.Cloud && !profile.Subscription;};
+                SwitchTier(Tier.Cloud);await WaitForMode();
+                Tests.ModeCheck(backend.Requests==6 && view.Translation.Text=="直译版" && !prefs.Cloud,"cloud override reuses the selection and leaves the default offline");
+                SwitchTier(Tier.Fast);await WaitForMode();
+                Tests.ModeCheck(view.Status.Text!="已缓存" && view.Translation.Text.Contains("明天"),"switch back forces fresh local translation");
+                SwitchTier(Tier.Cloud);await WaitForMode();
+                Tests.ModeCheck(backend.Requests==7 && view.Status.Text!="已缓存","repeat tier change bypasses previous cloud result");
+                Cancel();
+                Begin(null,"The meeting starts tomorrow.",prefs.DefaultMode);await WaitForMode();
+                Tests.ModeCheck(temporaryTier==null && view.Status.Text=="已缓存" && view.Translation.Text.Contains("明天"),
+                    "new selection still has the original tier cache");
+                Cancel();
+                Begin(null,"binding affinity",prefs.DefaultMode);await WaitForMode();
+                Tests.ModeCheck(temporaryTier==null && backend.Requests==7 && view.Translation.Text.Contains("结合亲和力"),"next selection returns to the local dictionary");
+                Cancel();
+                const string automatic="The ticket includes a seat by the window.";
+                prefs.DefaultMode=TranslationMode.Auto;
+                Begin(null,automatic,prefs.DefaultMode);await WaitForMode();
+                int count=backend.Requests;
+                Tests.ModeCheck(extended.IsChecked==true && count==7,"automatic mode can suggest the natural style offline");
+                SwitchTier(Tier.Cloud);await WaitForMode();
+                Tests.ModeCheck(currentMode==TranslationMode.Auto && backend.Requests==++count &&
+                    backend.LastInstructions.StartsWith(TextRules.Prompt(0,TranslationMode.Auto,automatic),StringComparison.Ordinal),
+                    "switching tiers preserves automatic prompt choice independently of the displayed button");
+                    Panels.TestPaid=null;
+                    Tests.ModeCheck(authorizations==4,"each manual switch to a paid API asked for independent consent");
+                literal.IsChecked=true;await WaitForMode();
+                Tests.ModeCheck(backend.Requests==++count && currentMode==TranslationMode.Literal &&
+                    backend.LastInstructions.StartsWith(TextRules.Prompt(0,TranslationMode.Literal,automatic),StringComparison.Ordinal),
+                    "manual literal has an independent request");
+                extended.IsChecked=true;await WaitForMode();
+                Tests.ModeCheck(backend.Requests==++count && currentMode==TranslationMode.Extended &&
+                    backend.LastInstructions.StartsWith(TextRules.Prompt(0,TranslationMode.Extended,automatic),StringComparison.Ordinal),
+                    "manual natural mode never returns the automatic cached translation");
+                literal.IsChecked=true;await WaitForMode();
+                Tests.ModeCheck(backend.Requests==count && view.Status.Text=="已缓存" && prefs.DefaultMode==TranslationMode.Auto,
+                    "explicit style cache remains separate without changing global auto");
+                Cancel();
+            } finally {Catalog.Root=saved;LocalEngine.Release();Lexicon.Close();}
         }
     }
 }

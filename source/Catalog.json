@@ -1,0 +1,51 @@
+[
+  {
+    "Id": "hy3",
+    "Url": "https://modelscope.cn/models/Tencent-Hunyuan/Hy-MT3-1.8B-GGUF/resolve/master/Hy-MT3-1.8B-Q4_K_M.gguf",
+    "Name": "Hy-MT3-1.8B Q4_K_M",
+    "Bytes": 1348432160,
+    "Hash": "bae6e591103654ff43ef0de7d1492f6e6df1f955505f6bb2cc52e86fc399a942",
+    "License": "Apache-2.0",
+    "Mirrors": [
+      "https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/02969629feae5b30a9c084179517a5de188f8862/Hy-MT3-1.8B-Q4_K_M.gguf"
+    ]
+  },
+  {
+    "Id": "cpu",
+    "Url": "https://github.com/ggml-org/llama.cpp/releases/download/b13638/llama-b13638-bin-win-cpu-x64.zip",
+    "Name": "llama.cpp b13638",
+    "Bytes": 27764963,
+    "Hash": "a95433848762a7c73f20f34df741c4b537e4b4b64b7807c09fd927f0ff731079",
+    "License": "MIT"
+  },
+  {
+    "Id": "extra",
+    "Url": "https://github.com/skywind3000/ECDICT/releases/download/1.0.28/ecdict-sqlite-28.zip",
+    "Name": "ECDICT 扩展版",
+    "Bytes": 216765132,
+    "Hash": "EA01F76A3B3351021CE47077E89234465CC9441C8793054495320D06C0C3F3F6",
+    "License": "MIT",
+    "DatabaseHash": "2b5b40c2bdba04da0a51c8672e090f166987d5d895f32eb3fbfc5a516455fc75",
+    "DatabaseBytes": 851288064,
+    "Mirrors": [
+      "https://downloads.sourceforge.net/project/ecdict.mirror/1.0.28/ecdict-sqlite-28.zip"
+    ]
+  },
+  {
+    "Id": "babel",
+    "Name": "BabelDOC 0.8.2",
+    "License": "AGPL-3.0 等",
+    "Hash": "629204ca6cbc8ea6ce00316244c6b32ed578fba67ed0df7daf69d154bd132082",
+    "Bytes": 406785353,
+    "Url": "https://github.com/funstory-ai/BabelDOC"
+  },
+  {
+    "Id": "bridge",
+    "Name": "PDF 适配器源码",
+    "License": "AGPL-3.0-only",
+    "Url": "https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-bridge.zip",
+    "Bytes": 260588,
+    "Hash": "98302e48ce294fdda7f6edb5061d503d94ce914ccc5a59c9e5c7002d8989ef9c",
+    "ScriptHash": "4b8285754740b65e99d17ef3ba6083f8ac22ee9040cdd645c0b25864c78f7ffc"
+  }
+]

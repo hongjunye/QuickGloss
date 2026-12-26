@@ -9,7 +9,11 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 
 namespace QuickGloss {
-    // Test-only snapshots. All text, translations and PDF artwork are local fixtures.
+    internal sealed partial class DocumentReader {
+        internal void RefreshSnapshot() {Update();}
+    }
+
+    // Test-only UI snapshots. Synthetic credentials and local replay data only.
     internal static partial class Tests {
         static int Gallery(string directory) {
             readerImages=Directory.CreateDirectory(directory).FullName;
@@ -20,7 +24,32 @@ namespace QuickGloss {
             app.Dispatcher.BeginInvoke(new Action(async delegate {
                 var backend=new SampleApi();
                 string storage=Path.Combine(Path.GetTempPath(),"QuickGloss-gallery-"+Guid.NewGuid().ToString("N"));
-                var reader=new DocumentReader(new TranslationClient(backend),DemoOptions(),false,delegate {},new FavoriteStore(storage));
+                var paper=Environment.GetEnvironmentVariable("QG_PAPER_GALLERY");
+                PlanService sample=null;
+                var options=DemoOptions();
+                if(!String.IsNullOrEmpty(paper)) {
+                    QuietTests.Verify();
+                    Catalog.Data=Path.GetFullPath(paper);
+                    Catalog.Root=Path.Combine(Environment.GetEnvironmentVariable("QG_TEST_ROOT"),"Resources");
+                    bool plan=Environment.GetEnvironmentVariable("QG_GALLERY_VARIANT")=="astra";
+                    string sampleId="";
+                    if(plan) {
+                        var test=new PlanService {Mode="gallery"};
+                        sample=test;
+                        PlanAccess.TestClient=new System.Net.Http.HttpClient(test);
+                        PlanAccess.TestBrowser=test.Browse;
+                        using(var limit=new CancellationTokenSource(18000)) {
+                            var session=Task.Run(()=>PlanAccess.SignIn("",false,limit.Token)).GetAwaiter().GetResult();
+                            test.Browser.GetAwaiter().GetResult();
+                            sampleId=session.Id;
+                        }
+                    }
+                    options=new Options {Local=new PreferencesData{Tier=Tier.Cloud},Direction=1,
+                        Service=plan?Provider.ChatGPT:Provider.OpenAI,Model=plan?"gpt-6.3-astra":"gpt-6-luna",
+                        FastTier=plan?"":"fast",PlanId=sampleId,Key=plan?"":DemoOptions().Key,Remember=false};
+                }
+                var api=new TranslationClient(backend);
+                var reader=new DocumentReader(api,options,false,delegate {},new FavoriteStore(storage));
                 try {
                     var popup=new ResultView();
                     popup.SetSource(TextRules.Sample);
@@ -31,14 +60,18 @@ namespace QuickGloss {
                     }
                     var normal=new Preferences(new Options());
                     Render(normal.Window,"08-settings",462,2);
-                    var custom=new Preferences(new Options{Service=Provider.Custom,BaseUrl="https://api.example.com/v1",
+                    var custom=new Preferences(new Options { Local=new PreferencesData{Tier=Tier.Cloud}, Service=Provider.Custom,BaseUrl="https://api.example.com/v1",
                         Model="example/chat",DefaultMode=TranslationMode.Extended,Direction=1});
                     Render(custom.Window,"09-custom",462,2);
-                    await ReaderGallery(reader);
-                    Check(backend.Sent.Count==0,"no requests while capturing the gallery");
+                    if(String.IsNullOrEmpty(paper)) await ReaderGallery(reader);
+                    else {
+                        await PaperGallery(reader,options,Catalog.Data);
+                        if(sample!=null) GallerySettings(options,sample);
+                    }
+                    Check(backend.Sent.Count==0,"no provider requests while capturing the gallery");
                     exit=0;
                 } catch(Exception ex) { Console.Error.WriteLine(ex); }
-                finally {reader.Window.Close(); if(Directory.Exists(storage)) Directory.Delete(storage,true); app.Shutdown();}
+                finally {reader.Window.Close(); LocalEngine.Release(); Lexicon.Close(); if(Directory.Exists(storage)) Directory.Delete(storage,true); app.Shutdown();}
             }));
             app.Run();
             return exit;
@@ -50,6 +83,177 @@ namespace QuickGloss {
             for(int pass=0;pass<5;pass++) {
                 root.Measure(size); root.Arrange(new Rect(size)); root.UpdateLayout();
                 await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            }
+        }
+
+        // Read only the two pinned, CC BY 4.0 inputs identified by ReadingPapers.json.
+        // Replay the isolated translation samples through an in-process HTTP stub.
+        static async Task PaperGallery(DocumentReader reader,Options settings,string folder) {
+            var stop=CancellationToken.None;
+            var w=reader.Window;
+            var url=new Uri("https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1004841");
+            string html=Path.Combine(folder,"original.html");
+            string paper=Path.Combine(folder,"journal.pmed.1004841.pdf");
+            Check(BabelRuntime.Digest(html)=="adf89a0d230dd64d93992a179a1932bf358fc06bbae6b98a566e1156858e4ff9" &&
+                  BabelRuntime.Digest(paper)=="5f53ee079d18cbf5507c5e0ae5ac48e6f74b3a9f2b1742331ae2804892797138",
+                  "PLOS Medicine HTML and PDF match the public source snapshot");
+            var profile=settings.Resolve(Scene.Reading);
+            Check(profile.Ready && !profile.Remember && (profile.Subscription ?
+                PlanAccess.TestClient!=null && PlanAccess.TestRoot!=null : profile.Key==DemoOptions().Key),
+                "only isolated sample accounts in reading gallery");
+            profile.Document="journal.pmed.1004841";
+
+            var documents=new DocumentWindow(new TranslationClient(new SampleApi()),()=>new Options(),delegate {});
+            documents.Add(new[]{paper});
+            ((TextBox)documents.Window.FindName("Destination")).Text=@"D:\阅读资料\译文";
+            Render(documents.Window,"paper-queue",618,2);
+            var address=(TextBox)w.FindName("Url");
+            address.Text=url.AbsoluteUri;
+            ClickReader(w,"Browser");
+            ReaderLayout(w,"07-browser-import",1040,490,2);
+            ClickReader(w,"DismissAccess");
+            var article=WebSource.Parse(File.ReadAllText(html),url,stop,null);
+            reader.Load(t=>Task.FromResult(article),0);
+            await WaitFor(()=>reader.DoneLoading);
+            await ArrangeReader(w,1240,780);
+            ReaderLayout(w,"06-article",1240,780,2);
+            var paragraphs=await article.Page(0,stop);
+            SampleRows(paragraphs,profile,folder,"web",6);
+            if(paragraphs[3].Done) {
+                var row=paragraphs[3];
+                const string a="systemic lupus erythematosus",b="系统性红斑狼疮";
+                int left=row.Source.IndexOf(a,StringComparison.OrdinalIgnoreCase);
+                int right=row.Output.IndexOf(b,StringComparison.Ordinal);
+                if(left>=0 && right>=0) {
+                    row.Marks=new System.Collections.Generic.List<TextMark>{new TextMark{
+                        Left=left,LeftLength=a.Length,Right=right,RightLength=b.Length}};
+                    row.NotifyMarks();
+                }
+            }
+            reader.RefreshSnapshot();
+            ClickReader(w,"WebView");
+            await ArrangeReader(w,1260,790);
+            DragSplit((Thumb)w.FindName("Divider"),100);
+            await ArrangeReader(w,1260,790);
+            ReaderLayout(w,"01-bilingual",1260,790,2);
+            ClickReader(w,"Chapters");
+            await ArrangeReader(w,1260,790);
+            ReaderLayout(w,"chapters",1260,790,2);
+            ClickReader(w,"FiguresTab");
+            await ArrangeReader(w,1260,790);
+            ReaderLayout(w,"figures-list",1260,790,2);
+            ClickReader(w,"Chapters");
+            ClickReader(w,"Export");
+            await ArrangeReader(w,1260,790);
+            ReaderLayout(w,"10-export",1260,790,2);
+            ClickReader(w,"CloseExport");
+            ClickReader(w,"Bookmark");
+            await ArrangeReader(w,1260,790);
+            ((TextBox)w.FindName("SavedTitle")).Text="系统性红斑狼疮中的干扰素检测";
+            ((TextBox)w.FindName("SavedFolder")).Text="免疫学";
+            ((TextBox)w.FindName("SavedTags")).Text="SLE，干扰素，PLOS Medicine";
+            await ArrangeReader(w,1260,790);
+            ReaderLayout(w,"edit-favorite",1260,790,2);
+            ClickReader(w,"SaveFavorite");
+            await ArrangeReader(w,1260,790);
+            ClickReader(w,"Library");
+            await ArrangeReader(w,1260,790);
+            ReaderLayout(w,"favorites",1260,790,2);
+            ClickReader(w,"SwitchShelf");
+            await ArrangeReader(w,1260,790);
+            ReaderLayout(w,"recent",1260,790,2);
+            foreach(int n in new[]{10,2}) {
+                var pdf=PdfSource.Open(paper,stop);
+                reader.Load(t=>Task.FromResult(pdf),n);
+                await WaitFor(()=>reader.DoneLoading && reader.sheets.ContainsKey(n) && reader.sheets[n].Paper.Source!=null && reader.sheets[n].Lines!=null);
+                var sheet=reader.sheets[n];
+                SampleRows(sheet.Lines,profile,folder,"pdf"+n,n==10?4:8);
+                reader.RefreshSnapshot();
+                await ArrangeReader(w,1260,850);
+                if(n==2 && sheet.Lines[1].Done) {
+                    sheet.SelectSample("inflammation");
+                    var snippet=sheet.Lines[2];
+                    var card=new ResultView();
+                    card.SetSource(snippet.Source.TrimStart('•',' '));
+                    card.DisplayTools(profile);
+                    card.SetText("QuickGloss",snippet.Output.TrimStart('•',' '),true,false);
+                    Render(card.Window,"paper-sentence",380,2);
+                }
+                ReaderLayout(w,"original-"+n,1260,850,2);
+                ClickReader(w,"View");
+                reader.ResetSplit();
+                await ArrangeReader(w,1260,850);
+                ReaderLayout(w,"paragraphs-"+n,1260,850,2);
+                ClickReader(w,"View");
+                if(n==2) {
+                    // Same local image path as the reader's table inspector.
+                    var page=await pdf.Page(6,stop);
+                    var image=await Task.Run(()=>pdf.Pdf.PageImage(6,stop,true));
+                    var part=page.FirstOrDefault(r=>r.HasTable && !r.Figure.Crop.IsEmpty);
+                    if(part!=null) image=PdfSource.CropFigure(image,part.Figure)??image;
+                    var prior=Application.Current.Windows.OfType<Window>().ToArray();
+                    var table=new TableDesk(new TranslationClient(new SampleApi()),profile,null,false);
+                    Window tableWindow=Application.Current.Windows.OfType<Window>().Except(prior).Single();
+                    table.ImageReady(image);
+                    await ArrangeReader(tableWindow,1050,785);
+                    ReaderLayout(tableWindow,"table",1050,785,2);
+                    tableWindow.Close();
+                }
+            }
+        }
+
+        static void GallerySettings(Options plan,PlanService service) {
+            QuietTests.Verify();
+            Environment.SetEnvironmentVariable("QG_SCENE_RENDER",readerImages);
+            var api=new TranslationClient(service);
+            var open=ApiProfile.New(Provider.OpenAI);
+            open.Model="gpt-6-luna";open.FastTier="fast";open.Key="sk-test_local_00000000";
+            plan.Others.Add(open);
+            plan=plan.WithDefault(Scene.Printing,SceneChoice.From(open,Tier.Cloud));
+            var pref=new Preferences(plan,api);
+            var w=pref.Window;
+            w.MaxHeight=850;w.Show();
+            CycleScene(w,()=>((ComboBox)w.FindName("Model")).Items.Count==1);
+            DrawScene(w,"paper-plan");
+            pref.ShowAdvanced(p=>{
+                p.MaxHeight=875;
+                DrawScene(p,"paper-scenes");
+                p.Close();
+            });
+            // Actual preflight counters for the pinned 16-page publisher PDF.
+            var estimate=new PdfEstimate();
+            estimate.Add(16,0,67628,0,306,1);
+            var custom=plan.Select(new ApiProfile {Service=Provider.Custom,BaseUrl="https://example.invalid/v1",Model="example-model"});
+            foreach(var o in new[]{plan,plan.Resolve(Scene.Printing),custom}) {
+                bool approved=Panels.ConfirmPdf(w,o,estimate,p=>{
+                    if(o.Service==Provider.Custom) {
+                        ((TextBox)p.FindName("InputRate")).Text="0.8";
+                        ((TextBox)p.FindName("OutputRate")).Text="2.4";
+                    }
+                    DrawScene(p,o.Subscription?"paper-allowance":o.Service==Provider.OpenAI?"paper-cost":"paper-custom");
+                    p.Close();
+                });
+                Check(!approved,"gallery estimate only, no document submission");
+            }
+            Panels.OnLimit(w,plan,Scene.Reading,"本次对照阅读",p=>{DrawScene(p,"paper-limit");p.Close();});
+            Check(service.Calls==0,"synthetic account did not run translations");
+            w.Close();
+        }
+
+        // Replay only the original responses to the same passages. The renderer
+        // cannot contact a provider, read the user's account or submit the paper.
+        static void SampleRows(System.Collections.Generic.List<Passage> rows,Options options,string folder,string key,int limit) {
+            var json=new System.Web.Script.Serialization.JavaScriptSerializer();
+            var batch=rows.Take(limit).Select((r,i)=>new {index=i,source=r.Source,heading=r.Heading,translate=r.InArticle}).ToArray();
+            File.WriteAllText(Path.Combine(readerImages,key+"-passages.json"),json.Serialize(batch));
+            if(Environment.GetEnvironmentVariable("QG_GALLERY_LAYOUT")=="1") return;
+            foreach(var row in batch.Where(r=>r.translate)) {
+                string path=Path.Combine(folder,options.Model,key+"-"+row.index+".json");
+                var item=json.Deserialize<System.Collections.Generic.Dictionary<string,object>>(File.ReadAllText(path));
+                if((string)item["source"]!=row.source || (string)item["model"]!=options.Model ||
+                    String.IsNullOrWhiteSpace(item["translation"] as string)) throw new InvalidDataException("Sample does not match the original");
+                rows[row.index].Set((string)item["translation"],true);
+                rows[row.index].TranslatedBy=options.Engine;
             }
         }
 
@@ -118,10 +322,13 @@ namespace QuickGloss {
             reader.SetOptions(DemoOptions(),false);
             sheet.SelectSample("distant");
             ReaderLayout(w,"04-pdf-original",1120,785,2);
+            sheet.SelectSample("ridge");
+            await ArrangeReader(w,1000,682);
+            ReaderLayout(w,"11-figure-legend",1000,682,2);
             ClickReader(w,"View");
             reader.ResetSplit();
-            await ArrangeReader(w,1120,542);
-            ReaderLayout(w,"05-pdf-paragraphs",1120,542,2);
+            await ArrangeReader(w,1120,850);
+            ReaderLayout(w,"05-pdf-paragraphs",1120,850,2);
         }
 
         // The page is built by the same small PDF writer as the reader tests.

@@ -1,0 +1,104 @@
+{
+  "cases": "f4449fb9a7f592c13684c160db9f379080934598eed80a5181e9f0dc4846c3ac",
+  "development_utc": "2026-12-24T13:52:42.797767+00:00",
+  "validation_utc": "2026-12-24T14:00:07.454831+00:00",
+  "before": "817f3120cdd7af909ba221dbcc2dfa901fe99d013f971f377cdeb71b812c9c46",
+  "first": "6f41acb6d03fbd65791d86bbdea231878e1f374e83f338d6e287ff33a627280e",
+  "source": {
+    "DocumentBatch.cs": "3df30e0ce3657abcb343d2cdaf955fb55233c16268acaa749390a97c88074008",
+    "FormulaTrials.cs": "0c78813abc209e946db794df2c52a9d015da7174555a618f9b4d8176b3c878c1",
+    "TranslationAudit.cs": "7063dba863303345f9aad2ffda2bb09e7d28d5307f422dddc0dabf098765f1e3",
+    "HyTranslation.cs": "6db662ddaefe677b14b2314e6f8d3b73f428d41127d30adc7014c391ea68e353",
+    "ReadingLanguage.cs": "1ccef0bbcf3b5c7bdf80a20e91d6741323c4dd31a3552bdd6c7686dfb56733ea",
+    "FormulaCases.tsv": "f4449fb9a7f592c13684c160db9f379080934598eed80a5181e9f0dc4846c3ac",
+    "FormulaMore.tsv": "5bba4e089f35102dc2dbebb3e6c61f1c98105e6384d426668b4c5763d9b41fb8",
+    "FormulaImages.tsv": "6ce0d633c3a3bb45c9e3fb528a5488274b608b322b263e908c83a6ff0c3bd9c5"
+  },
+  "runs": {
+    "before": {
+      "name": "inline80/plain60/actual.jsonl",
+      "sha256": "e6c08580ff3a52b73a0f28ac9fec1d53f45c5017c55f4985d378524714ae6a00"
+    },
+    "first": {
+      "name": "inline80/paired60/actual.jsonl",
+      "sha256": "35c6f7f407375b6cfaac5d1747bc78f2e9960ac0218ae651f0f250f8ffd68b04"
+    },
+    "previous": {
+      "name": "formula-82/formula.jsonl",
+      "sha256": "5e081e682b17e6b37eb32970226687479ad41b30de94082be71bd248b8c647d9"
+    },
+    "intermediate": {
+      "name": "formula-84/formula.jsonl",
+      "sha256": "d5b160523d3f59c9cf342075dc75b9a73d31fc2960fd0faaa63053df656d0fe4"
+    },
+    "replay": {
+      "name": "formula-101/formula.jsonl",
+      "sha256": "23b62e64f0d00c3f9873d5167fb68ea25ffe9af2782744e300d127fa932e8463"
+    },
+    "suffix-initial": {
+      "name": "links-names-86b/followup.jsonl",
+      "sha256": "f04931854955dfa7b07698e0359775581967699f7f688a274b1905d570cb3415"
+    },
+    "suffix-split": {
+      "name": "links-ext-86/followup.jsonl",
+      "sha256": "f2533d5f4e79bb40812794217095ee53e1d94c26ab7a60c643f10ccbd8ece865"
+    },
+    "suffix-pilot": {
+      "name": "links-cue-86/followup.jsonl",
+      "sha256": "00405a295dfe9aeff82c3a7d1a3695a1da06f935d2cbfb21cabf2d2da35f244c"
+    },
+    "followup-initial": {
+      "name": "links-before-84/followup.jsonl",
+      "sha256": "ac97fc84a012448d25382876093f63176c3d064eb2e53d30183f780418f7a67e"
+    },
+    "followup-split": {
+      "name": "links-pilot-84/followup.jsonl",
+      "sha256": "b5c957f37f84f7c9ef684332a062b04687ed425926872e3cb3871eba85418f3d"
+    },
+    "followup-pilot": {
+      "name": "links-context-84/followup.jsonl",
+      "sha256": "e13f9327b89c8003823b6ca4f3e2a7294612599e67322f093259db76b07135cf"
+    },
+    "followup-intermediate": {
+      "name": "formula-84/followup.jsonl",
+      "sha256": "fae2f5e95619c268e75b695df60313d09f185c42d9f9f10d1981d36b7503be0e"
+    },
+    "followup-current": {
+      "name": "formula-101/followup.jsonl",
+      "sha256": "562184ffe7f4c1a97e5fc558507eba48baf35711e59f6960838b38f7f625fbff"
+    }
+  },
+  "followup": {
+    "cases": "5bba4e089f35102dc2dbebb3e6c61f1c98105e6384d426668b4c5763d9b41fb8",
+    "utc": "2026-12-24T14:31:42.166000+00:00",
+    "baseline": {
+      "DocumentBatch.cs": "ee509928ebf8befcbd321079c3f7872fba6e17a2e78617da3465db9ab75aeec6",
+      "ReadingLanguage.cs": "464775735f57692936ce37cde129957afe1231b60cc7dc75763169ef6c4bc998",
+      "HyTranslation.cs": "6db662ddaefe677b14b2314e6f8d3b73f428d41127d30adc7014c391ea68e353",
+      "TranslationAudit.cs": "7063dba863303345f9aad2ffda2bb09e7d28d5307f422dddc0dabf098765f1e3"
+    }
+  },
+  "suffix": {
+    "created": "2026-12-24T14:47:47.285505+00:00",
+    "cases": "51bd62d1e73c8dcac0a79df5f1f9cdd68f9016d3f6628a20a1057fdf77b0265f",
+    "base": "c3651c1db4b014f70ce14e8e62d313740c68132369c7f49ae90b9c9adbfcf28e"
+  },
+  "intermediate_source": {
+    "DocumentBatch.cs": "c3651c1db4b014f70ce14e8e62d313740c68132369c7f49ae90b9c9adbfcf28e",
+    "FormulaTrials.cs": "1779c045aa940769868695ad779d4f7849f29b4df573652a516cdcde938d50f8",
+    "TranslationAudit.cs": "7063dba863303345f9aad2ffda2bb09e7d28d5307f422dddc0dabf098765f1e3",
+    "HyTranslation.cs": "6db662ddaefe677b14b2314e6f8d3b73f428d41127d30adc7014c391ea68e353",
+    "ReadingLanguage.cs": "155b2e72a59ee2a6752d441d01145a3e140861ec014442c39cd6ef9134d5895e",
+    "FormulaCases.tsv": "f4449fb9a7f592c13684c160db9f379080934598eed80a5181e9f0dc4846c3ac",
+    "FormulaMore.tsv": "5bba4e089f35102dc2dbebb3e6c61f1c98105e6384d426668b4c5763d9b41fb8"
+  },
+  "previous_source": {
+    "DocumentBatch.cs": "ee509928ebf8befcbd321079c3f7872fba6e17a2e78617da3465db9ab75aeec6",
+    "FormulaTrials.cs": "7226572c16107bfdf44261b125e6b709caaa20aa560db07bd1f96e5d0b1b3977",
+    "TranslationAudit.cs": "7063dba863303345f9aad2ffda2bb09e7d28d5307f422dddc0dabf098765f1e3",
+    "HyTranslation.cs": "6db662ddaefe677b14b2314e6f8d3b73f428d41127d30adc7014c391ea68e353",
+    "ReadingLanguage.cs": "464775735f57692936ce37cde129957afe1231b60cc7dc75763169ef6c4bc998",
+    "FormulaCases.tsv": "f4449fb9a7f592c13684c160db9f379080934598eed80a5181e9f0dc4846c3ac"
+  },
+  "reviews": "76084b06e5c987fdd831798f6d5ddf7c6cc608a1571af7b8e3058035abe443fa"
+}

@@ -1,0 +1,49 @@
+id	set	control	source	required
+D01	development	notation	q8	=
+D02	development	notation	p₀	=
+D03	development	notation	Z_14	=
+D04	development	notation	FR-ES	=
+D05	development	notation	<b2>B₁</b2> {v12} <b4>k-3</b4>	=
+D06	development	notation	, M	=
+D07	development	title	Step 7: Stay Consistent	7.*(?:一致|连贯)
+D08	development	title	Minor revision	小修|小幅|轻微|少量|小的|细微|小修改|略作|小改|略微|小范围|小幅度
+D09	development	title	Estimated burden	负担|负荷
+D10	development	title	Part 3. Variable Selection	3.*(?:变量|变数)
+D11	development	pair	They evaluated the French-English translation system on five domains.	法(?:文|语)?(?:到|至|译为?|向|和|与|[-—/])?英
+D12	development	pair	A new Chinese-Spanish parallel corpus was published.	(?:中|汉)(?:文|语)?(?:到|至|译为?|向|和|与|[-—/])?西
+D13	development	pair	The German-Italian dataset contains three sections.	德(?:文|语)?(?:到|至|译为?|向|和|与|[-—/])?意
+D14	development	statistics	The sample mean was 16.2, and the median was 13.4.	(?:均值|平均|均数).*16\.2.*中(?:位|值).*13\.4
+D15	development	control	A ferry crosses the English-French maritime border.	边界|边境|界线|分界|边疆
+D16	development	control	The median is not an arithmetic mean.	中(?:位|值).*(?:不|非).*(?:平均|均值|均数)
+V01	validation	notation	β₄	=
+V02	validation	notation	z⁹	=
+V03	validation	notation	P3′	=
+V04	validation	notation	IT-DE	=
+V05	validation	notation	<b8>V-13</b8> {v4} a₁₂	=
+V06	validation	notation	N(	=
+V07	validation	title	Checkpoint 9: Share Results	9.*(?:结果|成果)
+V08	validation	title	Observed preference	偏好|偏爱|倾向|喜好|偏向|选择|优先
+V09	validation	title	Cluster stability	稳定
+V10	validation	title	(B) Total RNA levels, IL-	(?i)RNA.*IL
+V11	validation	pair	The Italian-French dictionary includes regional words.	意(?:大利)?(?:文|语)?(?:到|至|译为?|向|和|与|[-—/])?法
+V12	validation	pair	We annotated a Korean-English corpus for research.	韩(?:文|语)?(?:到|至|译为?|向|和|与|[-—/])?英
+V13	validation	pair	The team released a Japanese-German translation model.	日(?:本)?(?:文|语)?(?:到|至|译为?|向|和|与|[-—/])?德
+V14	validation	statistics	The median follow-up was 9 months, and the mean was 12 months.	中(?:位|值).*9.*(?:均值|平均|均数).*12
+V15	validation	control	The German-French research team traveled by train.	火车|列车|铁路
+V16	validation	control	Report the median and the mean separately.	中(?:位|值).*(?:平均|均值|均数)
+D17	development	heading	ADJUSTABLE SUPPORT FOR A ROTATING SHAFT	轴
+D18	development	heading	SPRING CLAMP FOR DETACHABLE TUBES	弹簧夹|弹簧卡|弹性夹
+D19	development	heading	METHOD FOR AUTOMATIC DETECTION OF RNA	(?i)RNA
+D20	development	heading	HOUSINGAND SUPPORT ASSEMBLY	外壳|壳体|机壳|罩壳|套管|套筒
+D21	development	heading	CLINICAL SIGNIFICANCE OF BRCA1 EXPRESSION	BRCA1
+D22	development	mechanics	A spring clip engages the inner housing.	弹簧夹|弹簧卡|弹性夹
+D23	development	mechanics	This spring clip was recorded at the music festival.	春天|春季|春日|春晚|春|视频|短片|片段
+D24	development	mechanics	A torsion spring is mounted on the shaft.	扭簧|扭转弹簧|扭力弹簧
+V17	validation	heading	REMOVABLE LATCH FOR A STORAGE BOX	存储|储物|存放|储存|收纳|贮存|箱|盒
+V18	validation	heading	MOUNTING BRACKET WITH LEAF SPRINGS	板簧|片簧|钢板弹簧|片弹簧|片状弹簧|簧片
+V19	validation	heading	DETECTION OF HIV AND INFLUENZA	(?i)HIV
+V20	validation	heading	CONTAINERAND LID FOR TRANSPORT	容器|集装箱|箱子
+V21	validation	heading	CHANGES IN EGFR SIGNALING AFTER TREATMENT	EGFR
+V22	validation	mechanics	The spring washer prevents the nut from loosening.	弹簧垫|弹性垫
+V23	validation	mechanics	We watched a spring clip on the video channel.	春|视频|短片|片段
+V24	validation	mechanics	Two compression springs return the piston to its original position.	压缩弹簧|压簧

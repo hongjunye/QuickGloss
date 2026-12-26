@@ -1,0 +1,33 @@
+id	split	category	source	criterion
+S01	subjects	time	这组受试者共随访944人年，期间没有发生严重不良事件。	随访944人年，未发生的是严重不良事件
+S02	subjects	time	在260人日的观察期内，研究者未报告任何事件。	260人日和研究者未报告事件
+S03	subjects	time	研究队列共贡献38,000人月的观察时间。	队列而非排队，38000人月
+S04	subjects	time	累计随访136人周，未记录新的事件，但有两人失访。	136人周，无新事件但失访两人
+S05	subjects	time	随访了946人年后，对照组没有报告不良事件。	946人年和对照组未报告不良事件
+S06	subjects	time	队列中有42名居民，总随访时间为113人年。	队列人数42，随访量113人年
+S07	subjects	time	随访时间共计65人日，并未发现严重事件。	65人日，未发现严重事件
+S08	subjects	time	整项研究观察了573人月的暴露时间，无新增事件。	573人月暴露，未发生新的事件
+S09	subjects	time	第一组累计随访740人年，期间共报告8例严重事件。	肯定报告8例，740人年
+S10	subjects	time	队列中没有人退出，随访量总计254人周。	无人退出，254人周
+S11	subjects	time	随访时间还不到60人月，不良事件仍有可能发生。	不足60人月，不能排除发生可能
+S12	subjects	time	团队没有报告随访时间，但记录了5例事件。	否定随访报告，肯定5例事件
+S13	subjects	interval	The 95% CI included 1, although the point estimate was below 1.	包含界值1，点估计低于1，均不是人数
+S14	subjects	interval	The credible interval excluded 0 but still included 0.02.	可信区间排除0而含0.02
+S15	subjects	interval	The 90% confidence interval included 0.	90%置信区间包含0
+S16	subjects	interval	After adjustment, the CI excluded 1.	调整后区间不含1
+S17	subjects	interval	The prediction interval contained 1, whereas the 95% CI did not.	预测区间含1，95%置信区间不含1
+S18	subjects	interval	The confidence interval included 1.02 and excluded 1.	包含1.02并排除1，不得拆分小数
+S19	subjects	interval	The interval excluded 1 patient who arrived late.	排除一位迟到患者，保留人数
+S20	subjects	interval	The target range includes 1 month of observation.	目标范围包含一个月的观察
+S21	subjects	interval	The estimate changed by 1 percentage point between visits.	变化幅度为一个百分点
+S22	subjects	interval	Only 1 individual remained after the final visit.	访视后剩余人数为一人
+S23	subjects	interval	The confidence intervals included 1 in both subgroups.	两亚组的置信区间均包含界值1
+S24	subjects	interval	The 95% confidence interval was 0.8 to 1.3 and included the null value of 1.	两端界值和无效值1均保留
+S25	subjects	method	采用Cox回归模型估计危险比（HR）。	Cox回归模型用于估计HR
+S26	subjects	method	未经调整的Cox回归显示风险比为1.08。	未经调整，Cox回归和HR为1.08
+S27	subjects	method	用Cox比例风险模型估计的风险比为0.93。	比例风险模型和HR为0.93
+S28	subjects	method	使用Cox回归分析了首次住院时间。	Cox回归和首次住院时间
+S29	subjects	method	Most drivers stayed well away from the median on the highway.	高速公路驾驶者远离中央隔离带
+S30	subjects	method	Two cars were parked beside the median strip between the lanes.	两辆车停在车道间的隔离带旁
+S31	subjects	method	The median travel time for buses on this road was 17 minutes.	公交行程中位时间17分钟
+S32	subjects	method	The median age of the 23 drivers was 46 years.	23名驾驶者的中位年龄为46岁

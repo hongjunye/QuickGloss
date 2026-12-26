@@ -1,0 +1,7 @@
+stage	file	batch	sha256
+base	relations-base-20261224-014727.jsonl	statistics-51	02ac3187a7c64b3799ebec707f7dff2e89fbe8aa900961f3b1181b02f73138bc
+dev	relations-dev-20261224-014957.jsonl	stats-s1	412aaaeea2f57cfc71af64647ae9864726312d5b4cdb0e9bbc182d1c70b1ae49
+dev	relations-dev-20261224-015122.jsonl	stats-s2	e8c8ca3a1a4f5fcfad5dd396750349c442eb9481b5fab3507fdaee0da8b4ee08
+dev	relations-dev-20261224-015708.jsonl	stats-s3	35f8def669d1ab7a9c680be56f5b9941e8e946ad9aa03fec2019a637c14ad2a0
+dev	relations-dev-20261224-020708.jsonl	stats-s4	d754820015ebcb7f419bbe29da0ed56937849b7c1f7499254f0b15306ec8099e
+final	relations-final-20261224-020841.jsonl	stats-locked-52	617dbd142bd41d18f9c843be95c02a004630a6a227225727f2e2602452b1dd2b

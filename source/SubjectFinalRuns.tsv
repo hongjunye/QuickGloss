@@ -1,0 +1,5 @@
+name	file	batch	sha256
+post-subjects	relations-check-20261224-035803.jsonl	subject-58b	e6b2d606845dfd4411c2edaee4ae8bd07063984ae1a9e4bff0805ee69beb50f8
+post-fields	relations-check-20261224-035656.jsonl	context-58b	0248f5b60f86eac412367fa1e0ed3fdabe0586961bfefd5b47838f53ff867ed2
+post-transfer	relations-check-20261224-035910.jsonl	relation-final-58	42927462042d87c8f68d40fe025e0f67ebab68af66e0ec25f2d07801f715614f
+post-repeat	relations-retest-20261224-040050.jsonl	relation-final-58	ea87936ca616a429aba78b4a1c84db175cb392512d3d2dd7cde58ba4249ffe8c

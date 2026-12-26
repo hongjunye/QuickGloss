@@ -17,6 +17,13 @@ namespace QuickGloss {
         bool IsWeb { get { return book!=null && book.Pdf==null; } }
         Border zoom;
         Image zoomed;
+        System.Windows.Media.Imaging.BitmapSource zoomPage,zoomCrop;
+        void FitFigure(System.Windows.Media.Imaging.BitmapSource picture) {
+            zoomed.Source=picture;
+            double ratio=(double)picture.PixelWidth/picture.PixelHeight;
+            zoomed.Width=Math.Max(100,Math.Min(zoomScroll.ActualWidth-4,(zoomScroll.ActualHeight-4)*ratio));
+            zoomScroll.ScrollToHome();
+        }
         ScrollViewer zoomScroll;
         void InitArticleView() {
             zoom=Find<Border>("Zoom");
@@ -55,6 +62,12 @@ namespace QuickGloss {
             };
             Btn("ZoomIn").Click+=delegate { Scale(1.3); };
             Btn("ZoomOut").Click+=delegate { Scale(1/1.3); };
+            Btn("ZoomPage").Click+=delegate {
+                if(zoomPage==null || zoomCrop==null) return;
+                bool original=zoomed.Source!=zoomPage;
+                FitFigure(original?zoomPage:zoomCrop);
+                Btn("ZoomPage").Content=original?(string)Btn("ZoomPage").Tag:"查看整页";
+            };
             Btn("CloseZoom").Click+=delegate { CloseFigure(); };
             Window.PreviewKeyDown+=(s,e)=>{
                 if(zoom.Visibility==Visibility.Visible && e.Key==Key.Escape) { e.Handled=true; CloseFigure(); }
@@ -75,14 +88,28 @@ namespace QuickGloss {
             Find<StackPanel>("Pager").Visibility=Visible(book!=null && (!web || book.Count>1));
             Find<DockPanel>("TranslationHeader").Visibility=Visible(book!=null && !single);
             Grid.SetColumnSpan(Find<DockPanel>("OriginalHeader"),single?2:1);
-            divider.Visibility=Visible(book!=null && !single); Grid.SetRowSpan(divider,web?1:2);
+            divider.Visibility=Visible(book!=null && !single); Grid.SetRowSpan(divider,web || !facsimile?1:2);
             Label("SourceLabel").Text=single?"原文阅读":"原文";
             if(!web) return;
-            int count=rows.Count(r=>r.Figure!=null);
-            string info=rows.Count(r=>r.Done)+" / "+rows.Count(r=>r.Translatable)+" 段已译";
+            int count=rows.Count(r=>r.HasFigure && !r.FormulaImage && !r.Figure.TableVisual && !(r.Figure.Label??"").StartsWith("公式 "));
+            int tables=rows.Count(r=>r.HasFigure && r.Figure.TableVisual);
+            string info=rows.Count(r=>r.Done && r.InArticle)+" / "+rows.Count(r=>r.InArticle)+" 段已译";
             if(count!=0) info+="   ·   "+count+" 张插图";
+            if(tables!=0) info+="   ·   "+tables+" 张表";
             Label("Info").Text=info;
             Label("Name").Text=book.Bookmark!=null?book.Bookmark.Title:book.ArticleUrl==null?book.Title:book.ArticleUrl.Host;
+        }
+        // A long equation-heavy introduction must not consume the
+        // entire first batch of illustration slots. Keep the original
+        // total budget and fill any spare positions in document order.
+        internal static ArticleFigure[] InitialPictures(System.Collections.Generic.IEnumerable<Passage> rows) {
+            var art=rows.Where(r=>r.HasFigure && !r.HasTable && r.Figure.Url!=null && r.Figure.Picture==null)
+                .Select(r=>r.Figure).ToArray();
+            var chosen=art.Where(f=>!f.InlineEquation).Take(12)
+                .Concat(art.Where(f=>f.InlineEquation).Take(8)).Concat(art).Distinct().Take(20).ToArray();
+            foreach(var f in art) if(!f.Loading && !chosen.Contains(f) && (f.Message??"").StartsWith("正在加载"))
+                f.Set(null,f.InlineEquation?"点击加载公式":"点击加载图片");
+            return chosen;
         }
         void StartArticle(bool fresh) {
             if(IsWeb && fresh) reading=(!book.Shared && book.Bookmark==null) || !book.AllRows.Any(r=>r.Done && !r.HasFigure);
@@ -92,7 +119,7 @@ namespace QuickGloss {
             pairs.MaxWidth=reading?884:Double.PositiveInfinity;
             ArticleControls();
             pictures=new CancellationTokenSource();
-            foreach(var fig in rows.Where(r=>r.Figure!=null).Select(r=>r.Figure).Take(20))
+            foreach(var fig in InitialPictures(rows))
                 LoadPicture(fig);
         }
         void EndArticle() {
@@ -105,12 +132,12 @@ namespace QuickGloss {
             if(fig.Url==null || fig.Loading || fig.Picture!=null || pictures==null) return;
             var token=pictures.Token;
             fig.Loading=true;
-            fig.Set(null,"正在加载图片…");
+            fig.Set(null,fig.InlineEquation?"正在加载公式…":"正在加载图片…");
             try {
-                var picture=await Task.Run(()=>WebSource.LoadImage(fig.Url,token),token);
+                var picture=await Task.Run(()=>WebSource.LoadFigure(fig,token),token);
                 if(!token.IsCancellationRequested) fig.Set(picture,null);
             } catch(Exception) {
-                if(!token.IsCancellationRequested) fig.Set(null,"图片加载失败，点击重试\n也可在「浏览器导入」中等图片显示后导入正文");
+                if(!token.IsCancellationRequested) fig.Set(null,fig.InlineEquation?"公式图片加载失败，点击重试":"图片加载失败，点击重试\n也可在「浏览器导入」中等图片显示后导入正文");
             } finally { fig.Loading=false; }
         }
         FrameworkElement Container(Passage row) {
@@ -168,7 +195,7 @@ namespace QuickGloss {
             list.Children.Clear();
             var outline=book.Outline.ToList();
             ContentsTab("HeadingsTab","目录",outline.Count(r=>r.Heading),!figures);
-            ContentsTab("FiguresTab","插图",outline.Count(r=>r.HasFigure),figures);
+            ContentsTab("FiguresTab",outline.Any(r=>r.HasFigure && r.Figure.TableVisual)?"图表":"插图",outline.Count(r=>r.HasFigure),figures);
             var items=outline.Where(r=>figures?r.HasFigure:r.Heading).ToArray();
             var active=items.LastOrDefault(r=>Container(r)!=null && Container(r).TranslatePoint(new Point(),scroll).Y<=12);
             Button selected=null;
@@ -216,7 +243,13 @@ namespace QuickGloss {
             scroll.ScrollToVerticalOffset(target.TranslatePoint(new Point(),pairs).Y);
         }
         async void InspectFigure(ArticleFigure figure) {
-            if(figure.Picture==null) { LoadPicture(figure); return; }
+            if(figure.Picture==null) {
+                if(!figure.Crop.IsEmpty) {
+                    foreach(var sheet in sheets.Values)
+                        if(sheet.Lines!=null && sheet.Lines.Any(r=>r.Figure==figure)) sheet.RetryImage();
+                } else LoadPicture(figure);
+                return;
+            }
             CloseFigure();
             wheel.Stop();
             zoomed.Source=figure.Picture;
@@ -224,9 +257,20 @@ namespace QuickGloss {
             Label("FigureName").Text=hint;
             zoom.Visibility=Visibility.Visible;
             zoom.UpdateLayout();
-            double ratio=(double)figure.Picture.PixelWidth/figure.Picture.PixelHeight;
-            zoomed.Width=Math.Max(100,Math.Min(zoomScroll.ActualWidth-4,(zoomScroll.ActualHeight-4)*ratio));
-            zoomScroll.ScrollToHome();
+            if(!figure.Crop.IsEmpty) {
+                var sheet=sheets.Values.FirstOrDefault(s=>s.Lines!=null && s.Lines.Any(r=>r.Figure==figure));
+                if(sheet!=null) zoomPage=sheet.Paper.Source as System.Windows.Media.Imaging.BitmapSource;
+                if(zoomPage!=null) {
+                    detailSource=book.Pdf;
+                    detailIndex=sheet.Number;
+                    detailFigure=figure;
+                    zoomCrop=figure.Picture;
+                    Btn("ZoomPage").Tag=figure.IsTable?"返回表格":"返回插图";
+                    Btn("ZoomPage").Content="查看整页";
+                    Btn("ZoomPage").Visibility=Visibility.Visible;
+                }
+            }
+            FitFigure(figure.Picture);
             Btn("CloseZoom").Focus();
             Uri large=figure.FullSize;
             if(large==null) return;
@@ -243,8 +287,43 @@ namespace QuickGloss {
                 } finally { if(detail==fetch) detail=null; }
             }
         }
+        PdfSource detailSource;
+        ArticleFigure detailFigure;
+        int detailIndex;
+        async void SharpenPdf() {
+            var source=detailSource;
+            var figure=detailFigure;
+            if(source==null || figure==null || detail!=null || zoomPage==null || zoomCrop==null) return;
+            int index=detailIndex;
+            detailSource=null; detailFigure=null;
+            string hint=Label("FigureName").Text;
+            using(var fetch=new CancellationTokenSource()) {
+                detail=fetch;
+                var stop=fetch.Token;
+                Label("FigureName").Text=hint+"     ·     正在加载高清图…";
+                try {
+                    var view=await Task.Run(()=>{
+                        var page=source.PageImage(index,stop,true);
+                        stop.ThrowIfCancellationRequested();
+                        return new {page,crop=PdfSource.CropFigure(page,figure)};
+                    },stop);
+                    // The user may have switched between page and crop
+                    // during decoding. Keep their current view and zoom.
+                    if(detail!=fetch) return;
+                    if(view.crop!=null && view.page.PixelWidth>zoomPage.PixelWidth) {
+                        bool pageView=zoomed.Source==zoomPage;
+                        zoomPage=view.page; zoomCrop=view.crop;
+                        zoomed.Source=pageView?zoomPage:zoomCrop;
+                        Label("FigureName").Text=hint;
+                    } else Label("FigureName").Text=hint+"     ·     当前为预览图";
+                } catch(Exception) {
+                    if(detail==fetch) Label("FigureName").Text=hint+"     ·     当前为预览图";
+                } finally { if(detail==fetch) detail=null; }
+            }
+        }
         void Scale(double factor) {
             double old=zoomed.Width;
+            if(factor>1 && detailSource!=null) SharpenPdf();
             zoomed.Width=Math.Max(150,Math.Min(5000,old*factor));
             double k=zoomed.Width/old;
             zoomScroll.ScrollToHorizontalOffset((zoomScroll.HorizontalOffset+zoomScroll.ViewportWidth/2)*k-zoomScroll.ViewportWidth/2);
@@ -254,6 +333,9 @@ namespace QuickGloss {
             if(detail!=null) { detail.Cancel(); detail=null; }
             zoom.Visibility=Visibility.Collapsed;
             zoomed.Source=null;
+            zoomCrop=zoomPage=null;
+            detailFigure=null; detailSource=null;
+            Btn("ZoomPage").Visibility=Visibility.Collapsed;
         }
     }
 }

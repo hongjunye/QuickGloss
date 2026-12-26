@@ -21,6 +21,11 @@ namespace QuickGloss
         internal const string Root="https://github.com/hongjunye/QuickGloss/releases/";
         internal const string Package="QuickGloss-Windows.zip";
         internal static readonly Version Current=typeof(Releases).Assembly.GetName().Version;
+        internal static readonly string Label=((AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(
+            typeof(Releases).Assembly,typeof(AssemblyInformationalVersionAttribute))).InformationalVersion;
+        internal static bool NewerStable(Version version) {
+            return version>Current || version==Current && Label.StartsWith(Current.ToString(3)+"-",StringComparison.Ordinal);
+        }
         readonly HttpClient http;
 
         internal Releases(HttpMessageHandler handler=null) {
@@ -28,7 +33,7 @@ namespace QuickGloss
                 AllowAutoRedirect=false, UseCookies=false, UseDefaultCredentials=false
             });
             http.Timeout=Timeout.InfiniteTimeSpan;
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("QuickGloss/"+Current.ToString(3));
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("QuickGloss/"+Label);
             http.DefaultRequestHeaders.CacheControl=new System.Net.Http.Headers.CacheControlHeaderValue { NoCache=true };
         }
         public void Dispose() { http.Dispose(); }
@@ -134,7 +139,7 @@ namespace QuickGloss
         }
 
         internal static void Restart(Version version,byte[] bytes) {
-            if(version<=Releases.Current) throw new Problem("无需更新");
+            if(bytes==null || !Releases.NewerStable(version)) throw new Problem("无需更新");
             string path=typeof(UpdateInstall).Assembly.Location;
             if(AssemblyName.GetAssemblyName(path).Version!=Releases.Current)
                 throw new Problem("程序已变更，请先重启");
@@ -157,7 +162,7 @@ namespace QuickGloss
         // new one starts, and the new process waits before claiming our mutex.
         internal static void Replace(string path,Version version,byte[] bytes,Action launch) {
             string stage=path+"."+Guid.NewGuid().ToString("N")+".tmp";
-            string old=path+".v"+Releases.Current.ToString(3)+".bak";
+            string old=path+".v"+Releases.Label+".bak";
             if(File.Exists(old)) old=stage+".bak";
             var file=new FileStream(stage,FileMode.CreateNew,FileAccess.Write,FileShare.None);
             try {
@@ -188,7 +193,7 @@ namespace QuickGloss
         CancellationTokenSource updating;
 
         void InitUpdates() {
-            ((TextBlock)Window.FindName("Version")).Text="QuickGloss  v"+Releases.Current.ToString(3);
+            ((TextBlock)Window.FindName("Version")).Text="v"+Releases.Label;
             updateStatus=(TextBlock)Window.FindName("UpdateStatus");
             update=(Button)Window.FindName("Update");
             update.Click+=async delegate {
@@ -198,14 +203,25 @@ namespace QuickGloss
             Window.Closed+=delegate { if(updating!=null) updating.Cancel(); };
         }
         internal bool UnsavedSettings() {
-            return key.SecurePassword.Length>0 || service!=current.Service || !MatchesAddress(current) ||
-                model.Text.Trim()!=current.Model || (remember.IsEnabled && remember.IsChecked!=current.Remember) ||
-                direction.SelectedIndex!=current.Direction || fallback.IsChecked!=current.CopyFallback ||
-                SelectedMode!=current.DefaultMode;
+            var candidate=local.Copy();
+            candidate.Phonetic=Field<CheckBox>("Phonetic").IsChecked==true;
+            candidate.General=Field<CheckBox>("General").IsChecked==true;
+            candidate.Voice=Field<CheckBox>("Speak").IsChecked==true;
+            candidate.GeneralFirst=Field<RadioButton>("GeneralFirst").IsChecked==true;
+            var json=new System.Web.Script.Serialization.JavaScriptSerializer();
+            if(json.Serialize(candidate)!=json.Serialize(original.Local) || key.SecurePassword.Length>0 ||
+               direction.SelectedIndex!=original.Direction || fallback.IsChecked!=original.CopyFallback ||
+               SelectedMode!=original.DefaultMode || !drafts[1].Same(original.Choice(Scene.Reading)) ||
+               !drafts[2].Same(original.Choice(Scene.Printing))) return true;
+            if(!EditingCloud) return !drafts[0].Same(original.Choice(Scene.Selection)) ||
+                current.Key!=original.Key || current.Remember!=original.Remember;
+            return service!=original.Service || !MatchesAddress(original) || EditorModel!=original.Model ||
+               speed.Selected(service,EditorPlan,EditorModel)!=original.FastTier ||
+               (PlanTab ? signing!=null || EditorPlan!=original.PlanId : remember.IsEnabled && remember.IsChecked!=original.Remember);
         }
         bool CanRestart() {
             if(ReaderOpen!=null && ReaderOpen()) {
-                updateStatus.Text="请先关闭 PDF 翻译器";
+                updateStatus.Text="请先关闭对照阅读和文档翻译";
                 return false;
             }
             if(UnsavedSettings()) {
@@ -219,8 +235,8 @@ namespace QuickGloss
             bool install=offer!=null;
             if(install && !CanRestart()) return;
             if(install && ((!current.Remember && current.Key.Length!=0) || current.Others.Exists(p=>!p.Remember && p.Key.Length!=0)) &&
-                MessageBox.Show(Window,"仅本次使用的密钥会在重启时清除。已加密保存的密钥不受影响。\n继续更新吗？",
-                    "QuickGloss",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes) return;
+               !Panels.Confirm(Window,"仅本次使用的密钥会在重启时清除。已加密保存的密钥不受影响。\n继续更新吗？",
+                   "更新 QuickGloss","继续更新")) return;
             using(var ct=new CancellationTokenSource())
             using(var timeout=CancellationTokenSource.CreateLinkedTokenSource(ct.Token))
             using(var releases=new Releases(handler)) {
@@ -233,7 +249,7 @@ namespace QuickGloss
                     if(!install) {
                         var version=await releases.Latest(timeout.Token);
                         timeout.Token.ThrowIfCancellationRequested();
-                        if(version>Releases.Current) {
+                        if(Releases.NewerStable(version)) {
                             offer=version;
                             updateStatus.Text="发现 v"+offer.ToString(3);
                         } else updateStatus.Text="已是最新版";

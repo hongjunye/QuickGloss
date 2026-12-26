@@ -1,0 +1,13 @@
+id	split	category	source	required	forbidden
+r01	tune	clinical	The primary event affected 4 of 81 adults in the first group and 9 of 79 in the second.	4;81;9;79	
+r02	tune	clinical	Of 92 patients, 7 lacked a baseline measurement, compared with 3 of 85 patients in the reference group.	92;7;3;85	
+r03	tune	statistics	The response was recorded in 11 out of 36 cases, rather than 11 out of 46.	11;36;46;非|不|而	
+r04	tune	clinical	No serious events occurred in 93 of 103 participants.	93;103;无|未|没有	
+r05	tune	statistics	The number of positive samples rose from 7 of 120 to 11 of 140.	7;120;11;140;增|升|上	
+r06	tune	clinical	The report included 35 of the 48 available centers and excluded 13.	35;48;13	
+y01	confirm	clinical	Data at 12 months were available for 74 of 99 patients but only 3 of 8 clinics.	12;74;99;3;8	
+y02	confirm	clinical	MRI findings changed in 3 of 18 cases, compared with 6 of 21 on CT.	MRI;3;18;6;21;CT	
+y03	confirm	clinical	Events occurred in 8 of 65 patients on treatment and in 9 of 66 on placebo.	8;65;9;66;安慰剂	
+y04	confirm	statistics	RT-PCR data were missing for 17 of 320 visits, compared with 4 of 301 antibody tests.	RT-PCR;17;320;4;301	
+y05	confirm	clinical	Two reviewers agreed on 149 of 155 cases (96.1%) but did not resolve the others.	149;155;96\.1%;未|没|不	
+y06	confirm	statistics	The majority (28 of 33) agreed, compared with 7 of 27 at follow-up.	28;33;7;27	

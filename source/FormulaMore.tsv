@@ -1,0 +1,37 @@
+id	family	direction	source
+L01	address	1	The figure is hosted at https://example.org/images/{v7}.png.
+L02	address	1	The supplement is online at https://example.org/papers/{v4}/tables/{v5}?lang=en.
+L03	address	1	See http://example.net/files/data-{v1}.csv for the three sets of measurements.
+L04	address	1	Search https://data.example.com/find?q=panel&n={v2} for the corresponding record.
+L05	address	1	We archived the code under DOI 10.12345/tree.{v6}.r2.
+L06	address	1	Readers can inspect 10.9876/map/{v3} before downloading the file.
+L07	address	1	The release at www.example.org/{v8}/index.html has two new sections.
+L08	address	1	The page at https://example.com/r/{v6}#limits discusses measurement error.
+L09	address	1	Updates are posted at <b2>https://example.net/part-{v1}/en</b2> every month.
+L10	address	2	结果保存在 https://example.org/set/{v7}/plots 文件夹中。
+L11	address	2	可通过 https://example.com/find?ref={v8}&view=full 查看完整附录。
+L12	address	2	下载文件前，请核对文档标识符 10.34567/paper.{v3}。
+S01	math	1	The sign of {v5} was positive in each region.
+S02	math	1	After the correction, the sign of {v2} changed from positive to negative.
+S03	math	1	The sign of the coefficient was negative for the {v4} category.
+S04	math	1	A change in the sign of {v3} does not imply a change in its magnitude.
+S05	math	1	The two sample means were compared after the values of {v1} were rounded.
+S06	math	1	The means and standard deviations for the {v2} group are reported separately.
+S07	math	1	Both means are listed in the {v1} row of the table.
+S08	math	1	The group means for {v4} are estimates, not exact values.
+S09	math	1	The level of {v2} was measured only at baseline.
+S10	math	1	The difference between the two arms was observed at baseline and was later reduced.
+S11	math	1	The intercept of {v1} was estimated at baseline.
+S12	math	1	The differences in the {v3} scores were already present at baseline.
+N01	control	1	The sign of a leak was a change in the color of {v1}.
+N02	control	1	We saw no sign of improvement in the {v2} group.
+N03	control	1	A negative result is not necessarily a sign of failure.
+N04	control	1	The sign of a successful repair was the absence of noise.
+N05	control	1	The device is secured to the {v1} bracket by means of a single screw.
+N06	control	1	It means the value of {v2} needs to be checked again.
+N07	control	1	A table lists two means of transport for the {v3} region.
+N08	control	1	They lack the means to replace the detector in the {v4} unit.
+N09	control	1	The authors did not report the mean age of the {v6} group.
+N10	control	1	The value of {v7} was above the baseline level at both visits.
+N11	control	1	The baseline is not the same as the lower limit of {v3}.
+N12	control	1	A sign on the {v1} panel warned that the door must remain closed.

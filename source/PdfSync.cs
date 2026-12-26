@@ -16,7 +16,7 @@ namespace QuickGloss {
         readonly SemaphoreSlim renderSlots=new SemaphoreSlim(2);
         double[] tops,heights,ratios;
         bool queued;
-        int jump=-1;
+        int jump=-1,jumpPasses;
         double requestedLeft=Double.NaN,requestedRight=Double.NaN;
         ScrollViewer leader;
         Func<double> resizeLeft,resizeRight;
@@ -71,6 +71,7 @@ namespace QuickGloss {
         }
         void SwitchPdfView(bool show) {
             facsimile=show;
+            Grid.SetRowSpan(divider,show?2:1);
             view.Content=show?"分段对照":"查看原版";
             original.Visibility=Visible(show);
             scroll.Margin=new Thickness(show?7:0,0,0,0);
@@ -84,7 +85,7 @@ namespace QuickGloss {
         internal void JumpPdf(int number) {
             wheel.Stop(); pdfWheel.Stop();
             resizeLeft=resizeRight=null;
-            jump=number;
+            jump=number; jumpPasses=0;
             leader=scroll;
             var sheet=EnsurePage(number);
             SelectSheet(sheet);
@@ -92,7 +93,9 @@ namespace QuickGloss {
             QueuePdfLayout();
         }
         void SelectSheet(PdfSheet sheet) {
+            bool changed=index!=sheet.Number;
             index=sheet.Number;
+            if(changed && prefetchOn) Pretranslate();
             rows=sheet.Lines??new List<Passage>();
             Update();
             if(translation==null && loading==null && accessAddress==null) Note(Hint());
@@ -192,6 +195,9 @@ namespace QuickGloss {
         }
         void LayoutPdf() {
             if(scroll.ViewportWidth<=0 || scroll.ViewportHeight<=0 || (facsimile && original.ViewportWidth<=0)) return;
+            // A hidden or detached visual can momentarily report the whole
+            // document as its viewport. Do not create thousands of sheets.
+            if(scroll.ViewportHeight>Math.Max(8192,Window.ActualHeight+100)) return;
             int target=jump;
             double right=target>=0?tops[target]:resizeRight!=null?resizeRight():Linked?leader.VerticalOffset:scroll.VerticalOffset;
             double left=target>=0 || Linked?right:resizeLeft!=null?resizeLeft():original.VerticalOffset;
@@ -218,11 +224,24 @@ namespace QuickGloss {
             foreach(var sheet in sheets.Values) sheet.Place(tops[sheet.Number]);
             // If a preloaded page above the viewport changed size, retain the
             // visible page and its local offset, including ongoing wheel motion.
-            jump=-1;
-            RestoreOffset(scroll,right,resizeRight!=null?resizeRight()-right:tops[anchorRight]-beforeRight,target>=0 || Math.Abs(scroll.VerticalOffset-right)>1);
-            if(facsimile) RestoreOffset(original,left,resizeLeft!=null?resizeLeft()-left:tops[anchorLeft]-beforeLeft,target>=0 || Math.Abs(original.VerticalOffset-left)>1);
+            // ScrollToVerticalOffset is deferred. Releasing the target before the
+            // next measure evicts it if a newly loaded page above it grew taller.
+            if(target>=0) {
+                double at=tops[target];
+                bool settled=Math.Abs(scroll.VerticalOffset-Math.Min(at,Math.Max(0,tops[book.Count]-scroll.ViewportHeight)))<1;
+                if(facsimile) settled&=Math.Abs(original.VerticalOffset-Math.Min(at,Math.Max(0,tops[book.Count]-original.ViewportHeight)))<1;
+                if((settled && !changed) || ++jumpPasses>=8) jump=-1;
+                else {
+                    SetOffset(scroll,at);
+                    if(facsimile) SetOffset(original,at);
+                }
+            } else {
+                RestoreOffset(scroll,right,resizeRight!=null?resizeRight()-right:tops[anchorRight]-beforeRight,Math.Abs(scroll.VerticalOffset-right)>1);
+                if(facsimile) RestoreOffset(original,left,resizeLeft!=null?resizeLeft()-left:tops[anchorLeft]-beforeLeft,Math.Abs(original.VerticalOffset-left)>1);
+            }
             PositionPaper();
-            if(changed || target>=0) QueuePdfLayout();
+            if(jump>=0) Window.Dispatcher.BeginInvoke(DispatcherPriority.Background,new Action(QueuePdfLayout));
+            else if(changed) QueuePdfLayout();
         }
         void RestoreOffset(ScrollViewer pane,double position,double delta,bool force) {
             if(!force && delta==0) return;

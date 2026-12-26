@@ -96,6 +96,16 @@
    <TextBox x:Name="Translation" TextWrapping="Wrap" IsReadOnly="True" IsUndoEnabled="False" MaxHeight="260" VerticalScrollBarVisibility="Auto"
     FontSize="17" SelectionBrush="#EA6F16" BorderThickness="0" Background="Transparent" Margin="15,2,9,15" Padding="0"
     TextBlock.LineHeight="26" TextBlock.LineStackingStrategy="BlockLineHeight" Foreground="#362418" AutomationProperties.Name="Translation"/>
+   <TextBox x:Name="InlineWord" Visibility="Collapsed" IsReadOnly="True" IsUndoEnabled="False" Background="Transparent"
+    BorderThickness="0,1,0,0" BorderBrush="#24A0522D" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+    FontSize="14" Foreground="#715949" MaxHeight="136" Margin="15,-4,12,13" Padding="0,6,0,0" AutomationProperties.Name="完整词典释义"/>
+   <DockPanel x:Name="Tools" Margin="10,-6,10,7" LastChildFill="False" Visibility="Collapsed">
+    <Button Name="Star" Content="☆" FontSize="17" DockPanel.Dock="Right" ToolTip="收藏选文"/>
+    <Button Name="MoreWord" Content="展开 ⌄" FontSize="12" Padding="7,3" ToolTip="显示音标、词性和更多释义"/>
+    <Button Name="Say" Content="&#xE767;" FontFamily="Segoe MDL2 Assets" ToolTip="本地发音"/>
+    <Button Name="Explain" Content="单独翻译" FontSize="12" Padding="7,3"/>
+    <Button Name="PickTier" Content="极速 ⌄" FontSize="12" Padding="5,3" ToolTip="仅重新翻译当前选文"/>
+   </DockPanel>
   </StackPanel>
  </Border>
 </Window>

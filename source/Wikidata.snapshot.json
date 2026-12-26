@@ -1,0 +1,21 @@
+{
+  "source": "https://query.wikidata.org/sparql",
+  "query": "SELECT DISTINCT ?item ?en ?zh WHERE {\n ?item wdt:%s ?identifier .\n ?item rdfs:label ?zh . FILTER(LANG(?zh)=\"zh\")\n ?item rdfs:label ?en . FILTER(LANG(?en)=\"en\")\n} LIMIT 15000",
+  "properties": {
+    "P699": "Disease Ontology",
+    "P494": "ICD-10",
+    "P1402": "FMA",
+    "P1554": "UBERON",
+    "P7963": "Cell Ontology",
+    "P686": "Gene Ontology",
+    "P352": "UniProt",
+    "P351": "Entrez Gene",
+    "P715": "DrugBank",
+    "P2275": "WHO international nonproprietary name",
+    "P267": "ATC code"
+  },
+  "license": "CC0-1.0",
+  "snapshot": "Wikidata.tsv",
+  "entities": 13473,
+  "sha256": "9eec2aa78166ad9c3d02c255f3a7c8404e64155d2f9c7ad46855ef7e61f9c520"
+}

@@ -1,0 +1,247 @@
+# QuickGloss 原创首选译名。首列为英文索引，第二列为默认词卡的显示用词。
+# 仅处理本版有相应词条的 NAER 医学、药学、生命科学与 Wikidata。保留两岸医学原有大陆栏。
+after	在……之后；随后
+based	基于；以……为基础
+associated	相关的；伴随的
+following	随后；下列的
+group	组；群体
+multiple	多个的；多发的
+specific	特定的；特异性的
+additional	额外的；补充的
+second	第二；秒
+development	发展；发育
+current	当前的；电流
+risk	风险；危险
+primary	主要的；原发性；初级的
+effect	效应；作用
+population	人群；总体；种群
+according	根据；依照
+process	过程；处理；突起
+rate	率；速率
+assessment	评估；评价
+quality	质量
+patient	患者；病人
+scale	量表；尺度；鳞片
+factor	因素；因子
+work	工作；功
+association	关联；协会
+access	获取；访问；通路
+lead	导致；铅
+practice	实践；临床工作
+care	护理；照护
+inclusion	纳入；包含
+variable	变量；可变的
+still	仍然；静止的
+material	材料；物质
+reducing	降低；还原
+sex	性别
+clear	明确的；清除
+measure	测量；指标；措施
+against	针对；反对
+physical	身体的；物理的
+secondary	次要的；继发的；次级的
+like	像；类似
+interaction	相互作用；交互作用
+derived	来源于；衍生的
+affect	影响；情感
+affected	受影响的；受累的
+affecting	影响
+median	中位数；正中的
+performance	表现；性能
+note	注意；注释
+power	效能；功率；统计功效
+absence	缺乏；缺失；失神
+cohort	队列；同期群
+sensitivity	敏感性；灵敏度
+specificity	特异性
+exposure	暴露；接触
+intervention	干预；介入
+aged	年龄为；老年
+follow-up	随访；追踪
+validation	验证
+linear	线性的
+prevalence	患病率；流行率
+incidence	发病率；发生率
+objective	目的；客观的；物镜
+condition	状况；条件；疾病
+order	顺序；医嘱；目
+mechanism	机制
+term	术语；期限；足月
+protocol	方案；协议
+screening	筛查；筛选
+procedure	操作；步骤；手术
+mass	质量；肿块
+disorders	障碍；疾病
+biomarker	生物标志物
+cohort study	队列研究
+confidence interval	置信区间
+variance	方差
+probability	概率
+correlation coefficient	相关系数
+drug interaction	药物相互作用
+drug resistance	耐药性
+bioavailability	生物利用度
+survival rate	生存率；存活率
+health-related quality of life	健康相关生活质量
+adverse effect	不良反应；不良效应
+enzyme	酶
+enzyme inhibitor	酶抑制剂
+enzyme linked immunosorbent assay	酶联免疫吸附试验（ELISA）
+enzyme-linked immunosorbent assay	酶联免疫吸附试验（ELISA）
+receptor	受体；感受器
+agonist	激动剂
+antagonist	拮抗剂
+histamine	组胺
+antihistamine	抗组胺药
+corticosteroid	皮质类固醇；皮质激素
+paracetamol	对乙酰氨基酚
+aspirin	阿司匹林
+diphenhydramine	苯海拉明
+rotenone	鱼藤酮
+pharmaceutical care	药学服务
+pharmacy	药学；药房
+genome	基因组
+genomics	基因组学
+gene expression	基因表达
+gene therapy	基因治疗
+sequencing	测序
+sequencer	测序仪
+transcription	转录
+translation	翻译
+oncogene	癌基因
+protein kinase	蛋白激酶
+high-throughput screening	高通量筛选
+adenosine monophosphate	单磷酸腺苷
+histidine decarboxylase	组氨酸脱羧酶
+amino acid	氨基酸
+organelle	细胞器
+fibroblast	成纤维细胞
+keratinocyte	角质形成细胞
+cell membrane	细胞膜
+antigen presentation	抗原呈递
+interleukin	白细胞介素
+cytokine	细胞因子
+hemoglobin	血红蛋白
+haemoglobin	血红蛋白
+leukocyte	白细胞
+blood cell	血细胞
+macrophage	巨噬细胞
+neutrophil	中性粒细胞
+eosinophil	嗜酸性粒细胞
+basophil	嗜碱性粒细胞
+monocyte	单核细胞
+lymphocyte	淋巴细胞
+natural killer cell	自然杀伤细胞
+inflammation	炎症
+inflammatory response	炎症反应
+immune response	免疫应答
+immunotherapy	免疫治疗
+chemotherapy	化疗；化学治疗
+radiotherapy	放疗；放射治疗
+metabolism	代谢；新陈代谢
+triglyceride	甘油三酯
+heart failure	心力衰竭
+myocardial infarction	心肌梗死
+acute myocardial infarction	急性心肌梗死
+stroke	卒中；脑卒中
+anaphylaxis	严重过敏反应
+asthma	哮喘
+sepsis	脓毒症
+pressure ulcer	压疮；压力性损伤
+dementia	痴呆
+depression	抑郁；抑郁症；凹陷
+parkinson's disease	帕金森病
+alzheimer's disease	阿尔茨海默病
+attention deficit hyperactivity disorder	注意缺陷多动障碍
+atherosclerosis	动脉粥样硬化
+obesity	肥胖；肥胖症
+prostate	前列腺
+prostate cancer	前列腺癌
+tumor	肿瘤
+neoplasm	肿瘤；新生物
+cervical carcinoma	宫颈癌
+cervix	宫颈；颈部
+acute kidney injury	急性肾损伤
+kidney failure	肾衰竭
+human immunodeficiency virus	人类免疫缺陷病毒
+atrial natriuretic peptide	心房钠尿肽
+plasminogen activator, tissue type	组织型纤溶酶原激活剂
+mitochondrion	线粒体
+mitochondria	线粒体
+informatics	信息学
+computer	计算机；电脑
+metabolic syndrome	代谢综合征
+down syndrome	唐氏综合征
+down's syndrome	唐氏综合征
+acquired immunodeficiency syndrome	获得性免疫缺陷综合征
+irritable bowel syndrome	肠易激综合征
+acute respiratory distress syndrome	急性呼吸窘迫综合征
+polycystic ovary syndrome	多囊卵巢综合征
+carpal tunnel syndrome	腕管综合征
+nephrotic syndrome	肾病综合征
+sleep apnea syndrome	睡眠呼吸暂停综合征
+sudden infant death syndrome	婴儿猝死综合征
+glycated hemoglobin	糖化血红蛋白
+hemoglobin a1c	糖化血红蛋白A1c
+hemoglobinopathy	血红蛋白病
+hemoglobinopathies	血红蛋白病
+enzymes	酶类
+# 补充常见免疫学、内分泌学与临床研究词形
+normal saline	生理盐水
+rehabilitation	康复
+serotonin	5-羟色胺；血清素
+testosterone	睾酮
+dihydrotestosterone	双氢睾酮
+androgen	雄激素
+estrogens	雌激素类
+estrogen	雌激素
+progesterone	孕酮；黄体酮
+gonadotropin	促性腺激素
+adrenocorticotropic hormone	促肾上腺皮质激素
+corticotropin	促肾上腺皮质激素
+norepinephrine	去甲肾上腺素
+thyrotropin	促甲状腺激素
+hypothalamus	下丘脑
+hypothalamic disease	下丘脑疾病
+hypothalamic hormone	下丘脑激素
+pituitary gland	垂体
+hypophysis	垂体
+pituitary	垂体；垂体的
+pituitary hormone and sebaceous gland activity	垂体激素与皮脂腺活动
+aldosterone	醛固酮
+vasopressin	血管加压素；加压素
+cytokines	细胞因子
+eosinophils	嗜酸性粒细胞
+monocytes	单核细胞
+acquired immunity	获得性免疫
+acquire immunity	获得免疫力
+innate immunity	固有免疫；先天免疫
+natural immunity	天然免疫；自然免疫
+immunization	免疫；免疫接种
+immunodeficiency	免疫缺陷
+immunodeficiency disease	免疫缺陷病
+immunodeficiency virus infection	免疫缺陷病毒感染
+heritable immunodeficiency	遗传性免疫缺陷
+acquired immunodeficiency	获得性免疫缺陷
+thymus dependent deficiency	胸腺依赖性免疫缺陷
+thymus independent deficiency	非胸腺依赖性免疫缺陷
+acquired immuno deficiency syndrome	获得性免疫缺陷综合征；艾滋病
+hiv infection	人类免疫缺陷病毒感染
+polymerase chain reaction	聚合酶链式反应
+f test	F检验
+# 含原始括号的索引项仍然按完整词头精确匹配
+ngs {next-generation nucleotide sequencing}	新一代核苷酸测序
+next-generation nucleotide sequencing {= ngs}	新一代核苷酸测序
+pcr {polymerase chain reaction}	聚合酶链式反应
+polymerase chain reaction {=pcr}	聚合酶链式反应
+polymerase chain reaction {= pcr}	聚合酶链式反应
+analysis of variance {=anova}	方差分析
+pharmacokinetics {=pk}	药代动力学；药动学
+aids {acquired immune deficiency syndrome; acquired immunodeficiency syndrome}	获得性免疫缺陷综合征；艾滋病
+acquired immunodeficiency syndrome {=aids}	获得性免疫缺陷综合征；艾滋病
+acquired immunodeficiency syndrome; acquired immune deficiency syndrome {= aids}	获得性免疫缺陷综合征；艾滋病
+acquired immune deficiency syndrome; acquired immunodeficiency syndrome {= aids}	获得性免疫缺陷综合征；艾滋病
+hiv {human immunodeficiency virus}	人类免疫缺陷病毒
+human immunodeficiency virus {= hiv}	人类免疫缺陷病毒
+scid {severe combined immunodeficiency disease}	重症联合免疫缺陷病
+severe combined immunodeficiency disease {= scid}	重症联合免疫缺陷病

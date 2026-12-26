@@ -1,0 +1,51 @@
+{
+  "samples": {
+    "biowmt": {
+      "id": 81,
+      "subset": "clinical"
+    },
+    "flores": {
+      "id": 436,
+      "subset": "general"
+    }
+  },
+  "groups": [
+    {
+      "batch": "residue-85",
+      "title": "完整句提示",
+      "variants": [
+        "en-only",
+        "zh-basic",
+        "en-full",
+        "en-term",
+        "en-official"
+      ],
+      "sha256": "2870fe54694a75d28f373f426b2bb3b6d44dc68b85b732c94144ad83adf3f6e8"
+    },
+    {
+      "batch": "residue-context-85",
+      "title": "定位词语与上下文",
+      "variants": [
+        "spacing",
+        "quote",
+        "bracket",
+        "context",
+        "force"
+      ],
+      "sha256": "69f01a31f7d710db59d802d0a2324d562324098f01a67866afedc7dcc13085b1"
+    },
+    {
+      "batch": "residue-brief-85",
+      "title": "短输出提示",
+      "variants": [
+        "official",
+        "near",
+        "term",
+        "en-brief",
+        "at",
+        "no"
+      ],
+      "sha256": "4f6538fc2ff546b31dc640f6f2ad7a1e6bd79824809e6ce910b755af509cd617"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>QuickGloss 2.0 Beta · 使用指南</title>
+<style>
+:root{color-scheme:light;--ink:#32261f;--accent:#b4430a;--muted:#775642;--edge:#efddce;--paper:#fffbf5;--pad:clamp(15px,3vw,38px)}
+*{box-sizing:border-box}html{scroll-padding-top:20px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.78 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:4px;text-decoration-thickness:1px;overflow-wrap:anywhere}a:hover,a:focus-visible{color:#782400;background:#ffe5cb;border-radius:5px}a:focus-visible{outline:2px solid #d65c12;outline-offset:4px}
+header{border-bottom:1px solid var(--edge);background:linear-gradient(100deg,#ffefdc,#fffaf1 72%)}.heading,.page{max-width:1320px;margin:auto;padding:0 var(--pad)}
+.heading{display:flex;align-items:center;gap:22px;padding-block:36px}.logo{width:76px;height:76px}h1{font-size:clamp(25px,4vw,44px);line-height:1.12;letter-spacing:-.04em;margin:0;font-weight:680}.tagline{color:var(--accent);font-size:clamp(16px,2.1vw,21px);margin:8px 0 0;line-height:1.35}
+.page{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(24px,4vw,54px);margin-block:30px 64px}
+nav{align-self:start;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:0 9px 12px 0;scrollbar-width:thin}
+nav strong{display:block;font-size:14px;color:var(--muted);padding:8px 12px}nav a{display:block;padding:7px 12px;color:#65432d;text-decoration:none;font-size:14px;font-weight:550;line-height:1.72}
+main{min-width:0;overflow-wrap:anywhere}main>p:first-child{margin:0;color:var(--muted);font-size:14px;letter-spacing:.035em}main>p:nth-child(2){font-size:18px}
+section{margin:36px 0 0;border-top:1px solid var(--edge);padding-top:30px}h2,h3{letter-spacing:-.015em;line-height:1.42}h2{font-size:clamp(22px,2.4vw,28px);margin:0 0 18px;color:#8f3204}section:target h2{color:#b74505}h3{font-size:19px;margin:24px 0 8px}
+p{margin:12px 0}ul,ol{padding-inline-start:1.5em;margin:12px 0}li{margin:.45em 0}li::marker{color:var(--accent);font-weight:650}code{font:14px/1.6 Consolas,monospace;background:#f6eade;border-radius:5px;padding:2px 5px;overflow-wrap:anywhere}
+.pictures{display:flex;align-items:flex-start;justify-content:center;gap:18px;margin:24px 0 28px;padding:18px;background:#f5ede3;border:1px solid #f3e2d5;border-radius:20px}
+figure{min-width:0;max-width:100%;margin:0}figure img{display:block;width:100%;height:auto;object-fit:contain;border-radius:12px;box-shadow:0 4px 18px #7730000e}figcaption{font-size:14px;line-height:1.5;text-align:center;color:#674935;margin-top:13px}footer{border-top:1px solid var(--edge);margin-top:34px;padding:16px 0;font-size:14px}
+@media(max-width:930px){.page{display:block;margin-block:18px}nav{display:grid;position:static;max-height:none;grid-template-columns:repeat(auto-fit,minmax(min(192px,100%),1fr));border-bottom:1px solid var(--edge);margin-bottom:24px}nav strong{grid-column:1/-1}nav a{font-size:13px;padding:5px 8px}}
+@media(max-width:645px){.heading{padding-block:24px;gap:12px}.logo{height:49px;width:49px}.pictures{flex-direction:column;align-items:center;padding:9px;gap:24px;border-radius:13px}figcaption{font-size:13px}nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav a{padding-left:0;font-size:12px}body{font-size:15px}}
+@media print{nav,footer{display:none}.page{display:block}.pictures{padding:0;background:white;break-inside:avoid}h2,h3{break-after:avoid}body{font-size:11pt;background:white}figure img{max-height:72vh}}
+</style>
+</head>
+<body id="top">
+<header><div class="heading"><img class="logo" src="{{LOGO}}" alt=""><div><h1>{{TITLE}}</h1><p lang="en" class="tagline">{{TAGLINE}}</p></div></div></header>
+<div class="page">
+<nav aria-label="使用指南目录"><strong>使用指南</strong>{{TOC}}</nav>
+<main>{{BODY}}<footer><a href="#top">回到顶部 ↑</a></footer></main>
+</div>
+</body>
+</html>

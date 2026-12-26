@@ -1,0 +1,21 @@
+id	split	category	source	required	forbidden
+c01	tune	statistics	The 95% confidence interval excluded 1, but the analysis excluded 5 participants with missing data.	95%;1;5;置信区间	1\s*(?:例|人|名|位|个患者)
+c02	tune	statistics	The confidence interval included 0 after adjustment for center and age.	置信区间;0;年龄;包括|包含|涵盖|含|跨	0\s*(?:例|人|名|位)
+c03	tune	logic	The confidence interval did not include 1, although the trial excluded patients who withdrew consent.	置信区间;1;不|未|没有;患者	1\s*(?:例|人|名|位)
+c04	tune	clinical	Among 128 participants, the median age was 58 years (IQR, 43–69), and mean follow-up was 2.8 years.	中位;平均|均值|均数;128;58;2\.8;43;69	平均年龄|随访.{0,2}中位
+c05	tune	statistics	The median difference was −2.4 points (95% CI, −4.1 to −0.7), with P = 0.008.	中位;2\.4;4\.1;0\.7;0\.008	平均差|均值差
+c06	tune	identifiers	Neither the CD8⁺ T-cell count nor the CD4⁺/CD8⁺ ratio differed significantly between groups.	CD8;CD4;显著|统计学;没有|均无|未|不|无	差异均有统计
+c07	tune	logic	Week 4 outcomes predicted week 12 scores. The reverse association was not significant.	4;12;预测;反向|相反|反之|逆向;不|未|无	12\s*周.{0,10}预测.{0,6}4\s*周
+c08	tune	mixed	Serum IgG rose by 8%, not to 8%, while C-reactive protein (CRP) did not increase.	IgG;CRP;8%;未|无|不|没有	升至\s*8%.{0,4}(不是|而非)上升
+c09	tune	Chinese	主要终点是平均变化量。置信区间不包含零，但不能由此断定存在因果关系。	mean|average;confidence interval;zero|0;caus	median
+c10	tune	Chinese	与安慰剂组相比，治疗组的中位生存期延长了 2 个月，未达到统计学显著性。	median;2|two;statistical;placebo;not|no |failed	mean survival
+c11	tune	statistics	In both analyses, the interval crossed zero. Neither result establishes equivalence.	跨|含|涵盖|越过|经过;零|0;等效|等价;不能|无法|未|不足以	零例
+c12	tune	logic	The assay did not detect a change in RNA levels. This does not establish that no change occurred.	RNA;未|没有;并不|不意味着|不能|不代表|不表明|并非	没有发生变化，说明
+e01	confirm	statistics	The adjusted risk ratio was 0.94 (95% CI, 0.83–1.07). The interval contained 1.	0\.94;95%;0\.83;1\.07;区间;包括|含|覆盖|涵盖	1\s*(?:例|人|名|位)
+e02	confirm	statistics	Although the 99% confidence interval excluded 0, the investigators did not claim a clinically important benefit.	99%;置信区间;0;临床;未|无|不|没有	0\s*(?:例|人|名|位)
+e03	confirm	statistics	The 90% credible interval included 1, so an effect in the opposite direction could not be ruled out.	90%;1;相反|反向;不能|不排除|无法|并未	1\s*(?:例|人|名|位)
+e04	confirm	logic	The difference in mean scores narrowed by 1.7 points. The difference in median scores widened by 0.3 points.	均值|平均|均数;中位;缩小|减小|减少;扩大|增大|增加;1\.7;0\.3	中位.{0,8}1\.7
+e05	confirm	identifiers	IL-2 was below 0.3 pg/mL in 7 of 26 samples, compared with 2 of 25 for IL-6.	IL-2;IL-6;0\.3;26;25;低于|小于|不足	高于
+e06	confirm	logic	Only 2 participants were excluded. The interval for the remaining participants did not include 0.	2;区间;0;不|未|没有	0\s*(?:例|人|名|位)
+e07	confirm	Chinese	调整后风险比的 95% 置信区间包含 1。不能据此认定两种疗法等效。	95%;1;confidence interval;equiv;no |not|cannot|insufficient|doesn	1 patient
+e08	confirm	mixed	The reviewers, but not the patients, knew the assignments, and the change was not statistically significant at α = 0.01.	患者;知;统计;0\.01;未|无|不|没有	患者知道|患者知晓

@@ -1,0 +1,100 @@
+{
+  "frozen": "2026-12-24T05:11:30.426287+00:00",
+  "development": "24e2c2b3ecd6ccc24c4f4632ff04143a19e27424c71ed8fc44f715ff74b27899",
+  "base": {
+    "BenchmarkApp.cs": "1671ea651bc95cf4a1b15785d008a9daf2844eb59485747aefe06984444c64c4",
+    "Lexicon.cs": "86a59c1fe738961c1c448538446658037b902de6f2e81fec471f58f5acca993e",
+    "LocalEngine.cs": "214edbca60089bbbefc5e4a839122c90cb72d000c6f2377e94d9a928e2f55989",
+    "Offline.cs": "ea20f4edf09495a188a8ac6ebc4dd779f3bf0ca2f3e4d56c1e31166a236cb099",
+    "V140Tests.cs": "cd199fdbe89ae605903b3478d86316928b5af5c1d2e3ca9e9ecbeca723e48298"
+  },
+  "early": {
+    "BenchmarkApp.cs": "1671ea651bc95cf4a1b15785d008a9daf2844eb59485747aefe06984444c64c4",
+    "Lexicon.cs": "86a59c1fe738961c1c448538446658037b902de6f2e81fec471f58f5acca993e",
+    "LocalEngine.cs": "214edbca60089bbbefc5e4a839122c90cb72d000c6f2377e94d9a928e2f55989",
+    "Offline.cs": "ea20f4edf09495a188a8ac6ebc4dd779f3bf0ca2f3e4d56c1e31166a236cb099",
+    "ReadingLanguage.cs": "253aa0061cfdceaaf7979fc993624fea41a0c50dcfaab6b965460a35f14d920f",
+    "V140Tests.cs": "cd199fdbe89ae605903b3478d86316928b5af5c1d2e3ca9e9ecbeca723e48298"
+  },
+  "created": "2026-12-24T05:12:09.570262+00:00",
+  "validation": "9f0266361f5d60640e61489e4b1ef54252550b587ea3af0016988e7dd2ca3125",
+  "documents": {
+    "articlepdf": {
+      "batch": "acceptance-58",
+      "sha256": "4fd53f0d8ce836bd3c89f57da4b7f76f9a2f0bcc7d2428b4d984caa8dd4fc786"
+    },
+    "articlehyfull": {
+      "batch": "longdoc-58",
+      "sha256": "bebb0f289e2fe648bea078f5df4123bcf6e134329c782a037bbee22e1228e28a"
+    },
+    "patentpdf": {
+      "batch": "patent-58",
+      "sha256": "0081af01d9588b478cd1ca1f493441fffad4da73cf4a11916a99674998e847e0"
+    },
+    "patenthy": {
+      "batch": "balanced-patents-58",
+      "sha256": "d2ebccb9c4a44377136630e658e254726f31124adb5941f091a3e2727e5b4359"
+    }
+  },
+  "finalized": "2026-12-24T05:15:02.824818+00:00",
+  "boundary": "c6c335b79777e3d34b5327629f260a66a5759aaa2858ea61c4c146bad0d9463b",
+  "final": {
+    "BenchmarkApp.cs": "1671ea651bc95cf4a1b15785d008a9daf2844eb59485747aefe06984444c64c4",
+    "Lexicon.cs": "86a59c1fe738961c1c448538446658037b902de6f2e81fec471f58f5acca993e",
+    "LocalEngine.cs": "214edbca60089bbbefc5e4a839122c90cb72d000c6f2377e94d9a928e2f55989",
+    "Offline.cs": "ea20f4edf09495a188a8ac6ebc4dd779f3bf0ca2f3e4d56c1e31166a236cb099",
+    "ReadingLanguage.cs": "d846d8fc00dacabc3f16c066fd1e127fe015a65f9aab66bb7be9aeb51f9b1c17",
+    "V140Tests.cs": "cd199fdbe89ae605903b3478d86316928b5af5c1d2e3ca9e9ecbeca723e48298"
+  },
+  "trials": {
+    "d61a": {
+      "input": "9bf87d3007dc30111e933b7b05655fe6ef7992772e462465c4ec3d62caae1fa9",
+      "output": "0fc5f3e98ffaa32e742517498025e416a525022406cf0854e01bcaa36e774159"
+    },
+    "p61a": {
+      "input": "b762a8c8a1ad1742b112f255d93daf88660879c0859d6b167c7ad891c30710e5",
+      "output": "cc8c52d235e74e7021495ce678db1a0fec826ab52343a31d003ffab80b16efd0"
+    },
+    "q61a": {
+      "input": "ce97e97fcc509b3ef1511cf6ac1c07c12c83acf166b4a9cd65e9e61059f56401",
+      "output": "057cf9929fc0b342d6de9cba2a72ddf600f1a3cbca1ea51434f4272ef4ee6a95"
+    },
+    "r61a": {
+      "input": "20b5fc7b0dd78c477c65d696c1171e5ef56d5129371226506225aa927e07abf7",
+      "output": "7cfaa067dca58cb238c5c8f4a556bd5e2ce22172adaff8bf85764abc1a65a73f"
+    },
+    "d61b": {
+      "input": "9bf87d3007dc30111e933b7b05655fe6ef7992772e462465c4ec3d62caae1fa9",
+      "output": "b9d692766e41e7cabdcc7084fe44fcc65f8df4bb1f638f7e412c017e77e7253f"
+    },
+    "p61b": {
+      "input": "b762a8c8a1ad1742b112f255d93daf88660879c0859d6b167c7ad891c30710e5",
+      "output": "4abb6d3a6f87f01c0da231c2258003d581794601bec0a1f80b7fe315d098f5eb"
+    },
+    "q61b": {
+      "input": "ce97e97fcc509b3ef1511cf6ac1c07c12c83acf166b4a9cd65e9e61059f56401",
+      "output": "eb21c935092a8f6e1957fe1ec23bb22f1a6d4631d0eeed90a19036bc54ad113a"
+    },
+    "r61b": {
+      "input": "20b5fc7b0dd78c477c65d696c1171e5ef56d5129371226506225aa927e07abf7",
+      "output": "8be1635de6384413051724390198c0585cb639e199e1774779aa01467d4d6f95"
+    },
+    "d61c": {
+      "input": "9bf87d3007dc30111e933b7b05655fe6ef7992772e462465c4ec3d62caae1fa9",
+      "output": "b9d692766e41e7cabdcc7084fe44fcc65f8df4bb1f638f7e412c017e77e7253f"
+    },
+    "p61c": {
+      "input": "b762a8c8a1ad1742b112f255d93daf88660879c0859d6b167c7ad891c30710e5",
+      "output": "4abb6d3a6f87f01c0da231c2258003d581794601bec0a1f80b7fe315d098f5eb"
+    },
+    "q61c": {
+      "input": "ce97e97fcc509b3ef1511cf6ac1c07c12c83acf166b4a9cd65e9e61059f56401",
+      "output": "7b3004850794bd803896f6b17ddff1681d8f59b79f4b650d26b969cb1261dd69"
+    },
+    "r61c": {
+      "input": "20b5fc7b0dd78c477c65d696c1171e5ef56d5129371226506225aa927e07abf7",
+      "output": "8be1635de6384413051724390198c0585cb639e199e1774779aa01467d4d6f95"
+    }
+  },
+  "review_index": "f22220ce8187f09d6f4cbcf6df8e9768b6cdd245a3c887e2e743f8fb034d4e7c"
+}

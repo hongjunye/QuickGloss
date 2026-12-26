@@ -1,0 +1,25 @@
+id	split	category	source	required	forbidden
+q01	replication	time	The records span 18 years, although individual patients were followed for at most 42 months.	18\s*年;42;月;随访|追踪|跟踪|观察	18\s*岁
+q02	replication	time	At the time of the interview, the participants were 56 to 76 years old.	56;76\s*岁;参与|受访|被访|研究对象|对象|参加|受试	
+q03	replication	time	The museum is 80 years old, but the public reading room opened only last May.	80;博物馆;阅览|阅读;去年|上年|上个|5\s*月|五月	80\s*岁
+q04	replication	statistics	The reported value of 14.6 days was a median, not an arithmetic mean.	14\.6;中位;均数|均值|平均;非|不|未|无|没有	
+q05	replication	statistics	After adjustment for age and sex, the difference failed to reach statistical significance (P = 0.19).	0\.19;年龄;性别;统计;未|不|无|没|难以	
+q06	replication	statistics	Among the 256 participants, 11 withdrew. The relative risk was 0.92 (95% CI, 0.81–1.05).	256;11;相对风险|相对危险|相对风险比|相对危害|相对罹患|RR;0\.92;95\s*%;CI|置信|信赖;0\.81;1\.05	
+q07	replication	statistics	The analysis was inconclusive and cannot rule out a small benefit.	不|未|无|没|无法;排除|排斥|否定;效|利|好处|益|改善	
+q08	replication	biomed	In the chart legend, a hollow circle denotes a missing LDL-C measurement, whereas a solid circle denotes a missing HDL-C measurement.	LDL-C;HDL-C;空心|空白|中空;实心|实圆|填充|黑色	
+q09	replication	biomed	After 6 months, serum creatinine had fallen from 1.27 mg/dL to 0.99 mg/dL.	6;月;血清;肌酐|肌酸酐;1\.27;0\.99;mg/dL|毫克/分升;降|减|下跌	
+q10	replication	biomed	The review covers antibody affinity, CAR-T cell therapy and the cost of long-term follow-up.	抗体;亲和;CAR[ -]?T;随访|追踪|跟踪;成本|花费|开支|费用|代价	
+q11	replication	biomed	The trial registry lists mRNA and LNP as separate search terms.	mRNA;LNP;检索|搜索|查询;单独|不同|分别|分开|独立|各自|两个	
+q12	replication	meaning	The patients, but not their relatives, had access to the results before Friday.	患者|病人;亲|家属;结果;周五|星期五|礼拜五;不|非|无|未|没	
+q13	replication	meaning	The committee found an association, yet declined to infer that the policy caused the decline.	相关|关联|关系|联系;因|导致|造成|引起;不|未|拒|没	
+q14	replication	meaning	We cannot tell whether the change preceded the increase in hospital admissions.	无法|不能|不清楚|难以|并不|尚不|不知;住院|入院;先|前|早	
+q15	replication	patent	The housing according to claim 26 includes a hinged lid and a slot for a replaceable filter.	权利要求;26;外壳|壳体|机壳|箱体|罩壳|机箱|壳;盖;槽|孔;滤	
+q16	replication	patent	A sensor assembly as recited in any one of claims 10 through 12, wherein the cable is detachable.	传感|感测;权利要求;10;12;可拆|可分|可卸|可脱|可移;电缆|线缆|缆线	
+q17	replication	patent	The insurer denied her claim because the damage predated the policy.	保险;索赔|理赔|赔偿;前|早|先	权利要求
+q18	replication	headline	City to reopen rail link after six months of repairs	铁路|铁道|轨道|列车|火车;恢复|开通|通车|重启|重开|重新开放|重新开|复通|重建;半年|六个?月|6\s*个?月	
+q19	replication	ad	More time for the story. Less time looking for the page.	故事;少|省|短;页|翻找	
+q20	replication	social	They canceled the morning train, so I'm working from home. No big deal.	火车|列车|班车;家;没什么|没事|没关系|不算|不是什么|小事|无所谓|不要紧|没有什么|没啥|大不了|不大|问题不大	
+q21	replication	social	Give me a minute. I'm still on the fence about the new design.	设计|方案;犹豫|拿不定|没想好|观望|摇摆|没决定|没有决定|还没|不确定|举棋不定|不置可否|迟疑	栅栏|篱笆|围栏
+q22	replication	zh-en	延长随访后，住院率没有显著下降。	follow[- ]?up;hospital|admission;significan;not|no\b|non[- ]?significant|insignificant|lack|failed|didn;decreas|declin|drop|fall|fell|reduct|reduc|lower	
+q23	replication	zh-en	审核人员发现 3 份重复报告，作者随后更正了表格。	3|three;duplicat|repea|redundan;author;correct|revis|amend|updat;table	
+q24	replication	zh-en	两位读者都没有注意到标题中的双关语。	reader;pun|play on words|double meaning|double entendre|wordplay;neither|no\b|not|didn|fail|miss|overlook	

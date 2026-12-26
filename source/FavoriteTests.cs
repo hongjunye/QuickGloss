@@ -87,8 +87,132 @@ namespace QuickGloss {
             ambiguous.Match("TCEs recur.","TCE 和 TCE");
             Check(!ambiguous.Complete,"do not guess when a repeated acronym has no distinguishing context");
         }
+        static int ReopenChecks(string dir,string html) {
+            Catalog.Root=Path.Combine(Environment.GetEnvironmentVariable("QG_TEST_ROOT"),"Resources");
+            Catalog.Data=Path.Combine(dir,"data");Directory.CreateDirectory(Catalog.Data);
+            ReadingMemory.Enabled=true;
+            var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
+            UI.LoadStyles(app);readerImages=dir;
+            int result=1;
+            app.Dispatcher.BeginInvoke(new Action(async delegate{
+                DocumentReader reader=null;
+                try {
+                    QuietTests.Verify();
+                    var uri=new Uri("https://example.org/sample-paper");
+                    var store=new FavoriteStore(Path.Combine(dir,"shelf"));
+                    var article=WebSource.Parse(File.ReadAllText(html),uri,CancellationToken.None,uri);
+                    var rows=article.AllRows.ToList();
+                    Check(rows.Count==5,"fixture headings and body");
+                    foreach(var r in rows)r.Set("旧译文 "+r.Number,true);
+                    store.Write(Favorite.Suggest(article),article);
+                    var backend=new SampleApi();var client=new TranslationClient(backend);
+                    var local=new Options{Direction=1};
+                    var cloud=DemoOptions();cloud.Model="next-reader-model";
+                    Func<Task> open=async ()=>{
+                        reader=new DocumentReader(client,local,false,delegate{},new FavoriteStore(Path.Combine(dir,"shelf")));
+                        var w=reader.Window;
+                        w.ShowActivated=false;w.ShowInTaskbar=false;w.Width=1120;w.Height=740;
+                        QuietTests.Verify();w.Show();
+                        ((TextBox)w.FindName("Url")).Text=uri.AbsoluteUri;ClickReader(w,"Online");
+                        await WaitFor(()=>((Button)w.FindName("Stop")).Visibility==Visibility.Collapsed);
+                        await ArrangeReader(w,1120,708);
+                    };
+                    await open();
+                    var win=reader.Window;
+                    var shown=((ItemsControl)win.FindName("Pairs")).Items.Cast<Passage>().ToList();
+                    Check(shown.Count==5 && shown.All(r=>r.Output.StartsWith("旧译文")),"cold read saved translations");
+                    var toggle=(CheckBox)win.FindName("AutoMatch");
+                    toggle.IsChecked=true;await ArrangeReader(win,1120,708);
+                    Check(toggle.IsChecked==true && ((Border)win.FindName("MatchTip")).IsVisible &&
+                        ((TextBlock)win.FindName("MatchPrivacy")).Text.Contains("仅在本机") &&
+                        backend.Sent.Count==0,"local pairing shows notice and sends nothing");
+                    ReaderLayout(win,"local-match",1120,708);
+                    reader.SetOptions(cloud,false);
+                    Check(toggle.IsChecked==false,"local opt-in never grants cloud consent");
+                    toggle.IsChecked=true;
+                    Check(toggle.IsChecked==true && ((TextBlock)win.FindName("MatchPrivacy")).Text.Contains("额外费用"),"cloud matching opt-in");
+                    reader.SetOptions(local,false);
+                    Check(toggle.IsChecked==false,"moving to a local tier turns off matching");
+                    reader.SetOptions(cloud,false);
+                    ClickReader(win,"RefreshTranslations");
+                    await WaitFor(()=>((Button)win.FindName("Stop")).Visibility==Visibility.Collapsed);
+                    await ArrangeReader(win,1120,708);
+                    ReaderLayout(win,"refreshed",1120,708);
+                    foreach(var r in shown) Console.WriteLine("REFRESH "+r.Number+" "+r.Output);
+                    Check(((TextBlock)win.FindName("Status")).Text.Contains("保存到收藏"),"saved confirmation after successful write");
+                    Check(shown.Any(p=>p.ReviewTip!=null) && !ChildrenOfType<TextBlock>(win).Any(t=>t.IsVisible && t.Text.StartsWith("请核对")),"internal review retained without reader warning labels");
+                    var translated=shown.Select(r=>r.Output).ToList();
+                    Check(shown.All(r=>r.Done && !r.Output.StartsWith("旧译文")),"explicit refresh changes main title, headings and body");
+                    Check(store.Read(uri).AllRows.Select(r=>r.Output).SequenceEqual(translated),"new translation saved before window closes");
+                    win.Close();await open();
+                    var again=((ItemsControl)reader.Window.FindName("Pairs")).Items.Cast<Passage>().ToList();
+                    Check(again.Select(r=>r.Output).SequenceEqual(translated),"saved content survives new reader and previous model");
+                    ReaderLayout(reader.Window,"reopened",1120,708);
+                    Check(backend.Sent.Count==3 && backend.Sent.Contains(shown.First().Source),"title and body went through newly selected service, no calls on reopen");
+                    Check(again[1].Output=="研究亮点" && again[3].Output=="摘要","reader headings never contain dictionary lists");
+                    var fresh=reader.Window;
+                    Check(again.All(r=>r.TranslatedBy==cloud.Engine) && ((TextBlock)fresh.FindName("Provider")).Text.Contains(cloud.Model),
+                        "saved engine label restored even when active model differs");
+                    Check(!File.ReadAllText(Directory.GetFiles(Path.Combine(dir,"shelf"),"*.qgf").Single()).Contains(cloud.Key),"no credential in saved labels");
+                    ClickReader(fresh,"RefreshTranslations");
+                    await WaitFor(()=>((Button)fresh.FindName("Stop")).Visibility==Visibility.Collapsed);
+                    await ArrangeReader(fresh,1120,708);
+                    var retranslated=store.Read(uri).AllRows.ToArray();
+                    Check(retranslated.All(r=>r.TranslatedBy==local.Engine) && retranslated.First().Output!=translated.First() &&
+                        retranslated.First().Output.Any(c=>c>='一' && c<='龥'),"real offline model refresh updates title and profile");
+                    ReaderLayout(fresh,"offline",1120,708);
+                    fresh.Close();await open();
+                    var reopened=((ItemsControl)reader.Window.FindName("Pairs")).Items.Cast<Passage>().ToList();
+                    Check(reopened.Select(p=>p.Output).SequenceEqual(retranslated.Select(p=>p.Output)) &&
+                        reopened.All(p=>p.TranslatedBy==local.Engine) && backend.Sent.Count==3,"offline translations survive close and reopen without sending content");
+                    ReaderLayout(reader.Window,"offline-reopened",1120,708);
+                    reader.Window.Close();
+                    var many=Enumerable.Range(1,241).Select(i=>new Passage(i,i==1?"A different article heading":i==241?"Another section on the next page.":"One paragraph.",i==1){Level=i==1?1:0}).ToList();
+                    foreach(var r in many) r.Set("原有译文",true);
+                    var tab=new PdfTable{Rows=2,Widths=new[]{.5,.5},Title="Table 1"};
+                    tab.Cells.Add(new PdfTable.Cell{Text="City"});tab.Cells.Add(new PdfTable.Cell{Column=1,Text="Count"});
+                    tab.Cells.Add(new PdfTable.Cell{Row=1,Text="Example"});tab.Cells.Add(new PdfTable.Cell{Row=1,Column=1,Text="23"});
+                    many[6]=new Passage(7,tab.Text){Figure=new ArticleFigure{Table=tab,Label="Table 1"}};
+                    many[6].Set("旧表格译文\n城市\t数量\n示例\t23",true);
+                    var longer=new Reading("Long",many){ArticleUrl=uri};
+                    var custom=Favorite.Suggest(longer);custom.Title="我的自定义收藏标题";store.Write(custom,longer);
+                    await open();fresh=reader.Window;
+                    reader.SetOptions(cloud,false);
+                    ClickReader(fresh,"RefreshTranslations");
+                    await WaitFor(()=>((Button)fresh.FindName("Stop")).Visibility==Visibility.Collapsed);
+                    var multi=store.Read(uri);
+                    var grid=multi.AllRows.Single(p=>p.HasTable);
+                    Check(multi.Count==2 && multi.Bookmark.Title==custom.Title && multi.AllRows.Where(p=>!p.HasTable).All(p=>p.TranslatedBy==cloud.Engine) &&
+                        multi.AllRows.Last().Output=="模拟译文","multi-page refresh saves both pages and preserves the custom bookmark name");
+                    Check(grid.Output.StartsWith("旧表格译文") && grid.CaptionText==grid.Source && grid.TableExpanded &&
+                        !backend.Sent.Contains("Example"),"original structured HTML table is not retranslated with the article");
+                    result=0;
+                } catch(Exception ex){Console.WriteLine(ex);}
+                finally {if(reader!=null) reader.Window.Close();LocalEngine.Release();Lexicon.Close();app.Shutdown();}
+            }));
+            app.Run();return result;
+        }
+        static void CheckSharingLocks() {
+            int attempts=0;
+            LocalWrite.Retry(()=>{
+                if(++attempts==1) throw new IOException("busy",unchecked((int)0x80070020));
+                if(attempts==2) throw new IOException("locked",unchecked((int)0x80070021));
+            });
+            Check(attempts==3,"sharing violations retire before replacing a saved snapshot");
+            bool conflict=false;
+            attempts=0;
+            try {LocalWrite.Retry(()=>{attempts++;throw new IOException("exists",unchecked((int)0x80070050));});}
+            catch(IOException){conflict=true;}
+            Check(conflict && attempts==1,"no automatic overwrite when a destination appears");
+            bool stopped=false;
+            attempts=0;
+            try {LocalWrite.Retry(()=>{attempts++;throw new IOException("busy",unchecked((int)0x80070020));});}
+            catch(IOException) {stopped=true;}
+            Check(stopped && attempts==6,"persistent sharing violation stops within the retry budget");
+        }
         static async Task FavoriteChecks() {
             PhraseChecks();
+            CheckSharingLocks();
             var folder=Path.Combine(Path.GetTempPath(),"QuickGloss-favorites-"+Guid.NewGuid().ToString("N"));
             var store=new FavoriteStore(folder);
             var uri=new Uri("https://example.org/trail");
@@ -147,6 +271,9 @@ namespace QuickGloss {
                 Check(MarkedRun(boxes(3)[0]).Text=="PDF" && MarkedRun(boxes(3)[1]).Text=="PDF" && api.Sent.Count==0,
                     "unique shared terms highlight both sides without a network request");
                 select(boxes(1)[0],"sunrise"); ClickReader(w,"Marker"); await layout();
+                // Dictionary alignment finishes off-thread after a frame has
+                // been arranged. Wait for the actual operation, even under load.
+                await WaitFor(()=>api.Sent.Count>0 || rows[1].Marks.Single().Complete);
                 Check(rows[1].Marks.Single().Right<0 && api.Sent.Count==1 && ((Border)w.FindName("MatchTip")).Visibility==Visibility.Collapsed,"uncertain match does not guess or flash a reminder");
                 select(boxes(1)[1],"日出");
                 Check(button("LinkMark").Visibility==Visibility.Visible,"opposite side offers manual pairing");
@@ -157,7 +284,13 @@ namespace QuickGloss {
                 await WaitFor(()=>rows[2].Marks.Single().Complete); await layout();
 
                 Check(api.Sent.Count==2 && MarkedRun(boxes(2)[0]).Text=="stone bridge","automatic matching maps a Chinese phrase back to English");
-                await WaitFor(()=>store.Read(uri).AllRows.ElementAt(2).Marks!=null);
+                // A snapshot saved during alignment can legitimately contain
+                // only the first side. Wait for the persisted pair, then read
+                // it again independently before closing the live reader.
+                await WaitFor(()=>{
+                    var marks=store.Read(uri).AllRows.ElementAt(2).Marks;
+                    return marks!=null && marks.Count==1 && marks.Single().Complete;
+                });
                 Check(store.Read(uri).AllRows.ElementAt(2).Marks.Single().Complete,"background save persists paired offsets without closing the reader");
                 ReaderLayout(w,"paired-marks",1080,625);
                 var extraRows=Enumerable.Range(1,241).Select(i=>new Passage(i,"The morning walk.")).ToList();
@@ -185,13 +318,13 @@ namespace QuickGloss {
                 field("SavedFolder").Text="户外读物"; ClickReader(w,"SaveFavorite");
                 Check(store.Read(uri).Bookmark.Folder=="户外读物","edit an existing category without discarding notes");
                 ClickReader(w,"CloseShelf");
-                reader.SetOptions(new Options {Model="another-model",Key=DemoOptions().Key},false);
+                reader.SetOptions(new Options { Local=new PreferencesData{Tier=Tier.Cloud}, Model="another-model",Key=DemoOptions().Key},false);
                 Check(rows.All(r=>r.Done),"switching models preserves the saved translation");
                 w.Close();
                 reader=new DocumentReader(client,DemoOptions(),false,delegate {},store); w=reader.Window;
                 field("Url").Text=uri.AbsoluteUri; ClickReader(w,"Online"); await WaitFor(idle); await layout();
-                Check(((CheckBox)w.FindName("AutoMatch")).IsChecked==true && ((Border)w.FindName("MatchTip")).Visibility==Visibility.Collapsed,
-                    "restore smart setting silently on next launch");
+                Check(((CheckBox)w.FindName("AutoMatch")).IsChecked==false && ((Border)w.FindName("MatchTip")).Visibility==Visibility.Collapsed,
+                    "new reader starts with matching off");
                 var restored=((ItemsControl)w.FindName("Pairs")).Items.Cast<Passage>().ToArray();
                 ReaderLayout(w,"compact",800,480);
                 Check(restored.Length==4 && restored.All(r=>r.Done) && MarkedRun(boxes(1)[1]).Text=="日出" && api.Sent.Count==2,
@@ -288,7 +421,7 @@ namespace QuickGloss {
                 Check(TextMark.Locate("cat cat","cat")==-1 && TextMark.Locate("cats","cat")==-1,"ambiguous words and partial matches are not guessed");
             } finally {
                 w.Close();
-                if(Directory.Exists(folder)) Directory.Delete(folder,true);
+                if(Directory.Exists(folder)) LocalWrite.Retry(()=>Directory.Delete(folder,true));
             }
         }
     }

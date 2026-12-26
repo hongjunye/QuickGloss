@@ -1,0 +1,49 @@
+id	source	answer	expect	category
+P01	We walked for 2.75 h.	我们走了2.75小时。	ok	duration
+P02	An interval of 79 sec was allowed.	允许的间隔为79秒。	ok	duration
+P03	The queue lasted 10s.	排队用了10秒。	ok	duration
+P04	The room was available for 12 mins.	房间可用12分钟。	ok	duration
+P05	The change lasted for 1 wk.	这项改变持续了1周。	ok	duration
+P06	We finished after 8 days and 3 hrs.	8天3小时后我们结束。	ok	duration
+P07	会议推迟了 32 秒。	The meeting was delayed by 32s.	ok	duration
+P08	这学期有 16 周。	The term lasts 16 wks.	ok	duration
+P09	No new votes were recorded for 2 h.	2小时内没有记录到新的投票。	ok	duration
+P10	The study lasted 3 yr.	研究持续3年。	ok	duration
+P11	We spoke for 15 min and 9 sec.	谈了15分钟9秒。	ok	duration
+P12	The journey took 2 hr 11 min.	旅程耗时2小时11分钟。	ok	duration
+P13	The puzzle was published on 13 Oct 2014.	谜题于2014年10月13日发表。	ok	date
+P14	The band formed on March 8, 1967.	乐团于1967年3月8日组建。	ok	date
+P15	On Apr. 9, 2012 we attended a talk.	2012年4月9日我们听了讲座。	ok	date
+P16	面试时间为2025年8月09日。	Interview on August 9, 2025.	ok	date
+P17	05 Nov 2019 and 06 Jan 2021	2019年11月5日和2021年1月6日	ok	date
+P18	July 02, 2017 at 5 p.m.	2017年7月2日下午5点	ok	date
+P19	29 Feb 2000	2000年2月29日	ok	date
+P20	11 May 2020: we may be delayed by 1 h.	2020年5月11日，我们可能晚1小时。	ok	date
+P21	SCHEME:	示意图：	ok	heading
+P22	TABLE	表	ok	heading
+P23	FIGURE:	图：	ok	heading
+P24	OPEN ACCESS:	开放获取：	ok	heading
+P25	The gate closed after 48 h.	大门在48后关闭。	flag	changed
+P26	18 s per lap	每圈18分钟	flag	changed
+P27	The plant was studied for 9 wks.	观察该植物9天。	flag	changed
+P28	7 min and 5 sec	7秒5分钟	flag	changed
+P29	持续 97 秒。	It lasted 97.	flag	changed
+P30	The table lists 2 h and 8 h.	表格列出了2小时和9小时。	flag	changed
+P31	3 h, 2 h, 3 h	3小时、3小时、2小时	flag	changed
+P32	The library opened on 9 November 1916.	图书馆于1916年9月11日开放。	flag	changed
+P33	April 31, 2021	2021年4月31日	flag	changed
+P34	The invoice was dated 6 July 2014.	发票日期是2014年7月5日。	flag	changed
+P35	He arrived on 02 Feb 2011 and left on 08 Feb 2011.	他于2011年2月2日抵达，2011年2月2日离开。	flag	changed
+P36	We could not return on August 21, 2023.	我们在2023年8月21日返回了。	flag	changed
+P37	The price on Aug 18, 2022 was 10%.	2022年8月18日的价格是12%。	flag	changed
+P38	TABLE:	补充材料：	flag	changed
+P39	OPEN ACCESS	开放获取（2020年）	flag	changed
+P40	SUPPLEMENTARY MATERIAL	补充数据：第3页	flag	changed
+P41	Fish reached 5 m in length.	鱼长5分钟。	flag	safe
+P42	Use package data_16h.csv.	请使用软件包 data_16h.csv。	ok	safe
+P43	They released version 4.6h this year.	他们今年发布了4.6h版本。	ok	safe
+P44	Label A18s is valid.	标识 A18s 有效。	ok	safe
+P45	The width is 8 cm.	宽度为8毫米。	flag	safe
+P46	The theater was rebuilt in the 1970s.	剧院重建于1970年代。	ok	safe
+P47	Read section 3d.	请阅读第3d节。	ok	safe
+P48	It might take 11 hrs.	需耗时11小时。	flag	safe

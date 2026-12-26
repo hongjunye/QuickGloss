@@ -1,0 +1,49 @@
+id	split	category	source	target
+T01	format	diagnosis	比较基线与随访时的血清指标，以评估系统性红斑狼疮（SLE）患者的疾病活动度。	systemic lupus erythematosus
+T02	format	diagnosis	在校正年龄和吸烟史后，这一差异在慢性阻塞性肺疾病（COPD）患者中仍存在。	chronic obstructive pulmonary disease
+T03	format	diagnosis	研究以术后30天为界，比较结直肠癌患者两次随访期间的生活质量。	colorectal cancer
+T04	format	diagnosis	对80例经组织学确认的鳞状细胞癌进行回顾性分析，其中12例缺少分期记录。	squamous cell carcinoma
+T05	format	diagnosis	这一发现能否推广到肝细胞癌患者仍不明确。	hepatocellular carcinoma
+T06	format	diagnosis	该研究显示，既往接受过治疗的晚期非小细胞肺癌（NSCLC）患者更可能提前退出。	non-small cell lung cancer
+T07	format	diagnosis	小细胞肺癌组与非小细胞肺癌组的平均年龄分别为62岁和60岁。	small cell lung cancer+non-small cell lung cancer
+T08	format	diagnosis	克罗恩病患者在第8周的缓解率与对照组相近。	Crohn's disease
+T09	format	diagnosis	溃疡性结肠炎患者中有28%报告了睡眠障碍，原因尚不明确。	ulcerative colitis
+T10	format	diagnosis	在欧洲三个中心，研究人员共纳入了315例帕金森病患者和90名健康对照者。	Parkinson's disease
+T11	format	diagnosis	一项新的队列研究对比了有无自身免疫性疾病家族史的患者。	autoimmune disease
+T12	format	diagnosis	研究设计未考虑冠状动脉疾病与慢性肾脏病之间的相互作用。	coronary artery disease+chronic kidney disease
+T13	format	diagnosis	分析仅限于首次确诊急性髓系白血病的成人。	acute myeloid leukemia
+T14	format	diagnosis	这项调查没有区分阿尔茨海默病与其他类型的痴呆。	Alzheimer's disease
+T15	format	diagnosis	接受随访的儿童中，急性淋巴细胞白血病（ALL）的复发风险并未增加。	acute lymphoblastic leukemia
+T16	format	diagnosis	两名先前患有代谢综合征的受试者未参加最后一次访视。	metabolic syndrome
+T17	format	diagnosis	研究者报告了细胞因子释放综合征（CRS）的发生时间、持续时间和严重程度。	cytokine release syndrome
+T18	format	diagnosis	新诊断的肾细胞癌患者被分为三组，分别接受为期12、18或24个月的随访。	renal cell carcinoma
+T19	format	diagnosis	从这份登记表中无法确定类风湿关节炎（RA）的发病日期。	rheumatoid arthritis
+T20	format	diagnosis	与2019年相比，2022年前列腺癌的筛查率下降了5个百分点。	prostate cancer
+T21	format	diagnosis	摘要没有说明有多少晚期癌症患者完成了第二次调查。	advanced cancer
+T22	format	diagnosis	我们按性别报告了2 型糖尿病患者的年龄分布与随访频率。	type 2 diabetes
+T23	format	diagnosis	在复发性多发性骨髓瘤患者中，生活质量与病程之间的相关性很弱。	multiple myeloma
+T24	format	diagnosis	在首次入院前，受试者可能已有炎症性肠病的症状。	inflammatory bowel disease
+T25	format	diagnosis	对接受治疗的受试者进行分层时，心血管疾病史被视为潜在的混杂因素。	cardiovascular disease
+T26	format	diagnosis	由两名医师独立审阅弥漫大 B 细胞淋巴瘤患者的病历，意见不一致时由第三名医师复核。	diffuse large B-cell lymphoma
+T27	format	diagnosis	研究未发现1 型糖尿病患者组的住院风险有显著差异。	type 1 diabetes
+T28	format	diagnosis	有4例转移性癌症未记载原发部位，另有1例缺少随访。	metastatic cancer
+T29	format	diagnosis	两份报告都没有说明是否排除了患有小细胞肺癌的受试者。	small cell lung cancer
+T30	format	diagnosis	这两项研究均纳入了系统性红斑狼疮患者，但只有一项记录了抗体水平。	systemic lupus erythematosus
+T31	format	diagnosis	既往研究发现，类风湿关节炎患者也可能出现慢性肾脏病。	rheumatoid arthritis+chronic kidney disease
+T32	format	diagnosis	鳞状细胞癌组的中位年龄为65岁，比腺癌组高3岁。	squamous cell carcinoma
+T33	format	control	只有第一次检查报告包含“轻微”一词，后续记录中未再出现。	-
+T34	format	control	请登录接收系统，确认您的名字和住址。	-
+T35	format	control	我们买了2件外套，第二件打了八折。	-
+T36	format	control	三份报告分别编号为 A、B 和 C。	-
+T37	format	control	评审人员决定重写有关药代动力学特征的段落。	-
+T38	format	control	导出所有标签时，请保留空行。	-
+T39	format	control	这家医院把试点项目推迟到了明年3月。	-
+T40	format	control	没有证据表明这是由设备故障引起的。	-
+T41	format	control	我确实想试试，但周末可能没空。	-
+T42	format	control	为了减少误差，每个样本均测量了3次。	-
+T43	format	control	“下周再说。”她一边关门一边回答。	-
+T44	format	control	研究人员收集了120名受试者的年龄和性别。	-
+T45	format	control	点击“另存为”可将附件保存在本机。	-
+T46	format	control	请比较均值与中位数，不能只看样本量。	-
+T47	format	control	问卷同时记录了既往住院史和家族史。	-
+T48	format	control	这里的“中心”指的是研究机构，和地理位置无关。	-
