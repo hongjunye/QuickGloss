@@ -4,6 +4,8 @@
 
 ## 从本次交付复建
 
+如果要复建程序，下载[便携 ZIP](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Windows.zip) 和[对应的校验文件](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Windows.zip.sha256)。仅安装 QuickGloss 时，下载 [Windows 自解压包](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Windows-Compact.exe) 即可。程序恢复词库和 Mozilla 资源时会用到原始发布地址，移动主下载入口时应保留这些组件链接。
+
 把同版 Windows 便携 ZIP 和对应的 `.zip.sha256` 放在源码目录的上一级。校验值应与可信的交付记录相符。恢复脚本只提取受支持的资源文件，检查词库、Mozilla 及文档适配器，拒绝覆盖不同的本地资源。首次编译需要下载固定的 NuGet 依赖。
 
 ```powershell

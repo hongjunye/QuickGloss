@@ -8,11 +8,13 @@
 
 想试试对照阅读，打开[这篇 PLOS Medicine 文章](https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1004841)就行。下面用它演示怎么读网页和 PDF。
 
-[下载](https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta1)　[English](#english)
+**[下载 Windows 版（.exe，96.8 MiB）](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Windows-Compact.exe)**　[English](#english)
 
 ## 01　安装和升级
 
-[紧凑包](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Windows-Compact.exe)和 [ZIP](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Windows.zip) 选一个就行。两个包带的程序、模型和词库相同。紧凑包会直接展开词库，ZIP 版把词库压缩存放。解压到新文件夹，双击 **QuickGloss.exe**。旁边的 **Resources** 也要留着。
+双击下载好的 **QuickGloss-2.0.0-beta1-Windows-Compact.exe**，选一个新的文件夹。解压完成后，打开里面的 **QuickGloss.exe**。旁边的 **Resources** 也要留着。
+
+只需下载上面这一个文件，词库和极速翻译都在里面。需要手动解压时，也可以选[完整 ZIP](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Windows.zip)。两个版本选一个就够了。
 
 关掉主窗口后，QuickGloss 还在运行。要改设置或者退出，到任务栏右下角找橙色图标。习惯用快捷键的话，可以在「基础设置」启用 **Ctrl+Alt+Q**，随时打开翻译设置。
 
@@ -192,6 +194,16 @@
 
 <img src="images/11-figure-legend.png" alt="分段对照里，图旁边是 GPT-6.3 Astra 翻译的图注" width="1090">
 
+### 一张图有好几个小图，怎么看？
+
+打开 [JCI Insight 的这篇文章](https://insight.jci.org/articles/view/195917)，下载 PDF，拖到「对照阅读」。跳到第 9 页，选「分段对照」，找图 4，点图注旁的「译」。想知道最下面那排蓝色代表什么，直接看右边 **（C）** 这一句。点「英文原文」可以核对原句。
+
+<img src="images/v2/figure-4.png" alt="JCI Insight 第 9 页，图 4 的热图、网络图和显微图在左，中文图注在右" width="1090">
+
+[另一篇文章](https://www.thno.org/v15p10028.htm)的图 3 在 PDF 第 5 页。左侧小图里有不少英文标记，右边翻译的是图注，图里的字仍然保留原样。
+
+<img src="images/v2/figure-3.png" alt="Theranostics 第 5 页，左侧保留图 3 的图像与坐标轴，右侧列出 A、B、C 对应的中文说明" width="1090">
+
 ## 09　下次接着读
 
 ### 做标记
@@ -292,9 +304,11 @@ OpenAI 和 DeepSeek 的参考单价由程序读取。默认每 7 天更新一次
 
 ## 12　示例和署名
 
-本文用的是 Miguel Á. González-Gay 等人发表于 PLOS Medicine 的[系统性红斑狼疮研究](https://doi.org/10.1371/journal.pmed.1004841)。可以直接读[出版社网页](https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1004841)，下载[原始 PDF](https://journals.plos.org/plosmedicine/article/file?id=10.1371/journal.pmed.1004841&type=printable)，或查阅 [PubMed Central 存档](https://pmc.ncbi.nlm.nih.gov/articles/PMC12680241/)。
+网页和 PDF 分段示例用的是 Miguel Á. González-Gay 等人发表于 PLOS Medicine 的[系统性红斑狼疮研究](https://doi.org/10.1371/journal.pmed.1004841)。可以直接读[出版社网页](https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1004841)，下载[原始 PDF](https://journals.plos.org/plosmedicine/article/file?id=10.1371/journal.pmed.1004841&type=printable)，或查阅 [PubMed Central 存档](https://pmc.ncbi.nlm.nih.gov/articles/PMC12680241/)。
 
 论文 © 2025 González-Gay et al.，依 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 节选、重排，添加中文机译和高亮。网页摘要和图注用 ChatGPT 订阅的 GPT-6.3 Astra，PDF 分段引言用 OpenAI API 的 GPT-6 Luna 快速模式。两个模型翻译了同一批选段，图里保留了原始译文。中文翻译仅供演示，未经作者和期刊审定。账号、密钥状态、路径和部分提示用了演示数据。
+
+另外两幅图分别出自 Steve D. Guzman 等人的 [JCI Insight 论文，图 4](https://doi.org/10.1172/jci.insight.195917)（© 2026 Guzman et al.）和 Sua Bae 等人的 [Theranostics 论文，图 3](https://doi.org/10.7150/thno.98098)（© 2025 作者）。两图按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 节选并重排，图注由 ChatGPT 订阅的 GPT-6.3 Astra 翻译。
 
 QuickGloss 由 [@hongjunye](https://github.com/hongjunye) 开发，[OpenAI](https://github.com/openai) 的 [@codex](https://github.com/codex) 协助编写代码、测试和这份指南。
 
@@ -304,7 +318,7 @@ QuickGloss 由 [@hongjunye](https://github.com/hongjunye) 开发，[OpenAI](http
 
 ### Try it with one word
 
-Download the [compact package or ZIP](https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta1). Check the SHA-256 hash, extract everything into a new folder and run **QuickGloss.exe**. Select **affinity** in a browser and click the orange icon. A Chinese definition should appear, even offline.
+Download [QuickGloss for Windows x64](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta1/QuickGloss-2.0.0-beta1-Windows-Compact.exe). The .exe includes the offline dictionaries and the fast translation engine. Check the SHA-256 hash, extract everything into a new folder and run **QuickGloss.exe**. Select **affinity** in a browser and click the orange icon. A Chinese definition should appear, even offline.
 
 This unsigned beta runs on Windows 10 or 11 x64 with .NET Framework 4.8. The built-in browser and PDF export from the reader use Microsoft Edge WebView2. If you’re upgrading, exit the old copy from the tray first. Keep the old folder and back up `%LOCALAPPDATA%\QuickGloss`. Use the same Windows account so QuickGloss can import your saved settings.
 
@@ -322,4 +336,4 @@ The main window sets the default for selected text. In **基础设置**, pick se
 
 Under **云端**, choose your ChatGPT subscription, OpenAI, DeepSeek or a custom API. An orange lightning bolt means Fast mode is on. When your subscription runs out, QuickGloss pauses. Switching to a paid API takes a separate decision. Cloud requests include the text and relevant terms. Use a local model for confidential files.
 
-Screenshots show excerpts from [González-Gay et al., PLOS Medicine (2025)](https://doi.org/10.1371/journal.pmed.1004841) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with translations and highlights added.
+Screenshots show excerpts from [González-Gay et al., PLOS Medicine (2025)](https://doi.org/10.1371/journal.pmed.1004841), [Guzman et al., JCI Insight, Fig. 4](https://doi.org/10.1172/jci.insight.195917) and [Bae et al., Theranostics, Fig. 3](https://doi.org/10.7150/thno.98098) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with translations and highlights added.

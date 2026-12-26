@@ -2,7 +2,13 @@
 
 **v2.0.0-beta1 · 2026-12-26 · Windows 10 x64，内部版本 19044，.NET Framework 4.8**
 
-这次检查了安装、升级、阅读、界面、云端请求和发布文件。真实翻译只用于[图文指南](guide.md)中的论文示例。未重跑整套模型质量评测。
+这次检查了安装、升级、阅读、界面、云端请求和发布文件。真实翻译只用于首页和[图文指南](guide.md)中的公开论文示例。未重跑整套模型质量评测。
+
+## Windows 下载入口
+
+主下载只提供已验证的 x64 自解压包，SHA-256 为 `37aea9d9887b2f9c12bdbb89b4562bd6a89d17dc6bbce58bc37d9c83e59a64c0`。同版 ZIP、校验文件和 9 个供程序单独恢复资源的压缩包保留在[组件归档](https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta1)。程序和资源版本均为 2.0.0-beta1。
+
+补充的 [JCI Insight 图 4](https://doi.org/10.1172/jci.insight.195917) 和 [Theranostics 图 3](https://doi.org/10.7150/thno.98098) 来自公开 PDF。只提交了两段图注，分别用 ChatGPT 订阅的 GPT-6.3 Astra 请求一次。截图保留程序输出，使用隔离桌面重放，截图期间无模型请求。图注未计入下方 PLOS Medicine 的对比结果。
 
 ## 安装与回退
 
