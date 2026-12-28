@@ -116,6 +116,7 @@ namespace QuickGloss
         internal Action<string,string> RecordRepair {get;set;}
 #endif
         internal bool ReadingText, ReaderPassage, ReaderHeading, ReaderCaption, ReaderRetry, TableCell, Biomedical;
+        internal bool KeepFastWorker;
         // Transient state for this one local reading request, never copied
         // to another paragraph or a credential profile.
         internal bool ReaderCorrectionTried;

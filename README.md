@@ -3,16 +3,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta4-windows/QuickGloss-2.0.0-beta4-Windows-Compact.exe"><img src="docs/images/showcase/download.png" width="386" alt="下载 QuickGloss 2.0 Beta 4 · Windows x64 自解压包（.exe，96.9 MiB）"></a>
+  <a href="https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta5-windows/QuickGloss-2.0.0-beta5-Windows-Compact.exe"><img src="docs/images/showcase/download.png" width="386" alt="下载 QuickGloss 2.0 Beta 5 · Windows x64 自解压包（.exe，96.9 MiB）"></a>
 </p>
 
 <p align="center">
-  <strong>可选择<a href="https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta4-windows/QuickGloss-2.0.0-beta4-Windows-Compact.exe">更新到 Beta 4</a>。</strong> 云端对照阅读和 PDF 翻译输出已提速。<br>
-  修复了 Beta 3 翻译部分 PDF 时因格式标记校验失败而中断的问题。
+  <strong>可选择<a href="https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta5-windows/QuickGloss-2.0.0-beta5-Windows-Compact.exe">更新到 Beta 5</a>。</strong> 极速、均衡、云端分别缓存划词译文。切回原档时，命中缓存就不用重译。<br>
+  缩短了极速划词的等待时间，修复了点击闪电按钮后残留边框的问题。
 </p>
 
 <p align="center">
-  <a href="https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta4-windows">发布说明</a>　·　<a href="docs/guide.md">图文指南</a>　·　<a href="#english">English</a>
+  <a href="https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta5-windows">发布说明</a>　·　<a href="docs/guide.md">图文指南</a>　·　<a href="#english">English</a>
 </p>
 
 **第一次用？** 下载上面这一个文件就够了。双击解压到新文件夹，打开里面的 **QuickGloss.exe**。在浏览器里选中一个英文单词，点旁边的橙色图标就能查词。词典和极速翻译都能离线用。
@@ -20,19 +20,19 @@
 <details>
 <summary>从旧版升级、系统要求和文件校验</summary>
 
-如果还在用 Beta 1 或 Beta 2，建议更新到 Beta 4，以解决部分网页无法导入正文或需要重复登录的问题。
+如果还在用 Beta 1 或 Beta 2，建议更新到 Beta 5，以解决部分网页无法导入正文或需要重复登录的问题。
 
 先在托盘退出旧版，保留旧程序目录，备份一份 `%LOCALAPPDATA%\QuickGloss`。用同一个 Windows 账户打开新版，词典、收藏和兼容的设置会沿用。新版请放在新目录里，保留 **QuickGloss.exe** 旁边的 **Resources** 文件夹。[升级步骤](docs/guide.md)
 
 支持 Windows 10 / 11 x64，需要 .NET Framework 4.8。内置浏览器和阅读器导出 PDF 时会用到 Microsoft Edge WebView2。
 
-[Windows 自解压包](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta4-windows/QuickGloss-2.0.0-beta4-Windows-Compact.exe) 尚未签名。可在 PowerShell 用 `Get-FileHash .\QuickGloss-2.0.0-beta4-Windows-Compact.exe` 核对 SHA-256。
+[Windows 自解压包](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta5-windows/QuickGloss-2.0.0-beta5-Windows-Compact.exe) 尚未签名。可在 PowerShell 用 `Get-FileHash .\QuickGloss-2.0.0-beta5-Windows-Compact.exe` 核对 SHA-256。
 
 ```text
-bff7d6a1b13781fac225a2c0e869ef37c779594e59513fbf8bcfaaf0a464d228
+92de4b93ca4b6d992e3364e2dbb98af82022aa3c87d3c2aa15e2788212d10166
 ```
 
-需要手动解压，可用[完整 ZIP](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta4/QuickGloss-2.0.0-beta4-Windows.zip)。两个包选一个即可。[所有文件的校验值](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta4/SHA256SUMS.txt)
+需要手动解压，可用[完整 ZIP](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta5/QuickGloss-2.0.0-beta5-Windows.zip)。两个包选一个即可。[所有文件的校验值](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta5/SHA256SUMS.txt)
 
 </details>
 
@@ -106,7 +106,7 @@ bff7d6a1b13781fac225a2c0e869ef37c779594e59513fbf8bcfaaf0a464d228
 
 ## 源码与许可
 
-[发布说明](https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta4-windows) · [图文指南](docs/guide.md) · [随版离线指南](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta4/QuickGloss-2.0.0-beta4-Guide.html) · [验证记录](docs/verification.md) · [构建说明](source/BUILD-OFFLINE.md) · [原版源码包](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta4/QuickGloss-2.0.0-beta4-Source.zip)
+[发布说明](https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta5-windows) · [图文指南](docs/guide.md) · [随版离线指南](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta5/QuickGloss-2.0.0-beta5-Guide.html) · [验证记录](docs/verification.md) · [构建说明](source/BUILD-OFFLINE.md) · [原版源码包](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta5/QuickGloss-2.0.0-beta5-Source.zip)
 
 QuickGloss 自有代码保留 [MITNC-1.0](LICENSE)。第三方代码和资源保留各自的许可及署名。请阅读[第三方声明](ThirdParty.txt)、[词典和模型来源](source/Resources.md)、[独立 PDF 适配器源码和许可](source/bridge)和[文档组件说明](source/Babel.notices.md)。
 
@@ -114,8 +114,8 @@ QuickGloss 自有代码保留 [MITNC-1.0](LICENSE)。第三方代码和资源保
 
 ## English
 
-[Download QuickGloss for Windows x64](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta4-windows/QuickGloss-2.0.0-beta4-Windows-Compact.exe) · [English quick start](docs/guide.md#english) · [Build from source](source/BUILD-OFFLINE.md)
+[Download QuickGloss for Windows x64](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta5-windows/QuickGloss-2.0.0-beta5-Windows-Compact.exe) · [English quick start](docs/guide.md#english) · [Build from source](source/BUILD-OFFLINE.md)
 
 QuickGloss translates between English and Chinese on Windows. Select a word for an offline definition, read a paper with the translation next to each paragraph, or export a bilingual PDF. The download includes dictionaries and the fast offline engine. Choose a separate engine for each workflow.
 
-Beta 4 is an optional update. It speeds up cloud translation in the reader and during PDF export. It also fixes a formatting marker validation error that could interrupt PDF translation in Beta 3.
+Beta 5 is an optional update. QuickGloss now keeps a separate cache for each translation tier. Switching back to a cached translation avoids a repeat request. This release also reduces startup time for fast offline translations and removes the lingering outline after you click the lightning button.

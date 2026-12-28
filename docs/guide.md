@@ -2,19 +2,19 @@
 
 🎉Read more. Translate less.
 
-**Windows 10 / 11 x64　·　中英互译　·　v2.0.0-beta4**
+**Windows 10 / 11 x64　·　中英互译　·　v2.0.0-beta5**
 
 在浏览器里选中 **affinity**，点一下旁边的橙色图标，就能看到「亲和力」。不用登录，也不用填密钥。
 
 想试试对照阅读，打开[这篇 PLOS Medicine 文章](https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1004841)就行。下面用它演示怎么读网页和 PDF。
 
-[下载 Windows 版（.exe）](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta4-windows/QuickGloss-2.0.0-beta4-Windows-Compact.exe)　[English](#english)
+[下载 Windows 版（.exe）](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta5-windows/QuickGloss-2.0.0-beta5-Windows-Compact.exe)　[English](#english)
 
 ## 01　安装和升级
 
-双击下载好的 **QuickGloss-2.0.0-beta4-Windows-Compact.exe**，选一个新的文件夹。解压完成后，打开里面的 **QuickGloss.exe**。旁边的 **Resources** 也要留着。
+双击下载好的 **QuickGloss-2.0.0-beta5-Windows-Compact.exe**，选一个新的文件夹。解压完成后，打开里面的 **QuickGloss.exe**。旁边的 **Resources** 也要留着。
 
-只需下载上面这一个文件，词库和极速翻译都在里面。需要手动解压时，也可以选[完整 ZIP](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta4/QuickGloss-2.0.0-beta4-Windows.zip)。两个版本选一个就够了。
+只需下载上面这一个文件，词库和极速翻译都在里面。需要手动解压时，也可以选[完整 ZIP](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta5/QuickGloss-2.0.0-beta5-Windows.zip)。两个版本选一个就够了。
 
 关掉主窗口后，QuickGloss 还在运行。要改设置或者退出，到任务栏右下角找橙色图标。习惯用快捷键的话，可以在「基础设置」启用 **Ctrl+Alt+Q**，随时打开翻译设置。
 
@@ -22,7 +22,7 @@
 
 ### 旧版用得好好的，怎么换新版？
 
-Beta 4 是可选更新。它加快了云端对照阅读和 PDF 翻译输出，也修复了 Beta 3 翻译部分 PDF 时因格式标记校验失败而中断的问题。
+Beta 5 是可选更新。划词翻译现在按档位分别缓存，切回原档时可复用已有译文。新版还缩短了极速划词的等待时间，修复了点击闪电按钮后残留边框的问题。
 
 1. 在托盘里退出旧版。建议先备份 `%LOCALAPPDATA%\QuickGloss`，里面有设置、词典和收藏。
 2. 新版解压到另一个文件夹。旧目录先留着，以后想换回去，退出新版再开旧版即可。
@@ -34,7 +34,7 @@ Beta 4 是可选更新。它加快了云端对照阅读和 PDF 翻译输出，�
 
 ### 运行前
 
-这个 Beta 还没签名。请从项目发布页下载，核对 [SHA-256](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta4/SHA256SUMS.txt)。以紧凑包为例，在下载目录打开 PowerShell，运行 `Get-FileHash .\QuickGloss-2.0.0-beta4-Windows-Compact.exe`。
+这个 Beta 还没签名。请从项目发布页下载，核对 [SHA-256](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta5/SHA256SUMS.txt)。以紧凑包为例，在下载目录打开 PowerShell，运行 `Get-FileHash .\QuickGloss-2.0.0-beta5-Windows-Compact.exe`。
 
 系统需要 .NET Framework 4.8。用内置浏览器或从阅读器导出 PDF，还需要 Microsoft Edge WebView2。
 
@@ -50,7 +50,11 @@ Beta 4 是可选更新。它加快了云端对照阅读和 PDF 翻译输出，�
 
 <img src="images/v2/sentence.png" alt="划词翻译论文中的一句话" width="378"> <img src="images/v2/starred.png" alt="点 ☆ 收藏，回主窗口左下角找「划词收藏」" width="448">
 
-译得拿不准，点浮窗底部的档位换个模型，原句会重新翻译。下一次划词还是用原来的设置。浮窗可以拖动，文字可以选中、复制，长段落用滚轮往下看。
+想比较译文，点浮窗底部的档位。比如先用极速翻译，再切到均衡，切回极速时就能看到刚才的译文。这次切换只影响当前选文。
+
+极速、均衡和云端各自缓存译文。命中缓存时，浮窗会显示「已缓存」，也不会重复发送云端请求。换了模型、翻译方向或风格，或者缓存已过期，就需要重新翻译。退出程序会清空划词缓存。
+
+浮窗可以拖动，文字可以选中、复制，长段落用滚轮往下看。
 
 想先看看直译和意译的区别，点主窗口里的「预览」，切换同一句英文的两种译法。
 
@@ -143,7 +147,7 @@ Beta 4 是可选更新。它加快了云端对照阅读和 PDF 翻译输出，�
 
 ### 模型旁的闪电
 
-空心是标准，橙色是快速。点一下闪电，确认后保存。只有部分订阅和 OpenAI 模型能选。开快速可能更费额度，API 单价也可能更高。划词、对照阅读、文档翻译可以各选各的。
+空心闪电表示标准模式，橙色实心闪电表示快速模式。点击闪电，确认启用后保存设置。再点一次并保存即可切回标准模式。只有部分订阅和 OpenAI 模型能选。开快速可能更费额度，API 单价也可能更高。划词、对照阅读、文档翻译可以各选各的。
 
 <img src="images/v2/fast-confirm.png" alt="启用快速模式时会先提醒你" width="428">
 
@@ -336,15 +340,15 @@ OpenAI 和 DeepSeek 的参考单价由程序读取。默认每 7 天更新一次
 
 QuickGloss 由 [@hongjunye](https://github.com/hongjunye) 开发，[OpenAI](https://github.com/openai) 的 [@codex](https://github.com/codex) 协助编写代码、测试和这份指南。
 
-项目自有代码沿用 [MITNC-1.0](https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta4/LICENSE)。第三方代码、数据、字体和模型保留各自的许可。独立 PDF 适配脚本按 [AGPL-3.0-only](https://github.com/hongjunye/QuickGloss/tree/v2.0.0-beta4/source/bridge) 提供源码。另见[第三方声明](https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta4/ThirdParty.txt)和[资源清单](https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta4/source/Resources.md)。
+项目自有代码沿用 [MITNC-1.0](https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta5/LICENSE)。第三方代码、数据、字体和模型保留各自的许可。独立 PDF 适配脚本按 [AGPL-3.0-only](https://github.com/hongjunye/QuickGloss/tree/v2.0.0-beta5/source/bridge) 提供源码。另见[第三方声明](https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta5/ThirdParty.txt)和[资源清单](https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta5/source/Resources.md)。
 
 ## English
 
-Beta 4 is an optional update. It speeds up cloud translation in the reader and during PDF export. It also fixes a formatting marker validation error that could interrupt PDF translation in Beta 3.
+Beta 5 is an optional update. QuickGloss now keeps a separate cache for each translation tier. Switching back to a cached translation avoids a repeat request. This release also reduces startup time for fast offline translations and removes the lingering outline after you click the lightning button.
 
 ### Try it with one word
 
-Download [QuickGloss for Windows x64](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta4-windows/QuickGloss-2.0.0-beta4-Windows-Compact.exe). The .exe includes the offline dictionaries and the fast translation engine. Check the SHA-256 hash, extract everything into a new folder and run **QuickGloss.exe**. Select **affinity** in a browser and click the orange icon. A Chinese definition should appear, even offline.
+Download [QuickGloss for Windows x64](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta5-windows/QuickGloss-2.0.0-beta5-Windows-Compact.exe). The .exe includes the offline dictionaries and the fast translation engine. Check the SHA-256 hash, extract everything into a new folder and run **QuickGloss.exe**. Select **affinity** in a browser and click the orange icon. A Chinese definition should appear, even offline.
 
 This unsigned beta runs on Windows 10 or 11 x64 with .NET Framework 4.8. The built-in browser and PDF export from the reader use Microsoft Edge WebView2. If you’re upgrading, exit the old copy from the tray first. Keep the old folder and back up `%LOCALAPPDATA%\QuickGloss`. Use the same Windows account so QuickGloss can import your saved settings.
 

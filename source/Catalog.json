@@ -43,9 +43,9 @@
     "Id": "bridge",
     "Name": "PDF 适配器源码",
     "License": "AGPL-3.0-only",
-    "Url": "https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta4/QuickGloss-bridge.zip",
+    "Url": "https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta5/QuickGloss-bridge.zip",
     "Bytes": 326896,
-    "Hash": "17b938c84d379de4be7cbb97d1d2d4f54ea8f36277b7089fa056fb33908671e8",
+    "Hash": "aaadb113dde4b11dc08b7130dece0c28dd8d359574e2034e671da12401a9dc56",
     "ScriptHash": "f38a6278532794a12fac7c2383cbff8a05de9af6eaacd0a6efd692e609ec22bd"
   }
 ]

@@ -140,7 +140,7 @@ namespace QuickGloss {
             Tool("MoreWord").Visibility=Tool("Explain").Visibility=card!=null?Visibility.Visible:Visibility.Collapsed;
             Tool("PickTier").Visibility=Visibility.Visible;
             Tool("PickTier").Content=Catalog.TierName(o.Local.Tier)+" ⌄";
-            Tool("PickTier").ToolTip=o.Engine+" · 切档仅重译本次选文";
+            Tool("PickTier").ToolTip=o.Engine+" · 仅切换本次选文的档位，优先使用该档缓存";
             if(!engineResult) Tool("Say").Visibility=Visibility.Collapsed;
             if(word!=null) { RenderCard();return; }
             if(engineResult) {
@@ -632,7 +632,7 @@ namespace QuickGloss {
             duration.TextChanged+=delegate {change();};
             units.SelectionChanged+=delegate {change();};
             p.Row(p.Text("划词缓存时长"),duration,units);
-            p.body.Children.Add(p.Text("0 表示关闭。仅在内存中保留，退出即清空。切档重新翻译，各档独立缓存。"));
+            p.body.Children.Add(p.Text("各档独立缓存，切回原档时优先使用该档译文。仅保存在内存中，退出即清空。填 0 可关闭。"));
             var box=new ComboBox{ItemsSource=new[]{64,128,256,512,1024},SelectedItem=prefs.Capacity,Width=204};
             StyleChoice(units);StyleChoice(box);
             p.page.RegisterName("MemoryLimit",box);

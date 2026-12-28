@@ -262,7 +262,7 @@ namespace QuickGloss {
                 answer.Contains("贝林妥欧单抗") && (answer.Contains("周一") || answer.Contains("星期一")),
                 "real OpenAI popup result includes term and weekday");
             view.Pick(Tier.Fast);await WaitTier();
-            Tests.ModeCheck(temporaryTier==Tier.Fast && view.Status.Text!="已缓存" &&
+            Tests.ModeCheck(temporaryTier==Tier.Fast && view.Status.Text=="已缓存" &&
                 Convert.ToString(view.Status.ToolTip).Contains("Mozilla"),"real cloud back to local");
             Cancel();
         }
@@ -290,6 +290,7 @@ namespace QuickGloss {
             ((MenuItem)menu.Items[1]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             await WaitTier();
             Console.WriteLine("Balanced: "+view.Translation.Text);
+            string balanced=view.Translation.Text;
             Tests.ModeCheck(temporaryTier==Tier.Balanced && view.Status.Text!="已缓存" && !view.Status.Text.Contains("失败") && prefs.Local.Tier==Tier.Fast && Convert.ToString(view.Status.ToolTip).Contains("Hy-MT3") && view.Translation.Text.Contains("贝林妥欧单抗"),"dictionary to actual Hy-MT3 worker");
             Tests.ModeCheck(mock.Requests==0,"balanced stays offline");
             int approvals=0;
@@ -303,15 +304,29 @@ namespace QuickGloss {
                 Tests.ModeCheck(approvals==2 && mock.Requests==1 && mock.LastSource==selected && temporaryTier==Tier.Cloud && prefs.Local.Tier==Tier.Fast,
                     "explicit cloud uses same source and mock only");
                 view.Pick(Tier.Fast);await WaitTier();
+                string fast=view.Translation.Text;
+                Tests.ModeCheck(view.Status.Text!="已缓存" && Convert.ToString(view.Status.ToolTip).Contains("Mozilla"),
+                    "a definition and a different tier's translation do not fill the fast engine cache");
                 view.Pick(Tier.Cloud);await WaitTier();
-                Tests.ModeCheck(approvals==3 && mock.Requests==2 && view.Status.Text!="已缓存","return to previously used tier sends fresh request");
+                Tests.ModeCheck(approvals==2 && mock.Requests==1 && view.Status.Text=="已缓存" && view.Translation.Text=="直译版",
+                    "a cached cloud answer requires no extra request or consent");
+                view.Pick(Tier.Balanced);await WaitTier();
+                Tests.ModeCheck(view.Status.Text=="已缓存" && view.Translation.Text==balanced &&
+                    Convert.ToString(view.Status.ToolTip).Contains("Hy-MT3"),"balanced restores its own word translation");
+                view.Pick(Tier.Fast);await WaitTier();
+                Tests.ModeCheck(view.Status.Text=="已缓存" && view.Translation.Text==fast && view.HasWord &&
+                    Convert.ToString(view.Status.ToolTip).Contains("Mozilla"),"fast restores its own result without losing the card");
             } finally {Panels.TestPaid=null;}
             Cancel();
+            Begin(null,selected,prefs.DefaultMode);await WaitTier();
+            Tests.ModeCheck(view.HasWord && view.Status.Text!="已缓存" && !temporaryTier.HasValue,
+                "reselecting a dictionary entry never substitutes the explicit engine result");
+            Cancel();
             Begin(null,"The trial ended yesterday.",TranslationMode.Literal);await WaitTier();
-            Tests.ModeCheck(!temporaryTier.HasValue && ctrl.Content.ToString().Contains("极速") && mock.Requests==2,"new selection resets to default");
+            Tests.ModeCheck(!temporaryTier.HasValue && ctrl.Content.ToString().Contains("极速") && mock.Requests==1,"new selection resets to default");
             view.Pick(Tier.Balanced);await Task.Delay(60);
             view.Pick(Tier.Fast);await WaitTier();await Task.Delay(250);
-            Tests.ModeCheck(temporaryTier==Tier.Fast && !view.Status.Text.Contains("失败") && view.Translation.Text.Contains("昨天") && mock.Requests==2,"rapid local switching drops cancelled output");
+            Tests.ModeCheck(temporaryTier==Tier.Fast && view.Status.Text=="已缓存" && view.Translation.Text.Contains("昨天") && mock.Requests==1,"rapid local switching drops cancelled output");
             Cancel();
             Begin(null,"The report appeared on Monday.",TranslationMode.Literal);await WaitTier();
             view.Pick(Tier.Balanced);Cancel();await Task.Delay(250);
@@ -329,6 +344,12 @@ namespace QuickGloss {
                 new[]{"Say","MoreWord","PickTier","Star","Explain"}.All(k=>button(k).Visibility==Visibility.Visible),"context keeps pronunciation, expand, tier, favorite and return");
             click("Explain");
             Tests.ModeCheck(view.Translation.Text==expanded && !explain && pending==null,"one-click restores expanded definition without translation");
+            click("Explain");await WaitTier();
+            Tests.ModeCheck(view.Status.Text=="已缓存" && view.Translation.Text.Contains("上下文译文"),
+                "a repeated explanation uses its own context cache");
+            click("Explain");
+            context="The researchers measured the binding affinity again.";
+            Tests.ModeCheck(LookupSelection(source,currentMode,null,true).Cached==null,"a new context cannot reuse the previous explanation");
             click("Explain");click("Explain");await Task.Delay(200);
             Tests.ModeCheck(view.Translation.Text==expanded && pending==null && !explain,"return cancels late context results");
             view.Pick(Tier.Balanced);await WaitTier();click("Explain");
@@ -339,13 +360,25 @@ namespace QuickGloss {
             click("MoreWord");
             Tests.ModeCheck(inline.Visibility==Visibility.Collapsed && explain,"collapsing inline definition keeps context");
             click("MoreWord");click("Explain");
-            Tests.ModeCheck(inline.Visibility==Visibility.Collapsed && view.Translation.Text==expanded && !explain && prefs.Local.Tier==Tier.Fast && mock.Requests==2,"return dismisses inline definition and restores dictionary");
+            Tests.ModeCheck(inline.Visibility==Visibility.Collapsed && view.Translation.Text==expanded && !explain && prefs.Local.Tier==Tier.Fast && mock.Requests==1,"return dismisses inline definition and restores dictionary");
             Cancel();view.Window.Show();
             Begin(null,"Warner–Lambert",TranslationMode.Auto);await WaitTier();
             Tests.ModeCheck(button("Explain").Content.ToString()=="单独翻译" && view.Translation.Text=="华纳-兰伯特","no false claim of context for a standalone company");
             string company=view.Translation.Text;
             click("Explain");await WaitTier();click("Explain");
-            Tests.ModeCheck(view.Translation.Text==company && !explain && !temporaryTier.HasValue && mock.Requests==2,"standalone engine and back remain local");
+            Tests.ModeCheck(view.Translation.Text==company && !explain && !temporaryTier.HasValue && mock.Requests==1,"standalone engine and back remain local");
+            Cancel();
+            view.Window.Show();
+            view.SetSource("A long selection.");
+            string lines=String.Join("\n",Enumerable.Range(1,40).Select(i=>"第 "+i+" 行"));
+            view.SetText("QuickGloss",lines,true,false);
+            view.Window.UpdateLayout();
+            view.Translation.ScrollToEnd();
+            view.Window.UpdateLayout();
+            Tests.ModeCheck(view.Translation.VerticalOffset>0,"long popup result can scroll");
+            view.SetText("QuickGloss  ·  Cached","另一档\n"+lines,true,false);
+            view.Window.UpdateLayout();
+            Tests.ModeCheck(view.Translation.VerticalOffset==0,"a different cached result starts at the top after scrolling");
             Cancel();
         }
     }

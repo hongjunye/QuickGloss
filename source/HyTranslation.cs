@@ -361,7 +361,7 @@ namespace QuickGloss {
         static async Task<string> Balanced(Options o,Language plan,string text,Action<string> progress,CancellationToken stop) {
             if(!Catalog.Ready("hy3")) throw new Problem("请在组件管理中安装 Hy-MT3。");
             stop.ThrowIfCancellationRequested();
-            var child=Start("hy3",plan.Direction);
+            var child=Start("hy3",plan.Direction,o.KeepFastWorker);
             await WaitForServer(child,stop).ConfigureAwait(false);
             var pieces=HyTranslation.Segments(text,plan.Direction).ToArray();
             if(pieces.Length<=1) return await HyTranslation.Translate(local,o,plan,text,progress,stop).ConfigureAwait(false);

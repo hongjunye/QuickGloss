@@ -169,10 +169,9 @@ namespace QuickGloss {
         static HttpClient local;
         static readonly Timer idle=new Timer(delegate {if(slot.Wait(0)) try {Release();} finally {slot.Release();}});
         static readonly Encoding utf8=new UTF8Encoding(false);
-        // Rapid direction changes are common when checking both halves of
-        // a bilingual passage. Keep only the previous Mozilla direction for
-        // a short grace period, and only when physical memory permits it.
-        // There is no speculative launch and no overlap with a Hy process.
+        // Keep at most one already loaded Mozilla worker for 15 seconds when
+        // reversing direction or briefly trying Balanced in the selection popup.
+        // Never start a spare or keep a Hy server as the standby.
         [StructLayout(LayoutKind.Sequential)]
         struct MemoryInfo {
             internal uint Size,Load;
@@ -182,13 +181,15 @@ namespace QuickGloss {
 #if QUICKGLOSS_TEST
         internal static bool DisableStandby;
 #endif
-        static bool CanRetain() {
+        static bool CanRetain(bool loadingBalanced=false) {
 #if QUICKGLOSS_TEST
             if(DisableStandby) return false;
 #endif
             var info=new MemoryInfo { Size=(uint)Marshal.SizeOf(typeof(MemoryInfo)) };
-            return GlobalMemoryStatusEx(ref info) && info.Load<80 && info.Free>=4096UL*1024*1024 &&
-                info.FreeCommit>=2048UL*1024*1024;
+            // Leave headroom for the model and runtime about to be loaded.
+            ulong reserve=loadingBalanced?2048UL:0;
+            return GlobalMemoryStatusEx(ref info) && info.Load<80 && info.Free>=(4096UL+reserve)*1024*1024 &&
+                info.FreeCommit>=(2048UL+reserve)*1024*1024;
         }
         static Process standby;
         static string savedMode;
@@ -206,6 +207,28 @@ namespace QuickGloss {
             try {if(!child.HasExited) child.Kill();} catch {}
             child.Dispose();
         }
+        static Process TakeStandby(string engine) {
+            if(standby==null || savedMode!=engine || standby.HasExited || Stopwatch.GetTimestamp()>=standbyLimit) return null;
+            var reuse=standby;
+            standby=null;
+            return reuse;
+        }
+        // A cache hit skips Start. Restore the previously used direction so it
+        // won't expire while the user is reading the cached Fast translation.
+        internal static void ResumeFastSelection(int direction) {
+            if(!slot.Wait(0)) return;
+            try {
+                lock(sync) {
+                    if(active!="hy3-cpu") return;
+                    string engine="mozilla"+direction;
+                    var reuse=TakeStandby(engine);
+                    if(reuse==null) return;
+                    Release();
+                    worker=reuse;active=engine;
+                    idle.Change(180000,-1);
+                }
+            } finally {slot.Release();}
+        }
         static void DropStandby() {
             expire.Change(-1,-1);
             CloseWorker(standby); standby=null; savedMode=null;
@@ -218,28 +241,37 @@ namespace QuickGloss {
                 active=null;ready=false;
             }
         }
-        // Loading the CPU model does not need any document text. Overlap it
-        // with PDF layout after the user starts a local job. Never queue behind
-        // an interactive translation or evict its already loaded worker.
+        // Model startup needs no text. Overlap it with request preparation or
+        // PDF layout without queueing behind or evicting an existing worker.
+        static Process StartIfIdle(string engine,int direction,int timeout) {
+            if(!slot.Wait(0)) return null;
+            try {
+                lock(sync) {
+                    if(worker!=null || !CanRetain()) return null;
+                    try {
+                        var child=Start(engine,direction);
+                        idle.Change(timeout,-1);
+                        return child;
+                    } catch(Exception) {
+                        // The normal translation path will report startup errors.
+                        Release();
+                        return null;
+                    }
+                }
+            } finally {slot.Release();}
+        }
+        internal static void PrepareFastSelection(int direction) {
+            // If cancelled during preparation, release the unused worker early.
+            // Actual inference takes over the normal idle timer.
+            StartIfIdle("mozilla",direction,15000);
+        }
         internal sealed class LayoutStartup : IDisposable {
             bool attempted;
             Process child;
             internal void Begin(Options options) {
                 if(attempted) return;
                 attempted=true;
-                if(options.Local.Tier!=Tier.Balanced || !CanRetain() || !slot.Wait(0)) return;
-                try {
-                    lock(sync) {
-                        if(worker!=null) return;
-                        try {
-                            child=Start("hy3",options.Direction);
-                            idle.Change(180000,-1);
-                        } catch(Exception) {
-                            // The normal request path will report any startup error.
-                            Release();
-                        }
-                    }
-                } finally {slot.Release();}
+                if(options.Local.Tier==Tier.Balanced) child=StartIfIdle("hy3",options.Direction,180000);
             }
             public void Dispose() {
                 if(child==null || !slot.Wait(0)) return;
@@ -249,23 +281,21 @@ namespace QuickGloss {
                 } finally {slot.Release();}
             }
         }
-        static Process Start(string id,int direction) {
+        static Process Start(string id,int direction,bool keepFast=false) {
             bool native=id=="mozilla";
             string engine=native?id+direction:"hy3-cpu";
             lock(sync) {
                 if(active==engine && worker!=null && !worker.HasExited) return worker;
-                if(native && worker!=null && !worker.HasExited && active!=null &&
-                   active.StartsWith("mozilla",StringComparison.Ordinal) && CanRetain()) {
-                    Process reuse=null;
-                    if(standby!=null && savedMode==engine && !standby.HasExited && Stopwatch.GetTimestamp()<standbyLimit) {
-                        reuse=standby;standby=null;
-                    }
-                    DropStandby();
-                    standby=worker;savedMode=active;
-                    standbyLimit=Stopwatch.GetTimestamp()+15*Stopwatch.Frequency;
-                    expire.Change(15000,-1);
-                    worker=reuse; active=null;
-                    if(reuse!=null) {active=engine;return reuse;}
+                if((native || keepFast) && worker!=null && !worker.HasExited && active!=null && CanRetain(!native)) {
+                    var reuse=native?TakeStandby(engine):null;
+                    if(active.StartsWith("mozilla",StringComparison.Ordinal)) {
+                        DropStandby();
+                        standby=worker;savedMode=active;
+                        standbyLimit=Stopwatch.GetTimestamp()+15*Stopwatch.Frequency;
+                        expire.Change(15000,-1);
+                        worker=null;active=null;
+                    } else Release();
+                    if(reuse!=null) {worker=reuse;active=engine;return reuse;}
                 } else Release();
                 if(!Catalog.Ready(id)) throw new Problem("请在组件管理中安装或修复 "+Catalog.Title(id)+"。");
                 var cfg=new ProcessStartInfo {UseShellExecute=false, CreateNoWindow=true,RedirectStandardInput=true,

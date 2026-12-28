@@ -110,7 +110,7 @@ namespace QuickGloss {
     }
     internal sealed partial class QuickGlossApp {
         SceneChoice temporaryModel;
-        bool choosingModel;
+        bool choosingModel,cacheOnlyChoice;
         void SubscriptionReady() {
             if(quitting || Dispatcher.HasShutdownStarted) return;
             Dispatcher.BeginInvoke(new Action(delegate {
@@ -118,9 +118,6 @@ namespace QuickGloss {
                     "订阅请求已成功。可以在设置中为其他场景选回 ChatGPT，现有 API 设置未更改。",
                     System.Windows.Forms.ToolTipIcon.Info);
             }));
-        }
-        Options SelectionProfile() {
-            return prefs.Resolve(Scene.Selection,temporaryModel??prefs.Choice(Scene.Selection).At(temporaryTier??prefs.Local.Tier));
         }
         void ConfigureScene(Scene target) {
             if(quitting) return;
@@ -152,21 +149,54 @@ namespace QuickGloss {
             catch {Panels.Tell(owner,"无法保存默认模型，原配置未更改。");}
             return false;
         }
+        sealed class SelectionRequest {
+            internal Options Profile;
+            internal string Key,Cached;
+        }
+        SelectionRequest LookupSelection(string text,TranslationMode mode,SceneChoice choice,bool wordAction) {
+            var o=prefs.Resolve(Scene.Selection,choice);
+            o.KeepFastWorker=choice!=null && choice.Tier==Tier.Balanced;
+            o.Document=documentId;
+            o.Explain=wordAction && !String.IsNullOrWhiteSpace(context);
+            o.Context=o.Explain?context:"";
+            // Only bypass a definition when translating a word from its card.
+            // An ordinary sentence has the same identity on the default and manual paths.
+            o.ForceEngine=!o.Explain && (wordAction || (choice!=null && view.HasWord));
+            string key=o.CacheId+"|"+o.ForceEngine+"\n"+o.Document+"\n"+
+                o.Explain+"|"+o.Context.Length+"\n"+o.Context+text;
+            return new SelectionRequest {Profile=o,Key=key,Cached=recent.Get(key,mode,o.Local.Tier)};
+        }
         void PickModel(SceneChoice pick,bool confirmed=false) {
+            RefreshSelection(currentMode,pick,confirmed);
+        }
+        void RefreshSelection(TranslationMode mode,SceneChoice pick=null,bool confirmed=false,bool explainWord=false) {
             if(String.IsNullOrEmpty(source) || quitting) return;
             int stamp=revision;
-            if(!confirmed && pick.Paid) {
+            var target=pick??temporaryModel;
+            var request=LookupSelection(source,mode,target,explain || explainWord);
+            var o=request.Profile;
+            // Displaying a cached cloud answer grants no consent to send a later
+            // uncached style or context. Check before replacing the active result.
+            bool askPaid=target!=null && target.Paid && (pick==null?cacheOnlyChoice:!confirmed);
+            bool askContext=o.Cloud && o.Explain && (pick!=null || explainWord || cacheOnlyChoice);
+            if(request.Cached==null && (askPaid || askContext)) {
                 choosingModel=true;
-                try {if(!Panels.ConfirmPaid(view.Window,prefs.Resolve(Scene.Selection,pick),"本次划词")) return;}
-                finally {choosingModel=false;}
+                try {
+                    if((askPaid && !Panels.ConfirmPaid(view.Window,o,"本次划词")) || stamp!=revision ||
+                       (askContext && !Panels.Confirm(view.Window,"将以下上下文发送至 "+o.Name+"？\n\n"+context,
+                            "结合原句释义","确认发送"))) {
+                        if(stamp==revision && mode!=currentMode) view.SetMode(Language.Style(currentMode,source));
+                        return;
+                    }
+                } finally {choosingModel=false;}
             }
             if(stamp!=revision || String.IsNullOrEmpty(source)) return;
-            if(explain && context.Length>0 && pick.Tier==Tier.Cloud &&
-               !Panels.Confirm(view.Window,"将以下上下文发送至 "+SceneChoice.ServiceName(pick.Service)+"？\n\n"+context,
-                   "结合原句释义","确认发送")) return;
+            // Invalidate queued progress even when the replacement is synchronous.
             if(pending!=null) {revision++;pending.Cancel();pending=null;}
-            temporaryModel=pick.Copy();temporaryTier=pick.Tier;
-            Begin(null,source,currentMode,true);
+            if(pick!=null) {temporaryModel=pick.Copy();temporaryTier=pick.Tier;}
+            cacheOnlyChoice=request.Cached!=null && (askPaid || askContext);
+            if(explainWord) explain=true;
+            Begin(null,source,mode,request);
         }
     }
 }

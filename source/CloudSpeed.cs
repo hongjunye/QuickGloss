@@ -5,6 +5,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 
 namespace QuickGloss {
     // Empty means standard. Never use a model name, label or the user's API
@@ -78,6 +79,15 @@ namespace QuickGloss {
         static string Key(Provider p,string id,string model) {return p+"|"+id+"|"+model;}
         internal SpeedPicker(Window page,ToggleButton toggle,string scene) {
             owner=page;button=toggle;scope=scene;
+            // A confirmation dialog restores focus to the bolt even after a mouse
+            // click. Keep Tab/Space accessible without leaving a mouse focus ring.
+            button.GotKeyboardFocus+=delegate {
+                if(InputManager.Current.MostRecentInputDevice is KeyboardDevice)
+                    button.BorderBrush=button.Foreground;
+            };
+            button.PreviewKeyDown+=delegate {button.BorderBrush=button.Foreground;};
+            button.PreviewMouseDown+=delegate {button.ClearValue(ToggleButton.BorderBrushProperty);};
+            button.LostKeyboardFocus+=delegate {button.ClearValue(ToggleButton.BorderBrushProperty);};
             button.Click+=delegate {
                 if(!button.IsEnabled || key=="") {Paint();return;}
                 string active=key;

@@ -259,16 +259,20 @@
   <Style x:Key="SpeedBolt" TargetType="ToggleButton">
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="Width" Value="28"/><Setter Property="Height" Value="27"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Foreground" Value="#AC4100"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
     <Setter Property="Background" Value="Transparent"/>
     <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToggleButton">
-      <Border x:Name="Hit" Background="{TemplateBinding Background}" CornerRadius="9" BorderThickness="1" BorderBrush="Transparent">
+      <Grid x:Name="Hit" Background="{TemplateBinding Background}">
         <Path x:Name="Bolt" Width="14" Height="17" Stretch="Uniform" StrokeThickness="1.45" Stroke="#885E43" Fill="Transparent"
           StrokeLineJoin="Round" Data="M 10,1 L 2,11 L 7.5,11 L 6,19 L 15,8 L 9.2,8 Z" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-      </Border>
+        <Border x:Name="KeyCue" Width="14" Height="1.5" CornerRadius=".75" VerticalAlignment="Bottom"
+          Margin="0,0,0,1" Background="{TemplateBinding BorderBrush}"/>
+      </Grid>
       <ControlTemplate.Triggers>
-        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Hit" Property="Background" Value="#FFE8D2"/></Trigger>
-        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Hit" Property="BorderBrush" Value="#CD5507"/></Trigger>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bolt" Property="StrokeThickness" Value="1.8"/></Trigger>
         <Trigger Property="IsChecked" Value="True">
           <Setter TargetName="Bolt" Property="Fill" Value="#F36B0B"/><Setter TargetName="Bolt" Property="Stroke" Value="#CD5100"/>
         </Trigger>

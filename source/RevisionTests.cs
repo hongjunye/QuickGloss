@@ -11,6 +11,7 @@ using System.Web.Script.Serialization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace QuickGloss {
@@ -46,6 +47,24 @@ namespace QuickGloss {
             b.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
             if(w.IsVisible) CycleScene(w);
         }
+        static void CheckBolt(ToggleButton button,bool fast,string scope) {
+            button.ApplyTemplate();
+            var surface=button.Template.FindName("Hit",button) as Grid;
+            var icon=button.Template.FindName("Bolt",button) as System.Windows.Shapes.Path;
+            var cue=button.Template.FindName("KeyCue",button) as Border;
+            Check(button.IsTabStop && button.Focusable && button.FocusVisualStyle==null &&
+                  surface!=null && ((SolidColorBrush)surface.Background).Color.A==0 &&
+                  button.IsChecked==fast && icon!=null && ((SolidColorBrush)icon.Fill).Color.A==(fast?255:0),
+                  scope+" bolt has no focus frame and the correct "+(fast?"filled":"hollow")+" icon");
+            // Route synthetic events only to this fixture. Do not send system input.
+            button.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice,PresentationSource.FromVisual(button),
+                Environment.TickCount,Key.LeftShift){RoutedEvent=Keyboard.PreviewKeyDownEvent});
+            Check(cue!=null && ((SolidColorBrush)cue.Background).Color.A>0,scope+" keyboard cue is visible");
+            button.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice,Environment.TickCount,MouseButton.Left) {
+                RoutedEvent=Mouse.PreviewMouseDownEvent});
+            Check(((SolidColorBrush)cue.Background).Color.A==0 && button.IsChecked==fast,
+                  scope+" pointer clears the keyboard cue without changing the speed");
+        }
         static void RevisionChecks(TranslationClient api,Options plan,Options mixed) {
             var open=plan.Select(plan.For(Provider.OpenAI));
             var fast=open.Select(open.Snapshot());fast.FastTier="fast";
@@ -75,6 +94,21 @@ namespace QuickGloss {
             Check(handler.Tier=="default","standard OpenAI overrides a project-wide Fast default");
             run(fast);
             Check(handler.Tier=="fast" && handler.Model==fast.Model,"OpenAI enables the requested Fast tier without changing the model");
+            // The same API profile and model can legitimately have different
+            // billing tiers in the selection popup and a document job.
+            var sol=SceneChoice.From(open,Tier.Cloud);sol.Model="gpt-6.2-sol";
+            var separate=open.WithDefault(Scene.Reading,sol).WithDefault(Scene.Printing,paidFast);
+            separate.Save(file);
+            var reloaded=Options.Read(file);
+            foreach(var scene in new[]{Scene.Selection,Scene.Reading,Scene.Printing}) {
+                var request=reloaded.Resolve(scene);
+                request.ReadingText=scene!=Scene.Selection;
+                run(request);
+                Check(handler.Model==(scene==Scene.Reading?sol.Model:open.Model) &&
+                      handler.Tier==(scene==Scene.Printing?"fast":"default"),scene+" keeps its own model and service tier after reload");
+            }
+            sol.FastTier="fast";run(reloaded.Resolve(Scene.Reading,sol));
+            Check(handler.Tier=="fast" && handler.Model==sol.Model,"OpenAI Sol keeps its model when Fast is enabled");
             run(plan);
             Check(handler.Tier=="","standard ChatGPT keeps the normal stateless subscription payload");
             var accelerated=plan.Select(plan.Snapshot());accelerated.FastTier="priority";
@@ -85,6 +119,9 @@ namespace QuickGloss {
             try {run(accelerated);} catch(Problem e) {denied=e.Message.StartsWith(CloudSpeed.Unavailable,StringComparison.Ordinal);}
             Check(denied && !PlanAccess.Paused(plan.PlanId) && handler.Calls==before+1,
                 "unsupported Fast reports a manual action, no duplicate, auto-billing or quota pause");
+            denied=false;before=handler.Calls;
+            try {run(fast);} catch(Problem e) {denied=e.Message.StartsWith(CloudSpeed.Unavailable,StringComparison.Ordinal);}
+            Check(denied && handler.Calls==before+1,"OpenAI Fast rejection cannot silently retry at a different price");
             handler.Reject=false;
             CloudSpeed.Catalog(plan.PlanId,list);denied=false;before=handler.Calls;
             try {run(accelerated);} catch(Problem e) {denied=e.Message.StartsWith(CloudSpeed.Unavailable,StringComparison.Ordinal);}
@@ -124,6 +161,7 @@ namespace QuickGloss {
                 CycleScene(w,()=>models.Items.Count==2);
                 var bolt=(ToggleButton)w.FindName("CloudSpeed");
                 Check(bolt.IsVisible && bolt.IsEnabled && bolt.IsChecked==false,"linked eligible plan starts on hollow standard bolt");
+                CheckBolt(bolt,false,"home");
                 PressControl(w,"CloudSpeed");
                 Check(!bolt.IsChecked.Value && last.Contains("快速模式"),"declining faster plan consumption keeps standard");
                 expected="Accept";PressControl(w,"CloudSpeed");
@@ -145,6 +183,13 @@ namespace QuickGloss {
                 PressControl(w,"CloudSpeed");PressControl(w,"Save");
                 Check(w.IsVisible && applied.Service==Provider.OpenAI && applied.FastTier=="fast" && applied.For(Provider.ChatGPT).FastTier=="",
                     "API Fast uses a distinct choice and preserves subscription login");
+                CheckBolt(bolt,true,"home");
+                run(applied.Resolve(Scene.Selection));
+                Check(handler.Tier=="fast" && handler.Model==applied.Model,"saved home bolt reaches the selection request");
+                PressControl(w,"CloudSpeed");PressControl(w,"Save");
+                run(applied.Resolve(Scene.Selection));
+                Check(handler.Tier=="default" && handler.Model==applied.Model,"switching home bolt off restores standard requests");
+                PressControl(w,"CloudSpeed");PressControl(w,"Save");
                 DrawScene(w,"openai-fast");
                 var apiKey=(PasswordBox)w.FindName("ApiKey");
                 const string synthetic="sk-test_replace_00000000";
@@ -221,6 +266,8 @@ namespace QuickGloss {
         }
         static void StandaloneChecks(Preferences home,TranslationClient api,Options initial) {
             var saved=initial;
+            var wire=new SpeedWire();
+            var capture=new TranslationClient(wire);
             var scratch=Path.Combine(PlanAccess.TestRoot,"direct-settings.dat");
             foreach(var scene in new[]{Scene.Printing,Scene.Reading}) {
                 Window owner=null;
@@ -243,12 +290,18 @@ namespace QuickGloss {
                         string name="SceneSpeed"+(int)scene;
                         var bolt=(ToggleButton)panel.FindName(name);
                         Check(bolt.IsEnabled && bolt.IsChecked==false,"standalone editor exposes the eligible "+scene+" speed");
+                        CheckBolt(bolt,false,scene.ToString());
                         PressControl(panel,name);
                         PressControl(panel,"Save");
                         Check(handled==1 && panel.IsVisible && saved.Choice(scene).FastTier=="fast" && saved.Local.Voice==initial.Local.Voice &&
                               saved.Choice(Scene.Selection).Same(initial.Choice(Scene.Selection)),
                               "direct save stays open and does not commit pending selection or card edits for "+scene);
                         if(scene==Scene.Printing) Check(saved.ReaderDefault.FastTier=="","document speed cannot change reading speed");
+                        CheckBolt(bolt,true,scene.ToString());
+                        var choice=saved.Resolve(scene);
+                        choice.ReadingText=true;
+                        capture.Generate(choice,"test","test",s=>{},CancellationToken.None).GetAwaiter().GetResult();
+                        Check(wire.Tier=="fast" && wire.Model==choice.Model,"reloaded "+scene+" bolt reaches the correct request");
                         DrawScene(panel,scene==Scene.Printing?"standalone-document":"standalone-reader");
                         PressControl(panel,"Save");
                         Check(handled==2 && panel.IsVisible,"direct settings may be saved twice without reopening");

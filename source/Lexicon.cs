@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace QuickGloss {
     // Windows 10/11 ship SQLite. Use bound UTF-16 parameters for all user data.
@@ -644,10 +645,22 @@ namespace QuickGloss {
         }
         static string Clean(string w) {return Regex.Replace(Regex.Replace(w.Trim(),@"[‐‑‒–—−﹣－]","-"),@"\s+"," ");}
         static readonly Dictionary<string,EntryCard> hot=new Dictionary<string,EntryCard>();
-        internal static EntryCard Find(Options o,string input) {
+        static string CardKey(string input) {
             if(input.Length>180 || input.Contains("\n")) return null;
             string key=Clean(input);
             if(key.Length==0 || Regex.IsMatch(key,@"[。？！?！;；]\s*$") || (key.Length>12 && Regex.IsMatch(key,@"[.]$") && key.IndexOf(' ')>=0 && !Regex.IsMatch(key,@"(?i)\b(?:inc|co|ltd|corp|al|jr|sr)\.$"))) return null;
+            return key;
+        }
+        internal static Task<EntryCard> FindAsync(Options o,string input,CancellationToken stop) {
+            // Full sentences can proceed without queueing an empty dictionary search.
+            string key=CardKey(input);
+            return key==null?Task.FromResult<EntryCard>(null):Task.Run(()=>FindCard(o,key),stop);
+        }
+        internal static EntryCard Find(Options o,string input) {
+            string key=CardKey(input);
+            return key==null?null:FindCard(o,key);
+        }
+        static EntryCard FindCard(Options o,string key) {
             bool reverse=Regex.IsMatch(key,@"[\u3400-\u9fff]");
             if((reverse && o.Direction==1) || (!reverse && o.Direction==2)) return null;
             lock(gate) {

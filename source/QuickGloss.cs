@@ -14,7 +14,7 @@ using D=System.Drawing;
 [assembly: AssemblyTitle("QuickGloss")]
 [assembly: AssemblyDescription("Selection, PDF and web translator")]
 [assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyInformationalVersion("2.0.0-beta4")]
+[assembly: AssemblyInformationalVersion("2.0.0-beta5")]
 // Use the installed framework's URI rules. Legacy 4.0 mode unescapes %2F
 // inside a path segment and breaks publishers' encoded figure identifiers.
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
@@ -232,11 +232,7 @@ namespace QuickGloss
                 lastValid=view.RestoreWord();
             };
             view.Explain=delegate {
-                if(String.IsNullOrEmpty(source)) return;
-                if((temporaryTier??prefs.Local.Tier)==Tier.Cloud && context.Length>0 &&
-                   !Panels.Confirm(view.Window,"将以下上下文发送至 "+SelectionProfile().Name+"？\n\n"+context,"结合原句释义","确认发送")) return;
-                if(pending!=null) return;
-                explain=true; Begin(null,source,currentMode);
+                if(pending==null) RefreshSelection(currentMode,explainWord:true);
             };
             view.Submit=delegate(string text) {
                 if (String.IsNullOrWhiteSpace(text) || pending!=null) return;
@@ -245,7 +241,7 @@ namespace QuickGloss
             view.Retry=delegate {
                 if (String.IsNullOrEmpty(source) || pending!=null) return;
                 // Retry in the same popup, preserving the user's placement.
-                Begin(null,source,currentMode);
+                RefreshSelection(currentMode);
             };
         }
         void WatchPdfCopies(bool enable) {
@@ -452,7 +448,7 @@ namespace QuickGloss
             if (badge!=null) badge.Hide();
             if (view!=null) view.Hide();
             preview=false; candidate=null; source=null;
-            temporaryModel=null;temporaryTier=null;lastValid=null;explain=false;context=documentId="";
+            temporaryModel=null;temporaryTier=null;cacheOnlyChoice=false;lastValid=null;explain=false;context=documentId="";
         }
         internal void ShowPreview(D.Point p,TranslationMode mode) {
             Cancel(); preview=true; currentMode=mode; anchor=p;
@@ -550,7 +546,7 @@ namespace QuickGloss
                 if(!prefs.HasValidKey()) return;
             }
             if(stamp!=revision || String.IsNullOrEmpty(source)) return;
-            PickModel(SelectionProfile().Choice(Scene.Selection).At(tier));
+            PickModel((temporaryModel??prefs.Choice(Scene.Selection)).At(tier));
         }
         void SwitchMode(TranslationMode mode) {
             if (mode==currentMode) return;
@@ -559,20 +555,16 @@ namespace QuickGloss
                 view.SetText("Offline preview",TextRules.SampleTranslation(mode),true,false);
                 return;
             }
-            if (String.IsNullOrEmpty(source)) return;
-            // Keep the same validated source and window position, even in a PDF.
-            // Invalidate queued progress before cancelling a slow stream.
-            var previous=pending;
-            if (previous!=null) { revision++; pending=null; previous.Cancel(); }
-            Begin(null,source,mode);
+            RefreshSelection(mode);
         }
         void ReviewTranslation(string content,string output,Options options) {
             if(options.Explain || content.Length<12) return;
             var tip=ReadingLanguage.ReviewPassage(content,output);
             if(tip==null) return;
-            view.Status.Text="请核对";view.Status.ToolTip=tip+"\n"+options.Engine;
+            view.Status.Text="请核对";
+            view.Status.ToolTip=tip+"\n"+(view.Status.ToolTip??options.Engine);
         }
-        async void Begin(Candidate c, string known,TranslationMode mode,bool retranslate=false) {
+        async void Begin(Candidate c, string known,TranslationMode mode,SelectionRequest request=null) {
             if(reader!=null) reader.InterruptAhead();
             currentMode=mode;
             var elapsed=Stopwatch.StartNew();
@@ -627,26 +619,29 @@ namespace QuickGloss
                 if(c!=null && c.PdfPage) view.PdfSource(text);
                 source=TextRules.Validate(text,prefs);
                 loaded=true;
-                var options=attempted=SelectionProfile();
-                options.Explain=explain && !String.IsNullOrWhiteSpace(context);
-                options.ForceEngine=temporaryTier.HasValue || (explain && !options.Explain);
-                options.Document=documentId;
-                if(explain) options.Context=context;
                 string content=source;
+                if(request==null) request=LookupSelection(content,mode,temporaryModel,explain);
+                var options=attempted=request.Profile;
                 // The two buttons show the suggested rendering. Preserve
                 // Auto for tier changes, retries, prompts and cache entries.
                 view.SetMode(Language.Style(mode,content));
                 bool keepWord=view.HasWord && (explain || options.ForceEngine);
                 view.SetSource(source,keepWord);
-                if(!explain && !options.ForceEngine) {
-                    var card=await Task.Run(()=>Lexicon.Find(options,content),stop.Token);
+                if(request.Cached==null && !explain && !temporaryTier.HasValue) {
+                    var card=await Lexicon.FindAsync(options,content,stop.Token);
                     if(id!=revision) return;
                     if(card!=null) {lastValid=card.Primary;view.DisplayTools(options,card,!String.IsNullOrWhiteSpace(context));return;}
                 }
                 view.DisplayTools(options,null,false,keepWord);
-                string cacheKey=options.CacheId+"|"+options.ForceEngine+"\n"+options.Document+"\n"+options.Explain+"\n"+options.Context+"\n"+content;
-                string cached=retranslate?null:recent.Get(cacheKey,mode,options.Local.Tier);
-                if (cached!=null) { lastValid=cached;view.SetText("QuickGloss  ·  Cached",cached,true,false);ReviewTranslation(content,cached,options);return; }
+                if(request.Cached!=null) {
+                    lastValid=request.Cached;
+                    view.SetText("QuickGloss  ·  Cached",lastValid,true,false);
+                    view.Status.ToolTip="已缓存  ·  "+options.Engine;
+                    ReviewTranslation(content,lastValid,options);
+                    if(temporaryTier==Tier.Fast && prefs.Local.Tier==Tier.Fast)
+                        LocalEngine.ResumeFastSelection(Language.DirectionFor(options.Direction,options.Explain?options.Context:content));
+                    return;
+                }
                 view.SetText("Translating…","",false,false);
                 long first=-1;
                 string last=null;
@@ -660,11 +655,15 @@ namespace QuickGloss
                             view.SetText("Translating…",part,false,false);
                     }));
                 };
-                string resultText=await Task.Run(() => api.Translate(options,content,mode,progress,stop.Token));
+                string resultText=await Task.Run(() => {
+                    if(options.Local.Tier==Tier.Fast && !options.Explain)
+                        LocalEngine.PrepareFastSelection(Language.DirectionFor(options.Direction,content));
+                    return api.Translate(options,content,mode,progress,stop.Token);
+                },stop.Token);
                 if (id!=revision) return;
                 stop.Token.ThrowIfCancellationRequested();
                 lastValid=resultText;
-                recent.Add(cacheKey,resultText,mode,options.Local.Tier);
+                recent.Add(request.Key,resultText,mode,options.Local.Tier);
                 string speed=first<0?"":"  ·  "+(first/1000.0).ToString("0.00")+" s";
                 view.SetText("QuickGloss"+speed,resultText,true,false);
                 view.Status.ToolTip="首字响应时间  ·  "+options.Engine;

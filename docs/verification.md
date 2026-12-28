@@ -1,5 +1,21 @@
 # QuickGloss 2.0 Beta 发布验证
 
+## Beta 5 · 2026-12-28
+
+[Beta 5](https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta5-windows) 重点检查了划词切档、缓存复用和快速模式开关。窗口测试在隔离桌面运行，云端功能检查使用模拟服务。下列结果不涉及整篇论文的速度对比或长时间稳定性测试。
+
+| 检查 | 结果 |
+| --- | --- |
+| 划词和界面 | 604 项界面与功能检查、51 项档位和词典检查通过。切回已缓存的云端译文不再发出请求，已取消的结果不会覆盖当前译文 |
+| 闪电按钮和云端设置 | 233 项检查通过。验证了三处开关的显示、设置保存、模型选择和请求档位 |
+| 启动和集成 | 3 项启动检查、31 项集成检查通过 |
+| 旧版设置 | 使用模拟数据验证了 1.20.2、1.30.1 r15 和 Beta 1 至 Beta 4 的升级与回退 |
+| 自解压包和完整 ZIP | 解压窗口通过 9 项检查。两种包各解出 43 个文件，各通过 28 项检查。验证了离线中英互译、已有目录保护及损坏文件拒绝 |
+
+[查看文件校验值](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta5/SHA256SUMS.txt)
+
+---
+
 ## Beta 4 · 2026-12-28
 
 [Beta 4](https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta4-windows) 是可选更新。此次发布检查覆盖 Windows x64 打包、解压和启动。发布版尚未完成 50 篇论文的云端对比和两小时连续运行测试。

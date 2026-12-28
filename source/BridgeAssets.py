@@ -14,7 +14,7 @@ names = ("pdf_stdio.py", "README.md", "LICENSE")
 catalog = src / "Catalog.json"
 # Set to the release tag only when that release ships this exact adapter.
 # A preview must never fetch different bytes from an older public release.
-public_tag = "v2.0.0-beta4"
+public_tag = "v2.0.0-beta5"
 
 def install_readme(notices):
     """The source checkout and the shipped program put the AGPL text in different folders."""

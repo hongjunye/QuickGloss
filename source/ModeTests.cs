@@ -16,6 +16,7 @@ namespace QuickGloss {
     internal static partial class Tests {
         internal static void ModeCheck(bool ok,string label) { Check(ok,label); }
         internal sealed class ModeBackend : HttpMessageHandler {
+            internal const string Deferred="The first response is deliberately delayed.";
             internal int Requests;
             internal string LastSource, LastInstructions;
             internal volatile bool Cancelled;
@@ -27,7 +28,7 @@ namespace QuickGloss {
                 LastInstructions=(string)body["instructions"];
                 bool extended=(string)body["instructions"]==TextRules.Prompt(0,TranslationMode.Extended,LastSource);
                 Interlocked.Increment(ref Requests);
-                if (LastSource=="Deferred" && !extended) {
+                if (LastSource==Deferred && !extended) {
                     using(token.Register(()=>Cancelled=true)) {
                         Started.TrySetResult(true);
                         await Release.Task.ConfigureAwait(false);
@@ -157,16 +158,17 @@ namespace QuickGloss {
             Tests.ModeCheck(view.Translation.Text=="自然版" && backend.Requests==2 && view.Status.Text=="已缓存","independent Extended cache");
             Cancel();
             Tests.ModeCheck(segment.Visibility==Visibility.Collapsed && source==null,"dismiss clears selection and hides switch");
-            Begin(null,"Deferred",prefs.DefaultMode);
+            Begin(null,Tests.ModeBackend.Deferred,prefs.DefaultMode);
             if(await Task.WhenAny(backend.Started.Task,Task.Delay(3000))!=backend.Started.Task) throw new Exception("Missing first stream");
             Tests.ModeCheck(literal.IsChecked==true && backend.Requests==3,"a new selection resets the temporary override");
             extended.IsChecked=true; await WaitForMode();
             backend.Release.TrySetResult(true);await Task.Delay(80);
             Tests.ModeCheck(backend.Cancelled && backend.Requests==4 && view.Translation.Text=="自然版" &&
-                recent.Get("Deferred",TranslationMode.Literal)==null,"a late stream cannot change the new result or poison its cache");
+                LookupSelection(Tests.ModeBackend.Deferred,TranslationMode.Literal,null,false).Cached==null,
+                "a late stream cannot change the new result or poison its cache");
             Cancel();
             prefs.DefaultMode=TranslationMode.Extended;
-            Begin(null,"Next",prefs.DefaultMode);await WaitForMode();
+            Begin(null,"The next train leaves at noon.",prefs.DefaultMode);await WaitForMode();
             Tests.ModeCheck(extended.IsChecked==true && backend.Requests==5 && view.Translation.Text=="自然版","Extended can be the first mode");
             Cancel();
             preview=true;currentMode=TranslationMode.Literal;
@@ -192,9 +194,19 @@ namespace QuickGloss {
                 SwitchTier(Tier.Cloud);await WaitForMode();
                 Tests.ModeCheck(backend.Requests==6 && view.Translation.Text=="直译版" && !prefs.Cloud,"cloud override reuses the selection and leaves the default offline");
                 SwitchTier(Tier.Fast);await WaitForMode();
-                Tests.ModeCheck(view.Status.Text!="已缓存" && view.Translation.Text.Contains("明天"),"switch back forces fresh local translation");
+                Tests.ModeCheck(view.Status.Text=="已缓存" && view.Translation.Text.Contains("明天") &&
+                    Convert.ToString(view.Status.ToolTip).Contains("Mozilla"),"returning to the default tier reuses only its own translation");
                 SwitchTier(Tier.Cloud);await WaitForMode();
-                Tests.ModeCheck(backend.Requests==7 && view.Status.Text!="已缓存","repeat tier change bypasses previous cloud result");
+                Tests.ModeCheck(backend.Requests==6 && authorizations==2 && view.Translation.Text=="直译版" && view.Status.Text=="已缓存",
+                    "returning to a cloud translation needs neither a new request nor a paid prompt");
+                Panels.TestPaid=(profile,scope)=>{authorizations++;return false;};
+                extended.IsChecked=true;await WaitForMode();
+                Tests.ModeCheck(backend.Requests==6 && authorizations==3 && currentMode==TranslationMode.Literal &&
+                    literal.IsChecked==true && view.Translation.Text=="直译版","a cache hit does not authorize an uncached paid style");
+                Panels.TestPaid=(profile,scope)=>{authorizations++;return profile.Cloud && !profile.Subscription;};
+                extended.IsChecked=true;await WaitForMode();
+                Tests.ModeCheck(backend.Requests==7 && authorizations==4 && view.Translation.Text=="自然版",
+                    "an uncached style after a cache-only switch can be explicitly approved");
                 Cancel();
                 Begin(null,"The meeting starts tomorrow.",prefs.DefaultMode);await WaitForMode();
                 Tests.ModeCheck(temporaryTier==null && view.Status.Text=="已缓存" && view.Translation.Text.Contains("明天"),
@@ -212,8 +224,7 @@ namespace QuickGloss {
                 Tests.ModeCheck(currentMode==TranslationMode.Auto && backend.Requests==++count &&
                     backend.LastInstructions.StartsWith(TextRules.Prompt(0,TranslationMode.Auto,automatic),StringComparison.Ordinal),
                     "switching tiers preserves automatic prompt choice independently of the displayed button");
-                    Panels.TestPaid=null;
-                    Tests.ModeCheck(authorizations==4,"each manual switch to a paid API asked for independent consent");
+                Tests.ModeCheck(authorizations==5,"each uncached paid switch requested consent");
                 literal.IsChecked=true;await WaitForMode();
                 Tests.ModeCheck(backend.Requests==++count && currentMode==TranslationMode.Literal &&
                     backend.LastInstructions.StartsWith(TextRules.Prompt(0,TranslationMode.Literal,automatic),StringComparison.Ordinal),
@@ -226,7 +237,44 @@ namespace QuickGloss {
                 Tests.ModeCheck(backend.Requests==count && view.Status.Text=="已缓存" && prefs.DefaultMode==TranslationMode.Auto,
                     "explicit style cache remains separate without changing global auto");
                 Cancel();
-            } finally {Catalog.Root=saved;LocalEngine.Release();Lexicon.Close();}
+                await CheckSelectionCache(backend);
+            } finally {Panels.TestPaid=null;Catalog.Root=saved;LocalEngine.Release();Lexicon.Close();}
+        }
+        async Task CheckSelectionCache(Tests.ModeBackend backend) {
+            const string text="The report was published on Monday.";
+            prefs.Local.Tier=Tier.Cloud;
+            int count=backend.Requests,approvals=0;
+            Panels.TestPaid=(o,scope)=>{approvals++;return true;};
+            var original=prefs.Choice(Scene.Selection);
+            var alternate=original.Copy();alternate.Model="other-test-model";
+            documentId="first";
+            Begin(null,text,TranslationMode.Literal);await WaitForMode();
+            SwitchTier(Tier.Fast);await WaitForMode();
+            Tests.ModeCheck(backend.Requests==count+1 && view.Status.Text!="已缓存" && view.Translation.Text!="直译版",
+                "a default cloud answer cannot fill the local cache");
+            SwitchTier(Tier.Cloud);await WaitForMode();
+            Tests.ModeCheck(backend.Requests==count+1 && approvals==0 && view.Status.Text=="已缓存" && view.Translation.Text=="直译版",
+                "a manual return finds the default cloud answer");
+            PickModel(alternate);await WaitForMode();
+            Tests.ModeCheck(backend.Requests==count+2 && approvals==1 && view.Status.Text!="已缓存",
+                "two cloud models in one tier do not share an answer");
+            PickModel(original);await WaitForMode();
+            Tests.ModeCheck(backend.Requests==count+2 && approvals==1 && view.Status.Text=="已缓存",
+                "the original model retains its answer");
+            Cancel();
+            documentId="second";
+            Begin(null,text,TranslationMode.Literal);await WaitForMode();
+            Tests.ModeCheck(backend.Requests==count+3 && view.Status.Text!="已缓存","a different document has its own answers");
+            Cancel();
+            recent.Configure(0);
+            try {
+                documentId="first";
+                Begin(null,text,TranslationMode.Literal);await WaitForMode();
+                SwitchTier(Tier.Fast);await WaitForMode();
+                SwitchTier(Tier.Cloud);await WaitForMode();
+                Tests.ModeCheck(backend.Requests==count+5 && approvals==2 && view.Status.Text!="已缓存",
+                    "disabling memory clears all tiers and requires consent again on a paid switch");
+            } finally {Cancel();recent.Configure(prefs.Local.SelectionCacheMinutes);}
         }
     }
 }

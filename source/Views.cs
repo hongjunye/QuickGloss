@@ -475,8 +475,10 @@ namespace QuickGloss
                 if (text.Length>displayed.Length) Translation.AppendText(text.Substring(displayed.Length));
             } else {
                 wheel.Stop();
+                // ScrollToHome forces layout even for a new popup already at the top.
+                bool scrolled=Translation.VerticalOffset>0 || Translation.HorizontalOffset>0;
                 Translation.Text=text;
-                Translation.ScrollToHome();
+                if(scrolled) Translation.ScrollToHome();
             }
             displayed=text;
             Translation.Visibility=text.Length==0?Visibility.Collapsed:Visibility.Visible;
