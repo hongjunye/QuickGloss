@@ -17,8 +17,8 @@ src = Path(__file__).resolve().parent
 cache = src / "lib" / "140"
 quick = "v140 surfaces offline integration desktop rich web web-back web-zoom web-plain browser screens panels"
 full = quick + " library reading pdf papers figures grids continuation exports challenge samples tiers models resilience docs docshy docstest articlepdf articlehy ownership"
-extra = "scope-plans scope-typography scope-papers scope-layers scope-reading indexperf scope-terms scope-counts scope-check scope-hy3 directparts replay537 compat-dev compat-holdout compat-session gethy getdocs getextra cooldown cooldownhy switchfast articlehyfull boundarypdf boundaryhy patentpdf patenthy flores-hy3 flores-mozilla paired-mozilla paired-hy3 packaged components localparts recovery soak citations wordbreaks readingperf scope-formula scope-symbols scope-symbols-extra scope-symbols-replication scope-measure scope-measure-split fragments procedures-before procedures relations-base relations-dev relations-final relations-retest relations-probe relations-check wordforms punctuation logicpairs journals clinical clinical-fast clinical-hy dense-check dense-fast amounts amounts-fast accuracy evaluate-fast evaluate-hy fastcheck hycheck ownership wire-hy3 wire-cpu wire-extra fetch-components fetch-document"
-quiet = set((full+" startup transfer transfer-python bundle installer report scope-paired subscription gallery").split())-set(extra.split())
+extra = "scope-plans scope-typography scope-papers scope-layers scope-reading indexperf scope-terms scope-counts scope-check scope-hy3 directparts replay537 compat-dev compat-holdout compat-session gethy getdocs getextra cooldown cooldownhy switchfast articlehyfull boundarypdf boundaryhy patentpdf patenthy flores-hy3 flores-mozilla paired-mozilla paired-hy3 packaged components localparts recovery soak soak-2h citations wordbreaks readingperf scope-formula scope-symbols scope-symbols-extra scope-symbols-replication scope-measure scope-measure-split fragments procedures-before procedures relations-base relations-dev relations-final relations-retest relations-probe relations-check wordforms punctuation logicpairs journals clinical clinical-fast clinical-hy dense-check dense-fast amounts amounts-fast accuracy evaluate-fast evaluate-hy fastcheck hycheck ownership wire-hy3 wire-cpu wire-extra fetch-components fetch-document"
+quiet = set((full+" startup transfer transfer-python bundle installer report scope-paired subscription throughput throughput-local throughput-errors gallery").split())-set(extra.split())
 offline = set(extra.split()) | {k+"-"+x for k in ("engine","samples") for x in ("mozilla","hy3")}
 
 def check(name,folder,timeout=1800,env=None):
@@ -55,6 +55,9 @@ def check(name,folder,timeout=1800,env=None):
                                  QG_FIGURE_TEST_BOUNDS=str(fixture/"bounds.tsv"),
                                  QG_FIGURE_TEST_OUTPUT=str(folder/"figures-rendered"))
             target="scope-symbols" if name.startswith("scope-symbols-") else name
+            if name in ("soak","soak-2h"):
+                target="soak"
+                overrides["QG_SOAK_HOURS"]="2" if name=="soak-2h" else "1"
             if name in ("grids","continuation"):
                 fixture=Path(tmp)/"table-test"
                 fixture.mkdir(exist_ok=True)
@@ -109,7 +112,7 @@ def main():
     for i in range(args.repeat):
         folder=cache/(args.round if args.repeat==1 else args.round+"-"+str(i+1))
         for name in names:
-            if check(name,folder,timeout=15000 if name.startswith("flores-") or name in ("articlehyfull","patenthy","scope-reading","scope-layers","scope-papers","scope-paired") else 4500 if name=="soak" else 1800):rc=1
+            if check(name,folder,timeout=15000 if name.startswith("flores-") or name in ("articlehyfull","patenthy","scope-reading","scope-layers","scope-papers","scope-paired") else 8100 if name=="soak-2h" else 4500 if name=="soak" else 1800):rc=1
     return rc
 
 if __name__=="__main__":

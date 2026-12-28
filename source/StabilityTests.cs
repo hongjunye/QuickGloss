@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 
 namespace QuickGloss {
     internal static partial class Tests {
-        // Repeat interactive requests in an isolated profile for one hour.
+        // Repeat interactive requests in an isolated profile for one or two hours.
         // Part of that time is deliberately idle, as during actual reading.
         static async Task Stability(string root) {
             Catalog.Data=Path.Combine(root,"download-test");
@@ -36,13 +36,14 @@ namespace QuickGloss {
             var json=new JavaScriptSerializer();
             int step=0,lookups=0,issued=0,changes=0,stopped=0,flags=0,failures=0;
             string file=Path.Combine(root,"soak-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss")+".jsonl");
+            int hours=Environment.GetEnvironmentVariable("QG_SOAK_HOURS")=="2"?2:1;
             var timer=Stopwatch.StartNew();
             using(var host=Process.GetCurrentProcess())
-            using(var session=new CancellationTokenSource(TimeSpan.FromMinutes(72)))
+            using(var session=new CancellationTokenSource(TimeSpan.FromMinutes(60*hours+12)))
             using(var log=new StreamWriter(new FileStream(file,FileMode.CreateNew,FileAccess.Write,FileShare.Read),new UTF8Encoding(false))) {
                 log.AutoFlush=true;
                 try {
-                    while(timer.Elapsed<TimeSpan.FromHours(1)) {
+                    while(timer.Elapsed<TimeSpan.FromHours(hours)) {
                         var watch=Stopwatch.StartNew();
                         bool cancel=step%120==81 || step%120==111;
                         bool cold=step%120==0 || step%120==80 || step%120==110;
@@ -85,13 +86,14 @@ namespace QuickGloss {
                         log.WriteLine(json.Serialize(new {step=step++,utc=DateTime.UtcNow.ToString("o"),elapsed=timer.ElapsedMilliseconds,
                             engine=o.Local.Active,direction=o.Direction,transition=cold,lookup=lookup,hits=hits,
                             first_ms=first,ms=watch.ElapsedMilliseconds,worker_bytes=working,host_bytes=host.WorkingSet64,
-                            commit=host.PrivateMemorySize64,state=state,source=source,answer=answer,flag=flag}));
+                            commit=host.PrivateMemorySize64,handles=host.HandleCount,threads=host.Threads.Count,state=state,source=source,answer=answer,flag=flag}));
                         if(step%60==0) Console.WriteLine("Soak step {0} queries {1} failures {2}",step,lookups,failures);
                         await Task.Delay((int)Math.Max(500L,5000L-watch.ElapsedMilliseconds-lookup),session.Token);
                     }
                     Console.WriteLine("Soak seconds={0:N1} translations={1} lookup_hits={2} switches={3} cancelled={4} flags={5} failures={6}",
                         timer.Elapsed.TotalSeconds,issued,lookups,changes,stopped,flags,failures);
-                    Check(step>=480 && stopped>0 && fake.calls==0 && failures==0,"one hour with both engines, cancellation, switching, no provider");
+                    Check(step>=480*hours && stopped>0 && fake.calls==0 && failures==0,
+                        (hours==1?"one hour":"two hours")+" with both engines, cancellation, switching, no provider");
                 } finally {LocalEngine.Release();Lexicon.Close();}
             }
         }

@@ -248,7 +248,11 @@ namespace QuickGloss {
         static async Task MarkerProbes() {
             const string line="Our table records the following result.";
             var recorder=new Fake();
-            var batch=new DocumentBatch(new TranslationClient(recorder));
+            // Exercise each boundary with a cold cache so the recorded model
+            // input is observable. Also compare every result to a shared batch.
+            var client=new TranslationClient(recorder);
+            var warmRecorder=new Fake();
+            var shared=new DocumentBatch(new TranslationClient(warmRecorder));
             var options=new Options {Local=new PreferencesData {Tier=Tier.Cloud},Key="sk-test_local_000000000",Model="gpt-5.4-mini",Direction=1};
             var item=new DocumentBatch.Item {Direction=1};
             int cases=0,rejected=0;
@@ -259,6 +263,7 @@ namespace QuickGloss {
                                                 begin+"0"+end+suffix}) {
                     string span=group+" (n "+second+")";
                     string s=line+" "+span;
+                    var batch=new DocumentBatch(client);
                     string prior=options.CacheId;
                     string reply=await batch.TranslateText(item,options,s,CancellationToken.None);
                     cases++;
@@ -266,6 +271,8 @@ namespace QuickGloss {
                         !reply.EndsWith(" "+span,StringComparison.Ordinal) || reply.StartsWith(line,StringComparison.Ordinal))
                         throw new Exception("PDF context boundary "+s+" => "+reply+" #"+recorder.calls+" at "+cases);
                     string reuse=await batch.TranslateText(item,options,s,CancellationToken.None);
+                    if(await shared.TranslateText(item,options,s,CancellationToken.None)!=reply)
+                        throw new Exception("Shared prose changed its surrounding numbers "+span);
                     if(reuse!=reply || recorder.calls!=cases) throw new Exception("repeated PDF segment missed cache "+prior+" / "+options.CacheId+" #"+recorder.calls+" at "+cases);
                     foreach(string bad in new[]{reply.Replace(second,""),reply.Replace(second,second+second),
                             reply.Replace(suffix," "+suffix),reply.Replace(suffix,".71"),reply.Replace(second,"{v0}")}) {
@@ -284,7 +291,9 @@ namespace QuickGloss {
                     "U"+tag+"V"+next,"S"+tag+"L2","q"+tag+"f"+next,"(Z"+tag+"J)",
                     "p"+tag+".0046","W-"+tag+"D","K"+tag+"Mu"+next,"f"+tag}) {
                     string sample=line+" "+notation;
-                    string translated=await batch.TranslateText(item,options,sample,CancellationToken.None);
+                    string translated=await new DocumentBatch(client).TranslateText(item,options,sample,CancellationToken.None);
+                    if(await shared.TranslateText(item,options,sample,CancellationToken.None)!=translated)
+                        throw new Exception("Shared prose changed its formula label "+notation);
                     checkedTags++;
                     if(recorder.calls!=cases+checkedTags || (string)recorder.request["input"]!=line ||
                        !translated.EndsWith(" "+notation,StringComparison.Ordinal) ||
@@ -342,7 +351,9 @@ namespace QuickGloss {
                 }) {
                     string sample=line+" "+uri;
                     int before=recorder.calls;
-                    string result=await batch.TranslateText(item,options,sample,CancellationToken.None);
+                    string result=await new DocumentBatch(client).TranslateText(item,options,sample,CancellationToken.None);
+                    if(await shared.TranslateText(item,options,sample,CancellationToken.None)!=result)
+                        throw new Exception("Shared prose changed its link "+uri);
                     if(recorder.calls!=before+1 || (string)recorder.request["input"]!=line ||
                        !result.EndsWith(" "+uri,StringComparison.Ordinal) ||
                        DocumentBatch.Slots.Match(sample).Value!=uri || !DocumentBatch.Preserved(sample,result) ||
@@ -374,6 +385,8 @@ namespace QuickGloss {
                 }
             }
             Check(links==48 && broken==192,"48 PDF addresses protected, 192 damaged targets rejected, 240 suffix boundaries");
+            Check(warmRecorder.calls==1 && (string)warmRecorder.request["input"]==line,
+                "192 distinct formula, numeric and URL contexts reuse the same adjacent prose exactly once");
             foreach(string plain in new[]{"https://example.org/check ","/ref/","prefixwww.example.org/","110.1234/tag/","10.123/tag/"})
                 if(DocumentBatch.Slots.Match(plain+"{v2}").Value!="{v2}")throw new Exception("Non-address matched "+plain);
             Check(true,"links without a layout slot and incomplete DOI prefixes stay outside the protected range");

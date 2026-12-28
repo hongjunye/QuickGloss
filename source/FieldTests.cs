@@ -280,7 +280,11 @@ namespace QuickGloss {
             ctrl.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             var menu=ctrl.ContextMenu;
             Console.WriteLine("Menu opened="+(menu!=null && menu.IsOpen)+"; count="+(menu==null?0:menu.Items.Count));
-            Tests.ModeCheck(menu!=null && menu.IsOpen && menu.Items.Count==3 && ((MenuItem)menu.Items[0]).IsChecked,"themed three-tier menu");
+            Tests.ModeCheck(menu!=null && menu.IsOpen && menu.Items.Count==4 && ((MenuItem)menu.Items[0]).IsChecked &&
+                menu.Items.Cast<MenuItem>().Take(3).Select((m,i)=>m.Header.ToString().StartsWith(Catalog.TierName(Catalog.Tiers[i]))).All(x=>x) &&
+                ((MenuItem)menu.Items[2]).Header.ToString().Contains("另计费") &&
+                ((MenuItem)menu.Items[3]).Header.ToString()=="设为划词翻译默认模型",
+                "three translation tiers and a distinct command to remember the selection default");
             Tests.RenderMenu(menu);
             menu.IsOpen=false;
             ((MenuItem)menu.Items[1]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
@@ -288,11 +292,20 @@ namespace QuickGloss {
             Console.WriteLine("Balanced: "+view.Translation.Text);
             Tests.ModeCheck(temporaryTier==Tier.Balanced && view.Status.Text!="已缓存" && !view.Status.Text.Contains("失败") && prefs.Local.Tier==Tier.Fast && Convert.ToString(view.Status.ToolTip).Contains("Hy-MT3") && view.Translation.Text.Contains("贝林妥欧单抗"),"dictionary to actual Hy-MT3 worker");
             Tests.ModeCheck(mock.Requests==0,"balanced stays offline");
-            view.Pick(Tier.Cloud);await WaitTier();
-            Tests.ModeCheck(mock.Requests==1 && mock.LastSource==selected && temporaryTier==Tier.Cloud && prefs.Local.Tier==Tier.Fast,"explicit cloud uses same source and mock only");
-            view.Pick(Tier.Fast);await WaitTier();
-            view.Pick(Tier.Cloud);await WaitTier();
-            Tests.ModeCheck(mock.Requests==2 && view.Status.Text!="已缓存","return to previously used tier sends fresh request");
+            int approvals=0;
+            try {
+                Panels.TestPaid=(o,scope)=>{approvals++;return false;};
+                ((MenuItem)menu.Items[2]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                Tests.ModeCheck(approvals==1 && mock.Requests==0 && temporaryTier==Tier.Balanced,
+                    "declining a paid menu action leaves the local translation in place");
+                Panels.TestPaid=(o,scope)=>{approvals++;return o.Cloud && !o.Subscription && scope=="本次划词";};
+                view.Pick(Tier.Cloud);await WaitTier();
+                Tests.ModeCheck(approvals==2 && mock.Requests==1 && mock.LastSource==selected && temporaryTier==Tier.Cloud && prefs.Local.Tier==Tier.Fast,
+                    "explicit cloud uses same source and mock only");
+                view.Pick(Tier.Fast);await WaitTier();
+                view.Pick(Tier.Cloud);await WaitTier();
+                Tests.ModeCheck(approvals==3 && mock.Requests==2 && view.Status.Text!="已缓存","return to previously used tier sends fresh request");
+            } finally {Panels.TestPaid=null;}
             Cancel();
             Begin(null,"The trial ended yesterday.",TranslationMode.Literal);await WaitTier();
             Tests.ModeCheck(!temporaryTier.HasValue && ctrl.Content.ToString().Contains("极速") && mock.Requests==2,"new selection resets to default");

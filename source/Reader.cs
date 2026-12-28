@@ -287,7 +287,7 @@ namespace QuickGloss {
             ReleaseJoin();
             HaltAhead();
             if(translation!=null) { translation.Cancel(); translation=null; }
-            if(working!=null) { working.Set(); working=null; }
+            if(working!=null) { if(!working.Done) working.Set(); working=null; }
         }
         void Cancel() {
             if(loading!=null) { loading.Cancel(); loading=null; }
@@ -388,6 +388,22 @@ namespace QuickGloss {
             menu.Items.Add(settings);
             Panels.OpenMenu(menu);
         }
+        // Only the leading paragraph streams into a live row. Other requests
+        // use detached copies so Stop, refresh and switching documents cannot
+        // leave a partial answer on screen.
+        sealed class ReadingRequest {
+            internal Passage Row,Draft;
+            internal Options Profile;
+            internal string Vocabulary,Answer;
+            internal Exception Failure;
+            internal async Task Run(TranslationClient api,CancellationToken token,PassageMemory memory,Action<ReadingRequest> commit) {
+                Failure=null;
+                Vocabulary=Profile.Local.Fingerprint();
+                try {Answer=await Draft.TranslateOutput(api,Profile,token,memory);}
+                catch(Exception error) {Failure=error;return;}
+                if(!token.IsCancellationRequested) commit(this);
+            }
+        }
         async void Translate(bool entire,Passage one,bool refreshDone=false,Tier? temporary=null,SceneChoice overrideModel=null) {
             if(book==null || translation!=null || loading!=null || paused || joined!=null) return;
             var tier=temporary??options.Local.Tier;
@@ -429,59 +445,87 @@ namespace QuickGloss {
                         var refresh=System.Diagnostics.Stopwatch.StartNew();
                         var order=InReadingOrder(list);
                         if(refreshDone && IsWeb) order=order.OrderByDescending(n=>list[n].Level==1);
-                        foreach(int j in order) {
-                            var row=list[j];
-                            if(!(one==null?row.InArticle:row==one && row.Translatable) || row.Done!=refreshDone) continue;
-                            // Refresh in isolation so cancellation, partial streams and errors
-                            // never overwrite a completed translation.
-                            working=refreshDone?row.TranslationCopy(j+1):row;
-                            if(!refreshDone) row.Set("正在翻译…");
-                            progressText=refreshTotal>0?"重译中  ·  第 "+(done+1)+" / "+refreshTotal+" 段":(refreshDone?"重译中  ·  ":"翻译中  ·  ")+(source.Count==1?"":"第 "+(i+1)+" 页  ·  ")+(j+1)+" / "+list.Count+" 段";
-                            Label("Name").Text=progressText;
-                            var profile=selectedProfile.Select(selectedProfile.Snapshot());
-                            profile.ForceEngine=temporary.HasValue;
-                            profile.Biomedical=TranslationStyle.BiomedicalNeighborhood(list,j);
-                            profile.Document=source.Identity;
-                            if(one!=null && row.HasFigure) {
-                                profile.Direction=row.ChineseCaption?2:1;
-                            }
-                            string vocabulary=profile.Local.Fingerprint();
-                            bool waited=false;
-                            for(;;) {
-                                try {
-                                    var request=working.Translate(api,profile,op.Token,temporary.HasValue?null:source.Memory);
-                                    waited|=!request.IsCompleted;
-                                    await request;
-                                    break;
-                                } catch(Exception failure) {
-                                    if(op.IsCancellationRequested || !PlanAccess.Limited(profile,failure)) throw;
-                                    var switchTo=Panels.OnLimit(Window,profile,Scene.Reading,
-                                        one!=null?"本段翻译":entire?"本篇剩余段落":"本页剩余段落");
-                                    op.Token.ThrowIfCancellationRequested();
-                                    if(switchTo==null || source!=book) throw;
-                                    selectedProfile=selectedProfile.Resolve(Scene.Reading,switchTo);
-                                    profile=profile.Resolve(Scene.Reading,switchTo);
-                                    vocabulary=profile.Local.Fingerprint();
-                                    temporaryUsed=true;
-                                    working.Set("正在使用 "+switchTo.Label+" 重试…");
-                                }
-                            }
+                        var indices=order.Where(j=>(one==null?list[j].InArticle:list[j]==one && list[j].Translatable) &&
+                            list[j].Done==refreshDone).ToArray();
+                        for(int pos=0;pos<indices.Length;) {
                             op.Token.ThrowIfCancellationRequested();
-                            if(refreshDone) row.Set(working.Output,true);
-                            row.TranslatedBy=profile.Engine;
-                            if(refreshDone) refreshCount++;
-                            if(!source.Shared) {
-                                // The figure dialog can override the effective direction.
-                                // Store it under the direction the user actually saw.
-                                if(one!=null && row.HasFigure && selectedProfile.Direction==0) profile.Direction=0;
-                                ReadingMemory.Put(source.Identity,profile,row,vocabulary);
+                            // Verify the first request before opening a small window.
+                            // Keep long, multi-request paragraphs and tables serial.
+                            int width=one==null && done>0 && indices.Length>=4?api.DocumentWidth(selectedProfile):1;
+                            int head=indices[pos];
+                            var pending=new List<ReadingRequest>(width);
+                            while(pos<indices.Length && pending.Count<width) {
+                                int j=indices[pos];
+                                var row=list[j];
+                                if(pending.Count>0 && (row.Source.Length>TextRules.Limit ||
+                                    pending.Any(r=>r.Row.Source.Trim()==row.Source.Trim()))) break;
+                                var profile=selectedProfile.Select(selectedProfile.Snapshot());
+                                profile.ForceEngine=temporary.HasValue;
+                                profile.Biomedical=TranslationStyle.BiomedicalNeighborhood(list,j);
+                                profile.Document=source.Identity;
+                                if(one!=null && row.HasFigure) profile.Direction=row.ChineseCaption?2:1;
+                                var draft=refreshDone || pending.Count>0?row.TranslationCopy(j+1):row;
+                                pending.Add(new ReadingRequest{Row=row,Draft=draft,Profile=profile});
+                                pos++;
+                                if(row.Source.Length>TextRules.Limit) break;
                             }
-                            working=null; done++;
-                            ScheduleSave();
-                            if(!temporaryUsed && profile.Service==options.Service && profile.PlanId==options.PlanId && profile.Cloud==options.Cloud) MatchAfterTranslation(row);
-                            // A run of local matches can finish synchronously. Keep Stop
-                            // and scrolling responsive without redrawing for every hit.
-                            if(waited || refresh.ElapsedMilliseconds>=40) {
+                            // Never let a later row slip past a rejected input.
+                            if(pending.Count>1) foreach(var part in pending) {
+                                working=refreshDone?part.Draft:part.Row;
+                                TextRules.CheckSecrets(part.Row.Source,part.Profile);
+                            }
+                            working=pending[0].Draft;
+                            if(!refreshDone) working.Set("正在翻译…");
+                            progressText=refreshTotal>0?"重译中  ·  第 "+(done+1)+" / "+refreshTotal+" 段":(refreshDone?"重译中  ·  ":"翻译中  ·  ")+(source.Count==1?"":"第 "+(i+1)+" 页  ·  ")+(head+1)+" / "+list.Count+" 段";
+                            Label("Name").Text=progressText;
+                            bool waited=false;
+                            while(pending.Count>0) {
+                                var cache=new ReadingMemory.Writes();
+                                // All continuations run on the reader dispatcher. A fast
+                                // result becomes visible immediately in its original row.
+                                Action<ReadingRequest> commit=result=>{
+                                    var row=result.Row;
+                                    var profile=result.Profile;
+                                    row.TranslatedBy=profile.Engine;
+                                    if(refreshDone) refreshCount++;
+                                    if(!source.Shared) {
+                                        // Store a caption under the direction the user saw.
+                                        if(one!=null && row.HasFigure && selectedProfile.Direction==0) profile.Direction=0;
+                                        cache.Add(source.Identity,profile,row,result.Answer,result.Vocabulary);
+                                    }
+                                    // Set raises PropertyChanged synchronously. Stop or Close
+                                    // at that point must also flush this last visible answer.
+                                    row.Set(result.Answer,true);
+                                    done++;
+                                    if(op.IsCancellationRequested) return;
+                                    ScheduleSave();
+                                    if(!temporaryUsed && profile.Service==options.Service && profile.PlanId==options.PlanId && profile.Cloud==options.Cloud)
+                                        MatchAfterTranslation(row);
+                                };
+                                using(op.Token.Register(cache.Flush)) {
+                                    var request=Task.WhenAll(pending.Select(p=>p.Run(api,op.Token,temporary.HasValue?null:source.Memory,commit)));
+                                    waited|=!request.IsCompleted;
+                                    try {await request;}
+                                    finally {cache.Flush();}
+                                }
+                                op.Token.ThrowIfCancellationRequested();
+                                pending.RemoveAll(p=>p.Failure==null);
+                                if(pending.Count==0) break;
+                                var failed=pending[0];
+                                working=refreshDone?failed.Draft:failed.Row;
+                                if(pending.Any(p=>!PlanAccess.Limited(p.Profile,p.Failure)))
+                                    throw pending.First(p=>!PlanAccess.Limited(p.Profile,p.Failure)).Failure;
+                                var switchTo=Panels.OnLimit(Window,failed.Profile,Scene.Reading,
+                                    one!=null?"本段翻译":entire?"本篇剩余段落":"本页剩余段落");
+                                op.Token.ThrowIfCancellationRequested();
+                                if(switchTo==null || source!=book) throw failed.Failure;
+                                selectedProfile=selectedProfile.Resolve(Scene.Reading,switchTo);
+                                foreach(var retry in pending) retry.Profile=retry.Profile.Resolve(Scene.Reading,switchTo);
+                                temporaryUsed=true;
+                                working.Set("正在使用 "+switchTo.Label+" 重试…");
+                            }
+                            working=null;
+                            if(refresh.ElapsedMilliseconds>=40) {
                                 if(i==index) Update();
                                 if(!waited) {
                                     await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);

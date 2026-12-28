@@ -146,7 +146,7 @@ namespace QuickGloss {
                 if(location.Scheme!=Uri.UriSchemeHttps || location.UserInfo.Length!=0)
                     throw new HttpRequestException();
                 using(var get=new HttpRequestMessage(HttpMethod.Get,location)) {
-                    get.Headers.UserAgent.ParseAdd("QuickGloss/2.0.0-beta3");
+                    get.Headers.UserAgent.ParseAdd("QuickGloss/2.0.0-beta4");
                     if(offset>0 || bytes>BlockSize)
                         get.Headers.Range=new RangeHeaderValue(offset,Math.Min(offset+BlockSize,bytes)-1);
                     var reply=await client.SendAsync(get,HttpCompletionOption.ResponseHeadersRead,stop).ConfigureAwait(false);
@@ -182,6 +182,16 @@ namespace QuickGloss {
                 return;
             }
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Target));
+            if(Id=="bridge" && source==null) {
+                string recovery=System.IO.Path.Combine(Catalog.Root,"Recovery","QuickGloss-bridge.zip");
+                if(File.Exists(recovery)) {
+                    stop.ThrowIfCancellationRequested();
+                    InstallBuiltIn(recovery);
+                    report(Bytes);
+                    return;
+                }
+                if(String.IsNullOrEmpty(Url)) throw new Problem("请从当前版本的完整安装包恢复 PDF 适配器。");
+            }
             var partial=Partial;
             long offset=File.Exists(partial)?new FileInfo(partial).Length:0;
             if(source!=null) {
@@ -369,8 +379,12 @@ namespace QuickGloss {
             return File.Exists(System.IO.Path.Combine(bundled,"bergamot.dll"))?bundled:Items["mozilla"].Target;
         } }
         internal static readonly Dictionary<string,AssetInfo> Items=Load();
+        // The standalone layout adapter does not affect reading translations
+        // or dictionary entries. Preserve its Beta 3 slot in old cache keys.
+        // Adapter installation and execution still verify the actual manifest.
+        const string LegacyLayoutStamp="c188e96964a0c6959361b407ff89432e8e8c0fd5387be2ca254b69daf6274a57";
         internal static readonly string Revision=ReadingMemory.Hash(Encoding.UTF8.GetBytes(String.Join("|",
-            Items.OrderBy(k=>k.Key).Select(k=>k.Value.ContentHash)))).Substring(0,16);
+            Items.OrderBy(k=>k.Key).Select(k=>k.Key=="bridge"?LegacyLayoutStamp:k.Value.ContentHash)))).Substring(0,16);
         static Dictionary<string,AssetInfo> Load() {
             Dictionary<string,AssetInfo> map;
             using(var r=new StreamReader(typeof(Catalog).Assembly.GetManifestResourceStream("Catalog.json")))

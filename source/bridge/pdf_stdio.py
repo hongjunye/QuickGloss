@@ -25,7 +25,6 @@ wire = sys.stdout.buffer
 sys.stdout = sys.stderr
 logging.disable(logging.CRITICAL)
 write_lock = threading.Lock()
-call_lock = threading.Lock()
 root = Path(sys.executable).resolve().parent
 os.environ["USERPROFILE"] = os.environ["HOME"] = str(root)
 os.environ["OMP_NUM_THREADS"] = os.environ["OPENBLAS_NUM_THREADS"] = "2"
@@ -929,21 +928,959 @@ def bibliography(rect, words):
     return authors * 3 >= len(labels) * 2 and identifiers >= 2 and identifiers * 4 >= len(labels)
 
 
+def continued_table_note(lines, bounds):
+    """Locate one two-line note below a table, separated by a clear gap."""
+    x, y, r, v = bounds
+    nearby = sorted((l for l in lines if y <= (l["bbox"][1]+l["bbox"][3])*.5 < v and
+                     l["bbox"][0] < r and l["bbox"][2] > x), key=lambda l: l["bbox"][1])
+    if len(nearby) < 5:
+        return
+    first, last = nearby[-2:]
+    a, top, z, bottom = first["bbox"]
+    left, low, right, end = last["bbox"]
+    if (not 0 <= a-x <= 10 or abs(left-a) > .8 or not 0 <= v-end < 10 or not 0 <= r-z <= (r-x)*.19
+            or not 25 < right-left < z-a-10 or not -.5 <= low-bottom < 3 or
+            not 5 < end-low < 13 or abs(end-low-(bottom-top)) > .8 or
+            top-max(l["bbox"][3] for l in nearby[:-2]) < 4 or
+            any(l["dir"] != (1., 0.) or len(l["spans"]) != 1 for l in (first,last))):
+        return
+    before, after = first["spans"][0], last["spans"][0]
+    t, u = before["text"].strip(), after["text"].strip()
+    if (before["font"] != after["font"] or abs(before["size"]-after["size"]) > .2 or
+            not re.match(r"^Notes?:\s+[A-Z].{20,}[a-z]$", t) or
+            not re.fullmatch(r"[a-z][a-zA-Z ,'-]{6,100}\.", u)):
+        return
+    return top-2
+
+
+def separate_table_notes(page, pred):
+    import pymupdf as fitz
+    tables = [b for b in pred.boxes if pred.names[b.cls] == "table"]
+    kind = next((i for i, name in pred.names.items() if name == "plain text"), None)
+    if kind is None or not tables or len(pred.boxes)+len(tables) > 160:
+        return
+    lines = [l for b in page.get_text("dict", flags=fitz.TEXTFLAGS_TEXT)["blocks"]
+             for l in b.get("lines", ()) if l["spans"]]
+    if len(lines) > 600:
+        return
+    for box in tables:
+        x, y, r, v = map(float, box.xyxy)
+        if r-x < 125 or v-y < 60:
+            continue
+        cut = continued_table_note(lines, (x,y,r,v))
+        if cut is None or any(b is not box and b.xyxy[0] < r and b.xyxy[2] > x and
+                             b.xyxy[1] < v and b.xyxy[3] > cut for b in pred.boxes):
+            continue
+        from babeldoc.docvision.base_doclayout import YoloBox
+        import numpy as np
+        # The original box is partitioned, without hiding any part of it.
+        note = YoloBox(xyxy=np.array([x, cut, r, v], dtype=np.float32), conf=box.conf, cls=kind)
+        pred.boxes.append(note)
+        box.xyxy[3] = note.xyxy[1]
+
+
+def align_duplicate_edges(page, pred):
+    """Keep the last letter in two near-identical boxes on the same pixel.
+
+    The layout map rounds to whole points. Two copies of a text region
+    with different right edges can split the last glyph onto an unrelated
+    line. Move both edges together only where the text layer confirms
+    a repeated, justified margin, with no other content in the strip.
+    """
+    if page.rotation or len(pred.boxes) > 160:
+        return
+    plain = [b for b in pred.boxes if pred.names[b.cls] == "plain text"]
+    words = None
+    for a in plain:
+        x, y, r, b = map(float, a.xyxy)
+        if r-x < 120 or b-y < 65:
+            continue
+        copies = [z for z in plain if z is not a and
+                  all(abs(float(u)-v) < 1 for u, v in zip(z.xyxy, (x, y, r, b)))]
+        if len(copies) != 1 or int(copies[0].xyxy[2]) <= int(r):
+            continue
+        other = copies[0]
+        right = float(other.xyxy[2])
+        if right + 1 >= page.rect.width:
+            continue
+        top, bottom = min(y, float(other.xyxy[1])), max(b, float(other.xyxy[3]))
+        if any(z is not a and z is not other and z.xyxy[0] < right+2 and
+               z.xyxy[2] > r and z.xyxy[1] < bottom and z.xyxy[3] > top
+               for z in pred.boxes):
+            continue
+        if words is None:
+            words = page.get_text("words")
+            if len(words) > 6000:
+                return
+        edge = [w for w in words if w[0] < right+2 and w[2] > r and
+                w[1] < bottom and w[3] > top]
+        if (len({round(w[1]) for w in edge}) < 6 or any(
+                w[0] > r-3 or w[2] > right+.8 or not top < (w[1]+w[3])*.5 < bottom
+                for w in edge)):
+            continue
+        margin = [w for w in edge if w[0] < r-10 and w[2] > r+.35 and
+                  re.search(r"[a-zA-Z]{3}", w[4])]
+        if (len({round(w[1]) for w in margin}) >= 5 and
+                max(w[2] for w in margin) - min(w[2] for w in margin) < .6):
+            a.xyxy[2] = other.xyxy[2] = right+1
+
+
+def align_nested_text(page, pred):
+    """Keep the last letter of a line with its word in nested text boxes."""
+    if page.rotation or len(pred.boxes) > 160:
+        return
+    plain = [b for b in pred.boxes if pred.names[b.cls] == "plain text"]
+    lines = None
+    for inner in plain:
+        x, y, r, v = map(float, inner.xyxy)
+        if v-y < 65 or r-x < 120:
+            continue
+        # Two almost identical text regions can share their bottom edge.
+        # When the narrower one cuts through the final letter, the engine
+        # lays out the letter in a separate paragraph at the right margin.
+        enclosing = [other for other in plain if other is not inner and
+                     abs(other.xyxy[0]-x) < 1.5 and other.xyxy[1] < y-25 and
+                     abs(other.xyxy[3]-v) < 1.5 and .35 < other.xyxy[2]-r < 2]
+        if len(enclosing) != 1:
+            continue
+        right = float(enclosing[0].xyxy[2])
+        if lines is None:
+            lines = page.get_text("words")
+        words = [w for w in lines if y <= (w[1]+w[3])*.5 <= v and w[0] < r and w[2] > x]
+        edge = [w for w in words if w[0] < r-4 and r+.35 < w[2] <= right+.6]
+        if (len(edge) < 5 or len({round(w[1]) for w in edge}) < 5 or
+                any(w[2] > right+.6 for w in words) or
+                any(r <= w[0] < right+1 and y < w[3] and w[1] < v for w in lines) or
+                any(b is not inner and b is not enclosing[0] and b.xyxy[0] < right+1
+                    and b.xyxy[2] > r and b.xyxy[1] < v and b.xyxy[3] > y for b in pred.boxes)):
+            continue
+        inner.xyxy[2] = right+1
+
+
+def extend_table_captions(page, pred, guide=None):
+    """Avoid cutting through a word at the edge of a table caption.
+
+    Use the complete horizontal line from the text layer. Require an
+    explicit table label and no other text or layout in either added strip.
+    Never infer a missing word or change the underlying glyphs.
+    """
+    if page.rotation or len(pred.boxes) > 160:
+        return
+    captions = [b for b in pred.boxes if pred.names[b.cls] == "table_caption"]
+    if not captions:
+        return
+    import pymupdf as fitz
+    lines = [line for block in page.get_text("dict", flags=fitz.TEXTFLAGS_TEXT)["blocks"]
+             for line in block.get("lines", ()) if line["spans"]]
+    if len(lines) > 600:
+        return
+
+    def value(row):
+        return "".join(s["text"] for s in row["spans"]).strip()
+
+    def labelled(row):
+        if re.match(r"(?i)^table\s+[A-Z]?[0-9]{1,3}[a-z]?[.: ]", value(row)):
+            return True
+        # In some journals the bold label and its rule are separate. Do
+        # not pull the label, adjacent cells or a second column into the box.
+        x, y, _, v = row["bbox"]
+        return any(3 <= x-l["bbox"][2] <= 26 and abs(l["bbox"][1]-y) <= 1.5
+                   and abs(l["bbox"][3]-v) <= 1.5 and l["dir"] == (1., 0.)
+                   and re.fullmatch(r"(?i)table\s+[A-Z]?[0-9]{1,3}[a-z]?[.:]?", value(l))
+                   for l in lines)
+
+    for cap in captions:
+        x, y, r, v = map(float, cap.xyxy)
+        if not 5 <= v-y <= 30 or r-x < 110:
+            continue
+        present = sorted((l for l in lines if y < (l["bbox"][1]+l["bbox"][3])*.5 < v
+                          and l["bbox"][0] < r and l["bbox"][2] > x),
+                         key=lambda l: l["bbox"][1])
+        if not 1 <= len(present) <= 2 or not labelled(present[0]):
+            continue
+        if any(l["dir"] != (1., 0.) or len(l["spans"]) > 6 or
+               not 5 <= l["bbox"][3]-l["bbox"][1] <= 17 or
+               l["bbox"][1] < y-2 or l["bbox"][3] > v+2 or
+               not re.search(r"[A-Za-z]{4}", value(l)) for l in present):
+            continue
+        first = present[0]["bbox"]
+        if len(present) == 2:
+            last = present[1]["bbox"]
+            if abs(first[0]-last[0]) > 3 or not -1 <= last[1]-first[3] <= 7:
+                continue
+        left = min(l["bbox"][0] for l in present)
+        right = max(l["bbox"][2] for l in present)
+        if not (5 < x-left < min(135, (right-left)*.34) and
+                -6 < right-r < 20 and left > 1 and right < page.rect.width-1):
+            continue
+        start, end = left-.5, max(r, right+.5)
+
+        # A table border can overlap the detector's empty bottom margin.
+        # Trim only that whitespace, never a glyph or an overlapping row.
+        if len(present) == 1:
+            bottom = first[3]
+            for b in pred.boxes:
+                if (pred.names[b.cls] == "table" and left < b.xyxy[2] and right > b.xyxy[0]
+                        and bottom+.05 <= b.xyxy[1] < v):
+                    v = (bottom+float(b.xyxy[1]))*.5
+
+        def crosses(bounds):
+            a, b, c, d = bounds
+            return b < v and d > y and ((a < x and c > start) or (a < end and c > r and end > r))
+
+        if any(crosses(b.xyxy) for b in pred.boxes if b is not cap):
+            continue
+        if any(crosses(l["bbox"]) for l in lines if l not in present):
+            continue
+        cap.xyxy[0] = start
+        cap.xyxy[2] = end
+        cap.xyxy[3] = v
+        if guide is not None and len(present) == 1:
+            # Use the printed word boundaries only on an exact match.
+            record_cell_spaces(guide, " ".join(value(present[0]).split()))
+
+
+def adjust_reference_heading(page, pred):
+    """Keep the first author on the same line as the rest of the entry."""
+    titles = [q for q in pred.boxes if pred.names[q.cls] == "title"
+              and 28 < q.xyxy[2]-q.xyxy[0] < 150 and 5 < q.xyxy[3]-q.xyxy[1] < 18]
+    if not titles:
+        return
+    import pymupdf as fitz
+    ref_label = re.compile(r"(?:references(?: and notes)?|bibliography)", re.I)
+    rows = [line for block in page.get_text("dict", flags=fitz.TEXTFLAGS_TEXT)["blocks"]
+            for line in block.get("lines", ()) if line["dir"] == (1.0, 0.0) and line["spans"]]
+    for heading in rows:
+        h = heading["spans"][0]
+        if (len(heading["spans"]) != 1 or not h["flags"] & fitz.TEXT_FONT_BOLD
+                or not ref_label.fullmatch(h["text"].strip())):
+            continue
+        x, _, r, _ = heading["bbox"]
+        baseline = h["origin"][1]
+        starters = [line for line in rows if abs(line["bbox"][0]-x) < 3
+                    and 6 < line["spans"][0]["origin"][1]-baseline < 12
+                    and re.match(r"^\s*1[.)](?:\s|$)", "".join(s["text"] for s in line["spans"]))]
+        if len(starters) != 1:
+            continue
+        top = starters[0]["bbox"][1]
+        first = "".join(s["text"] for s in starters[0]["spans"]).strip()
+        # The detector can treat the initial or punctuation as part of
+        # the title even with a sliver of white space in between.
+        limit = baseline - .55 if top-baseline < 1.25 or len(first) <= 2 else baseline + .35
+        for title in titles:
+            a, y, c, b = map(float, title.xyxy)
+            if (abs(a-x) < 4 and abs(c-r) < 5 and 0 < b-limit < 3
+                    and limit-y > (b-y)*.65 and limit < top and -1.8 <= b-top <= 2):
+                title.xyxy[3] = limit
+
+
+def separate_font_titles(page, pred, fitz, lines):
+    """Some PDF subsets mark bold in the font name but omit the bold flag."""
+    from babeldoc.docvision.base_doclayout import YoloBox
+    import numpy as np
+    extra = []
+    for title in pred.boxes:
+        if pred.names[title.cls] != "title":
+            continue
+        x, top, right, bottom = map(float, title.xyxy)
+        if not 7 <= bottom-top <= 18 or right-x < 32:
+            continue
+        rows = sorted((ln for ln in lines if abs(ln["bbox"][0]-x) < 2
+                       and top <= ln["spans"][0]["origin"][1] <= bottom+28),
+                      key=lambda ln: ln["spans"][0]["origin"][1])
+        if len(rows) < 2 or len(rows[0]["spans"]) != 1 or abs(rows[0]["bbox"][2]-right) > 3:
+            continue
+        h = rows[0]["spans"][0]
+        if (not h["font"].endswith(".B") or h["flags"] & fitz.TEXT_FONT_BOLD
+                or not re.search(r"[A-Za-z]{3}", h["text"])):
+            continue
+        def paragraph(row):
+            words = [s for s in row["spans"] if s["text"].strip()]
+            return (len(words) >= 3 and all(s["font"] == words[0]["font"] and
+                    abs(s["origin"][1]-words[0]["origin"][1]) < .2 for s in words)
+                    and words[0]["font"] != h["font"] and not words[0]["flags"] & fitz.TEXT_FONT_BOLD)
+        def bodies(y):
+            return [s for s in pred.boxes if pred.names[s.cls] == "plain text"
+                    and abs(x-s.xyxy[0]) <= 2 and abs(s.xyxy[1]-y) < 1 and s.xyxy[3]-y >= 30]
+        base = h["origin"][1]
+        second = rows[1]
+        next_base = second["spans"][0]["origin"][1]
+        if not 8 < next_base-base < 14:
+            continue
+        if (paragraph(second) and len(bodies(bottom)) == 1 and 0 < second["bbox"][1]-bottom < 2.5
+                and 1.2 < bottom-base < 3.2 and base+.6 > top+.65*(bottom-top)):
+            title.xyxy[3] = base+.6
+            continue
+        # A second short line in a third font may be missing from the
+        # predicted regions. Anchor a new region only when it fills the
+        # exact gap and the row below is the established body paragraph.
+        if len(rows) < 3 or len(second["spans"]) != 1 or not paragraph(rows[2]):
+            continue
+        sub = second["spans"][0]
+        sx, sy, sr, sb = second["bbox"]
+        body = rows[2]["spans"][0]
+        candidate = bodies(sb)
+        if (len(candidate) != 1 or sub["font"] in (h["font"], body["font"])
+                or not 0 < sy-bottom < 4 or not 0.5 < rows[2]["bbox"][1]-sb < 4
+                or abs(body["origin"][1]-2*next_base+base) > .25
+                or not 55 < sr-sx < candidate[0].xyxy[2]-x-5
+                or len(re.findall(r"[A-Za-z]{3,}", sub["text"])) < 3
+                or any(b.xyxy[0] < sr and b.xyxy[2] > sx and b.xyxy[1] < next_base < b.xyxy[3]
+                       for b in pred.boxes+extra)):
+            continue
+        extra.append(YoloBox(xyxy=np.array([sx-.3, sy-.4, sr+.3, next_base+.6], dtype=np.float32),
+                             conf=title.conf, cls=title.cls))
+        candidate[0].xyxy[1] = sb+.5
+    if extra:
+        pred.boxes = extra+pred.boxes
+
+
+def adjust_heading_rows(page, pred):
+    """Keep the heading's layout box off the first line of the body.
+
+    Some layout boxes extend across the ascenders immediately below a
+    title. That can split a single word into multiple overlapping blocks.
+    Only trim a narrow band below a confirmed, single bold line. The PDF
+    text, the body box and the positions of all glyphs remain unchanged.
+    """
+    if page.rotation or len(pred.boxes) > 160:
+        return
+    titles = [b for b in pred.boxes if pred.names[b.cls] == "title"]
+    bodies = [b for b in pred.boxes if pred.names[b.cls] == "plain text"]
+    if not titles or not bodies:
+        return
+    import pymupdf as fitz
+    lines = None
+    if any(f[3].endswith(".B") for f in page.get_fonts()):
+        lines = [line for block in page.get_text("dict", flags=fitz.TEXTFLAGS_TEXT)["blocks"]
+                 for line in block.get("lines", ()) if line["spans"] and line["dir"] == (1., 0.)]
+        if len(lines) <= 500:
+            separate_font_titles(page, pred, fitz, lines)
+    for title in titles:
+        x, y, r, b = map(float, title.xyxy)
+        if not (6 <= b-y <= 21 and r-x >= 42):
+            continue
+        below = [s for s in bodies if abs(x-s.xyxy[0]) < 4 and -0.5 <= s.xyxy[1]-b <= 2
+                 and s.xyxy[2] >= r-3 and s.xyxy[3]-s.xyxy[1] >= 14]
+        if len(below) != 1:
+            continue
+        if lines is None:
+            lines = [line for block in page.get_text("dict", flags=fitz.TEXTFLAGS_TEXT)["blocks"]
+                     for line in block.get("lines", ()) if line["spans"] and line["dir"] == (1.0, 0.0)]
+        window = [line for line in lines if abs(line["bbox"][0]-x) < 4
+                  and y <= line["spans"][0]["origin"][1] <= b+15]
+        if len(window) < 2:
+            continue
+        window.sort(key=lambda line: line["spans"][0]["origin"][1])
+        heading, body = window[:2]
+        if len(heading["spans"]) > 1:
+            words = [h for h in heading["spans"] if h["text"].strip()]
+            first = [h for h in body["spans"] if h["text"].strip()]
+            if (abs(heading["bbox"][2]-r) > 8 or len(words) < 2 or len(first) < 3
+                    or any(not h["flags"] & fitz.TEXT_FONT_BOLD for h in words)
+                    or any(h["flags"] & fitz.TEXT_FONT_BOLD for h in first)
+                    or not all(abs(h["origin"][1]-words[0]["origin"][1]) < .2 for h in words)
+                    or not all(abs(h["origin"][1]-first[0]["origin"][1]) < .2 for h in first)
+                    or not any(re.search(r"[A-Za-z]{2}-[A-Za-z]{2}", h["text"]) for h in first)):
+                continue
+            baseline = words[0]["origin"][1]
+            end = baseline + .6
+            if (0 < b-end < 2.5 and b < first[0]["bbox"][1] < b+2.5
+                    and 7 < first[0]["origin"][1]-baseline < 14 and end-y > (b-y)*.7):
+                title.xyxy[3] = end
+            continue
+        if (abs(heading["bbox"][2]-r) > 8 or len(heading["spans"]) != 1
+                or body["bbox"][2]-body["bbox"][0] < 58):
+            continue
+        h, first = heading["spans"][0], body["spans"][0]
+        if (not h["flags"] & fitz.TEXT_FONT_BOLD or first["flags"] & fitz.TEXT_FONT_BOLD
+                or not re.search(r"[A-Za-z]{3}", h["text"]) or not re.search(r"[A-Za-z]{3}", first["text"])):
+            continue
+        baseline = h["origin"][1]
+        top = first["bbox"][1]
+        limit = max(top-0.45, baseline+0.5)
+        if (0 <= b-top < 2.5 and limit < top and 0 < b-limit <= 3
+                and 5 < first["origin"][1]-baseline <= 17 and limit-y > (b-y)*0.65):
+            title.xyxy[3] = limit
+
+
+def narrative_rows(page, rect):
+    """Find one column of quoted prose, with all lines of each cell intact.
+
+    With a single table box the upstream layout parser translates individual
+    lines. Never join different PDF blocks or adjacent columns. Only subdivide
+    an established column of multi-line quotations, leaving the table header,
+    other fields and any ambiguous rows on the ordinary table path.
+    """
+    import pymupdf as fitz
+    x, y, r, b = rect
+    if page.rotation or r - x < 220 or b - y < 63:
+        return []
+    blocks = page.get_text("dict", flags=fitz.TEXTFLAGS_TEXT)["blocks"]
+    if len(blocks) > 300:
+        return []
+    lines = [line for blk in blocks for line in blk.get("lines", ()) if line["spans"]]
+    if len(lines) > 500:
+        return []
+
+    def phrase(line):
+        return "".join(s["text"] for s in line["spans"]).strip()
+
+    def horizontal(line):
+        return line["dir"] == (1.0, 0.0) and not line["wmode"] and line["spans"]
+
+    opening = re.compile(r"""[‘“"'](?:[A-Z\[(]|(?:…|\.{3})\s*[a-zA-Z])""")
+    ending = re.compile(r"""[’”"']\.?(?:\s+(?:\([^()]{2,110}\)|[1-9]\d{0,2}[A-Z]\d{1,4}))?\.?$""")
+    # A wrapped quotation can have its opening glyph directly after the
+    # previous participant code. The text still belongs to separate cells.
+    # Only recognise that boundary in an aligned, tagged series, with the
+    # ellipsis on the next line and the end of the first word hyphenated.
+    lead = re.compile(r"[”’]\s+[1-9]\d{0,2}[A-Z]\d{1,4}“$")
+    continued = re.compile(r"(?:…|\.{3})\s*[a-zA-Z].*[a-z]{3,}\u00ad$")
+    def split_quote(i):
+        if i == 0 or i >= len(items):
+            return False
+        last, nxt = items[i-1:i+1]
+        if not (horizontal(last) and horizontal(nxt) and lead.search(phrase(last))
+                and continued.fullmatch(phrase(nxt))):
+            return False
+        a, c = last["bbox"], nxt["bbox"]
+        return (abs(c[0]-a[0]) < 1.1 and a[2] < r-54
+                and y < a[1] < a[3] < b and -.6 < c[1]-a[3] < 3.5)
+
+    groups = []
+    for block in blocks:
+        items = block.get("lines", ())
+        for k, line in enumerate(items):
+            if not horizontal(line):
+                continue
+            left, top, right, low = line["bbox"]
+            # A single-column list uses a bullet at the margin and
+            # hanging indentation, not a key in a preceding column.
+            initial = phrase(line)
+            bullet = x <= left < x+5 and re.match(r"•\s+", initial)
+            if not ((bullet or x + 44 < left < x + .66 * (r - x)) and y < top < low < b
+                    and r - 54 < right <= r + 1 and right - left > 122):
+                continue
+            continuation = not bullet and split_quote(k)
+            if not continuation and not opening.match(initial[bullet.end():] if bullet else initial):
+                continue
+            run = [line]
+            for candidate in items[k+1:]:
+                a, c, d, e = candidate["bbox"]
+                gap = c - run[-1]["bbox"][3]
+                aligned = abs(a - left) < 1.1
+                if bullet:
+                    if phrase(candidate).startswith("•"):
+                        break
+                    aligned = 5 < a-left < 18 and (len(run) == 1 or abs(a-run[1]["bbox"][0]) < 1.1)
+                if not (aligned and -.6 < gap < max(3.5, .4 * (e - c))
+                        and d <= r + 1 and e <= b and horizontal(candidate)):
+                    break
+                if opening.match(phrase(candidate)) or split_quote(k+len(run)):
+                    break
+                run.append(candidate)
+            if not 2 <= len(run) <= 8:
+                continue
+            phrases = [phrase(part) for part in run]
+            text = " ".join(phrases)
+            # Never absorb the second response or change the position
+            # of the quote character in the source character stream.
+            clipped = split_quote(k+len(run)) and lead.search(text)
+            check_text = text[:-1] if clipped else text
+            if continuation and not re.search(r"[”’]\s+[1-9]\d{0,2}[A-Z]\d{1,4}$", check_text):
+                continue
+            if (len(text) > 920 or len(re.findall(r"[A-Za-z]{2,}", text)) < (12 if bullet else 18)
+                    or len(re.findall("[0-9]", text)) > 14 or not ending.search(check_text)
+                    or any(part["bbox"][2] < r - 72 for part in run[:-1])
+                    or re.search(r"""[’”"']\s+\d{1,3}[A-Z]\d{1,4}\s*[‘“"']""", check_text)
+                    or re.search(r"[=<>_±∑√∆≈→]|https?://|www\.", text)):
+                continue
+            heights = [part["bbox"][3] - part["bbox"][1] for part in run]
+            if min(heights) < 4.25 or max(heights) > 16 or min(heights) < max(heights) * .78:
+                continue
+            min_x = x if bullet else min(part["bbox"][0] for part in run) - 1
+            box = min_x, max(y, top - .12), r, min(b, run[-1]["bbox"][3] + .12)
+            # Veto even a partial incursion into an unrelated text line.
+            if any(not any(other is t for t in run)
+                   and min(other["bbox"][2], r) - max(other["bbox"][0], min_x) > .2
+                   and min(other["bbox"][3], box[3]) - max(other["bbox"][1], box[1]) > .3
+                   for other in lines):
+                continue
+            groups.append((box, text))
+
+    if not 3 <= len(groups) <= 36:
+        return []
+    starts = [box[0] for box, _ in groups]
+    if max(starts) - min(starts) > 1.4:
+        return []
+    groups.sort(key=lambda v: v[0][1])
+    if any(first[0][3] >= second[0][1] for first, second in zip(groups, groups[1:])):
+        return []
+    return groups
+
+
+# In dense survey summaries the PDF layout engine can group the digits
+# of several fractions inside the first sample-size object, leaving
+# strings like "/ . %)" in the text. Only restore *printed* plain text
+# with its own left and right context. Never calculate the percentages.
+sample_size = re.compile(r"\([Nn] *= *[0-9]{1,9}\)")
+survey_level = re.compile(r"\([A-Za-z]{2,20} [0-9]{1,3}, [0-9]{1,9}/[0-9]{1,9}, [0-9]{1,3}(?:\.[0-9]{1,4})?%\)")
+
+
+def record_fraction_runs(guide, lines):
+    for i, line in enumerate(lines):
+        start = "".join(s["text"] for s in line["spans"])
+        if "(" not in start or "=" not in start or len(guide) >= 256:
+            continue
+        start = " ".join(start.split())
+        sample = sample_size.search(start)
+        if not sample or not 12 <= sample.start() <= 96:
+            continue
+        key = ("ratios", start[:sample.start()+2])
+        if key in guide:
+            guide[key] = None
+            continue
+        guide[key] = None
+        group = lines[i:i+3]
+        if len(group) < 3 or any(a["dir"] != (1.0, 0.0) for a in group):
+            continue
+        if any(abs(b["bbox"][0]-line["bbox"][0]) > 3 or
+               not 5 <= b["bbox"][1]-a["bbox"][1] <= 24 for a, b in zip(group, group[1:])):
+            continue
+        spans = [s for a in group for s in a["spans"]]
+        if any(s.get("alpha") != 255 or not s.get("char_flags", 0) & (8 | 16)
+               or s["flags"] & 1 or abs(s["size"]-spans[0]["size"]) > .2 for s in spans):
+            continue
+        raw = " ".join("".join(s["text"] for s in a["spans"]) for a in group)
+        raw = " ".join(raw.split())
+        end = raw.find("%). ") + 3
+        if not 100 <= end <= 640 or len(raw) < end+65:
+            continue
+        prefix = raw[:end]
+        if (not re.fullmatch(r"[ A-Za-z0-9,:.()/%=-]+", raw[:end+65])
+                or prefix.count("=") != 1 or prefix.count("/") != prefix.count("%")
+                or not 3 <= prefix.count("%") <= 8
+                or len(survey_level.findall(prefix)) != prefix.count("%")):
+            continue
+        guide[key] = (prefix, raw[end:end+65])
+
+
+def restore_fraction_run(guide, text):
+    if (not guide or len(guide) >= 256 or not 150 <= len(text) <= 8000
+            or text[:640].count("/ . %") < 2 or text.count("{v1}") != 1):
+        return text
+    mark = text.find("{v1}")
+    item = guide.get(("ratios", text[:mark]))
+    if not item or text[mark+4:mark+5] != ")":
+        return text
+    prefix, tail = item
+    end = text.find("%). ") + 3
+    if end < 70 or end > 640 or not text.startswith(tail, end):
+        return text
+    # Require the same unbroken sequence of words, punctuation and all
+    # remaining digits. Only digits and commas may have moved into {v1}.
+    damaged = "".join(text[:end].replace("{v1}", "=").split())
+    j = 0
+    for c in "".join(prefix.split()):
+        if j < len(damaged) and damaged[j] == c:
+            j += 1
+        elif c not in "0123456789,":
+            return text
+    if j != len(damaged):
+        return text
+    return prefix + text[end:]
+
+
+def decimal_key(text):
+    return re.sub(r"[\s0-9.,]", "", text)
+
+
+def record_decimal_blocks(guide, page):
+    """Keep a small set of single-column source blocks with many decimals."""
+    import pymupdf as fitz
+    if len(guide) >= 256:
+        return
+    flags = fitz.TEXTFLAGS_DICT & ~fitz.TEXT_PRESERVE_IMAGES
+    for block in page.get_text("dict", flags=flags)["blocks"]:
+        lines = block.get("lines", ())
+        if 3 <= len(lines) <= 60 and len(guide) < 256:
+            record_fraction_runs(guide, lines)
+        if not 4 <= len(lines) <= 60 or len(guide) >= 256:
+            continue
+        if (any(line["dir"] != (1.0, 0.0) for line in lines)
+                or any(not 3 <= b["bbox"][1]-a["bbox"][1] <= 30
+                       for a, b in zip(lines, lines[1:]))
+                or any(abs(line["bbox"][0]-lines[1]["bbox"][0]) > 26 for line in lines)):
+            continue
+        spans = [s for line in lines for s in line["spans"]]
+        if any(s.get("alpha") != 255 or not s.get("char_flags", 0) & (8 | 16) for s in spans):
+            continue
+        raw = " ".join("".join(s["text"] for s in line["spans"]) for line in lines)
+        text = " ".join(raw.replace("\u00ad", " ").split())
+        if (not 180 <= len(text) <= 3000 or re.search(r"[{}<>\ufffc\ufffd]|\.\s+\.", text)
+                or len(re.findall(r"\b[0-9]+\.[0-9]+\b", text)) < 4):
+            continue
+        key = decimal_key(text)
+        if len(key) < 100:
+            continue
+        guide[key] = text if key not in guide or guide[key] == text else None
+
+
+def restore_decimal_order(guide, text):
+    # Some text layers report successive digits as a single run, followed
+    # by all the decimal points. Use the exact source paragraph only when
+    # it unambiguously accounts for every visible non-space character.
+    # Once the index is full we can no longer exclude later duplicates.
+    if (not guide or len(guide) >= 256 or not 180 <= len(text) <= 3200 or ". ." not in text
+            or not re.search(r"\b[0-9]{1,4}(?:[,;]?[ \t]+[0-9]{1,4}){6,}\b", text)):
+        return text
+    original = guide.get(decimal_key(text))
+    if (not original or original[:64] != text[:64] or original[-64:] != text[-64:]
+            or sorted("".join(original.split())) != sorted("".join(text.split()))):
+        return text
+    return original
+
+
+def record_cell_spaces(guide, text):
+    # The PDF engine can replace brackets, or a bracket and a trailing comma,
+    # with a single marker. Only use a unique, exact spacing template.
+    if (not 42 <= len(text) <= 1024 or len(guide) >= 1024
+            or re.search(r"[{}<>\ufffc]|\r|\n", text)):
+        return
+    for pattern in (r"[\[\]]", r"\[|\],?"):
+        proposal = re.sub(pattern, "\ufffc", text)
+        if proposal.startswith("•"):
+            proposal = "\ufffc"+proposal[1:].lstrip()
+        key = re.sub(r"\s+", "", proposal)
+        if key in guide and guide[key] != proposal:
+            guide[key] = None
+        else:
+            guide[key] = proposal
+
+
+def restore_cell_spaces(guide, text):
+    if not guide or not 42 <= len(text) <= 1400 or "\ufffc" in text:
+        return text
+    pattern = r"\{v[0-9]+\}"
+    key = re.sub(r"\s+", "", re.sub(pattern, "\ufffc", text))
+    saved = guide.get(key)
+    if not saved:
+        return text
+    tokens = re.findall(pattern, text)
+    if saved.count("\ufffc") != len(tokens):
+        return text
+    it = iter(tokens)
+    rebuilt = re.sub("\ufffc", lambda m: next(it), saved)
+    # No new letters, digits, punctuation or layout markers are permitted.
+    return rebuilt if re.sub(r"\s+", "", rebuilt) == re.sub(r"\s+", "", text) else text
+
+
+def definition_rows(page, rect):
+    """Recover two-line definitions broken at discretionary hyphens.
+
+    The hanging indent and a separate label at the start of each row are
+    independent evidence of a cell boundary. Require a repeated pattern
+    and terminal punctuation. A line near another column fails closed.
+    """
+    import pymupdf as fitz
+    x, y, r, b = rect
+    if page.rotation or not 195 <= r - x <= 530 or b - y < 57:
+        return []
+    lines = [line for blk in page.get_text("dict", flags=fitz.TEXTFLAGS_TEXT)["blocks"]
+             for line in blk.get("lines", ()) if line["spans"] and
+             line["bbox"][0] < r and line["bbox"][2] > x and
+             line["bbox"][1] < b and line["bbox"][3] > y]
+    if not 9 <= len(lines) <= 200:
+        return []
+
+    def text(line):
+        return "".join(s["text"] for s in line["spans"]).strip()
+
+    def regular(line):
+        if line["dir"] != (1.0, 0.0) or line["wmode"] or len(line["spans"]) != 1:
+            return False
+        span = line["spans"][0]
+        return (span.get("alpha") == 255 and not span["flags"] & 1 and
+                span.get("char_flags", 0) & (8 | 16))
+
+    groups = []
+    split = False
+    for first in lines:
+        left, top, right, low = first["bbox"]
+        if not (x + 40 < left < x + .58 * (r - x) and y < top < low < b and
+                5 < low - top < 15 and r - 24 < right <= r + 1 and right - left > 115 and
+                regular(first) and re.match(r"^[A-Z][a-z]+ ", text(first)) and
+                re.search(r"[a-z]\xad?$", text(first))):
+            continue
+        labels = [z for z in lines if x - 1 < z["bbox"][0] < x + 5 and
+                  z["bbox"][2] + 3 < left and abs(z["bbox"][1] - top) < .7 and
+                  regular(z) and re.fullmatch(r"[A-Za-z][A-Za-z -]{1,52}", text(z))]
+        if len(labels) != 1:
+            continue
+        followers = [z for z in lines if 3 < z["bbox"][0] - left < 19 and
+                     .1 < z["bbox"][1] - low < 4.5 and z["bbox"][3] <= b and
+                     z["bbox"][2] <= r + 1 and regular(z) and
+                     re.fullmatch(r"[a-z0-9][^{}=+<>*/]{8,108}[a-zA-Z]\.", text(z))]
+        if len(followers) != 1:
+            continue
+        second = followers[0]
+        a, c = (z["spans"][0] for z in (first, second))
+        label = text(first) + " " + text(second)
+        if (a["font"] != c["font"] or abs(a["size"] - c["size"]) > .2 or
+                len(re.findall(r"[a-zA-Z]{2,}", label)) < 7 or
+                re.search(r"[{}=+<>*/]|(?:www|doi)\.", label, re.I)):
+            continue
+        box = left - 1, top - .12, r, second["bbox"][3] + .12
+        if any(z is not first and z is not second and
+               min(z["bbox"][2], r) - max(z["bbox"][0], box[0]) > .2 and
+               min(z["bbox"][3], box[3]) - max(z["bbox"][1], box[1]) > .3 for z in lines):
+            return []
+        if text(first).endswith("\xad") and text(second)[0].islower():
+            split = True
+        groups.append((box, label, second["bbox"][0]))
+    if not split or not 3 <= len(groups) <= 32:
+        return []
+    groups.sort(key=lambda pair: pair[0][1])
+    for pos in ([box[0] for box, _, _ in groups], [indent for _, _, indent in groups]):
+        if max(pos) - min(pos) > 1:
+            return []
+    if any(u[0][3] >= v[0][1] for u, v in zip(groups, groups[1:])):
+        return []
+    return [(box, label) for box, label, _ in groups]
+
+
+def wrapped_labels(page, rect):
+    """Keep a cell's prose together when a quoted label wraps mid-word.
+
+    Require two independent blocks in the same rightmost column. Each
+    block must be a single run of evenly spaced lines with balanced
+    labels, discretionary hyphenation and an unambiguous sentence end.
+    """
+    import pymupdf as fitz
+    x, y, r, b = rect
+    if page.rotation or r-x < 235 or b-y < 78:
+        return []
+    blocks = page.get_text("dict", flags=fitz.TEXTFLAGS_TEXT)["blocks"]
+    lines = [t for block in blocks for t in block.get("lines", ()) if t["spans"]]
+    if len(blocks) > 300 or len(lines) > 500:
+        return []
+    groups = []
+    broken_label = False
+    for block in blocks:
+        run = block.get("lines", ())
+        if not 4 <= len(run) <= 14 or any(len(t["spans"]) != 1 for t in run):
+            continue
+        left, top, right, low = run[0]["bbox"]
+        bottom = run[-1]["bbox"][3]
+        if not (x+75 < left < r-100 and y < top < low < bottom < b and
+                r-38 < right <= r+1 and 5 <= low-top <= 15):
+            continue
+        head = run[0]["spans"][0]
+
+        def regular(line):
+            a, c, d, e = line["bbox"]
+            span = line["spans"][0]
+            return (line["dir"] == (1., 0.) and not line["wmode"] and
+                    abs(left-a) < .8 and abs(e-c-(low-top)) < .4 and d <= r+1 and
+                    span["font"] == head["font"] and abs(span["size"]-head["size"]) < .2 and
+                    span.get("alpha") == 255 and not span["flags"] & 1 and
+                    span.get("char_flags", 0) & (8 | 16))
+
+        if not all(regular(t) for t in run):
+            continue
+        gaps = [t["bbox"][1]-s["bbox"][3] for s, t in zip(run, run[1:])]
+        if not (.05 < min(gaps) and max(gaps) < 3 and max(gaps)-min(gaps) < .35):
+            continue
+        parts = [t["spans"][0]["text"].strip() for t in run]
+        text = " ".join(parts)
+        if (not re.fullmatch(r"[A-Z][A-Za-z0-9: .,‘’“”\xad–-]{100,750}\.", text)
+                or len(re.findall(r"\b[A-Za-z]{3,}", text)) < 16
+                or text.count(".") > 3 or len(re.findall(r"\d", text)) > 18 or "\xad" not in text):
+            continue
+        if any("\xad" in s and not (re.search(r"[a-z]{3}\xad$", s) and
+                                     re.match(r"[a-z]{2}", t)) for s, t in zip(parts, parts[1:])):
+            continue
+        labels = re.findall(r"‘[^‘’“”]{2,60}’|“[^‘’“”]{2,60}”", text)
+        if len(labels) < 2 or len(re.findall(r"[‘’“”]", text)) != len(labels)*2:
+            continue
+        box = left-1, top-.12, r, bottom+.12
+        if any(not any(other is t for t in run) and
+               min(other["bbox"][2], r)-max(other["bbox"][0], box[0]) > .2 and
+               min(other["bbox"][3], box[3])-max(other["bbox"][1], box[1]) > .3
+               for other in lines):
+            return []
+        broken_label |= any("\xad" in label for label in labels)
+        groups.append((box, text))
+    if not broken_label or not 2 <= len(groups) <= 24:
+        return []
+    groups.sort(key=lambda p: p[0][1])
+    if (max(v[0] for v, _ in groups)-min(v[0] for v, _ in groups) > .8 or
+            any(s[0][3] >= t[0][1] for s, t in zip(groups, groups[1:]))):
+        return []
+    return groups
+
+
+def question_rows(page, rect):
+    """Keep a two-line survey question inside one rightmost table cell."""
+    import pymupdf as fitz
+    x, y, r, b = rect
+    if page.rotation or r - x < 260 or b - y < 70:
+        return []
+    blocks = page.get_text("dict", flags=fitz.TEXTFLAGS_TEXT)["blocks"]
+    lines = [line for block in blocks for line in block.get("lines", ()) if line["spans"]]
+    if len(blocks) > 300 or len(lines) > 500:
+        return []
+
+    def text(line):
+        return "".join(s["text"] for s in line["spans"]).strip()
+
+    def regular(line, head):
+        spans = line["spans"]
+        if len(spans) > 60 or line["dir"] != (1., 0.) or line["wmode"]:
+            return False
+        # A span per word and synthetic spaces are common. Do not join
+        # columns or a superscript across a gap on the same baseline.
+        return all(s.get("alpha") == 255 and s["font"] == head["font"] and
+                   abs(s["size"] - head["size"]) < .15 and not s["flags"] & 1 and
+                   s.get("char_flags", 0) & (8 | 16) for s in spans) and all(
+            -1.5 <= after["bbox"][0] - before["bbox"][2] < head["size"] * .72
+            for before, after in zip(spans, spans[1:]))
+
+    pairs = []
+    for block in blocks:
+        run = block.get("lines", ())
+        if len(run) < 2 or not run[-1]["spans"] or not run[-2]["spans"]:
+            continue
+        first, second = run[-2:]
+        left, top, right, low = first["bbox"]
+        start, following, end, bottom = second["bbox"]
+        if not (x + 62 < left < r - 135 and r - 36 < right <= r + 1 and
+                abs(start - left) < .65 and left + 25 < end <= r + 1 and
+                y < top < low < following < bottom < b and 5 < low - top < 14 and
+                abs(bottom - following - (low - top)) < .3 and .1 < following - low < 3.5):
+            continue
+        head = first["spans"][0]
+        if not regular(first, head) or not regular(second, head):
+            continue
+        a, c = text(first), text(second)
+        if (not re.fullmatch(r"[A-Z][A-Za-z ,()’'-]{31,104}[a-z]", a)
+                or not re.fullmatch(r"[A-Za-z][A-Za-z ,()’'-]{6,100}[a-z](?:\?(?: Please explain\.)?|\.)", c)
+                or len(a.split()) < 6 or a.count("(") != a.count(")")
+                or c.count("(") != c.count(")")):
+            continue
+        ask = r"(?:What|When|Where|Which|Who|Why|How|Do|Does|Did|Are|Is|Can|Would|Could|Have|Has|Will)\b"
+        if re.match(ask, c) or c.startswith("Please "):
+            continue
+        if not ((re.match(ask, a) and "?" in c) or
+                (re.match(r"Please (?:describe|explain|list) ", a) and c.endswith("."))):
+            continue
+        # The two lines must be an isolated pair in the same text block.
+        # A prior or subsequent line in this column rules out longer cells.
+        box = left - 1, top - .12, r, bottom + .12
+        if any(line is not first and line is not second and
+               min(line["bbox"][2], r) - max(line["bbox"][0], box[0]) > .2 and
+               line["bbox"][3] > top - 3.5 and line["bbox"][1] < bottom + 3.5
+               for line in lines):
+            continue
+        pairs.append((box, a + " " + c, low, following))
+    if not 3 <= len(pairs) <= 32 or sum("?" in s for _, s, _, _ in pairs) < 3:
+        return []
+    pairs.sort(key=lambda p: p[0][1])
+    if max(p[0][0] for p in pairs) - min(p[0][0] for p in pairs) > .7:
+        return []
+    # Reject solid and dotted rules, including thin filled rectangles.
+    # A request must never span a visible row separator.
+    paths = page.get_cdrawings()
+    if len(paths) > 12000:
+        return []
+    for box, _, low, following in pairs:
+        for path in paths:
+            x0, y0, x1, y1 = path["rect"]
+            if (x1 > box[0] and x0 < r and y0 >= low - .2 and
+                    y1 <= following + .2 and x1 - x0 > .1):
+                return []
+    return [(box, s) for box, s, _, _ in pairs]
+
+
+def separate_narratives(page, pred, guide):
+    label = next((i for i, name in pred.names.items() if name == "plain text"), None)
+    tables = [q for q in pred.boxes if pred.names[q.cls] == "table"]
+    if label is None or len(tables) != 1:
+        return
+    table = tables[0]
+    rect = tuple(map(float, table.xyxy))
+    cells = (narrative_rows(page, rect) or definition_rows(page, rect) or
+             wrapped_labels(page, rect) or question_rows(page, rect))
+    if not cells:
+        return
+
+    def overlaps(t, v):
+        return (min(t[2], v[2]) - max(t[0], v[0]) > .25
+                and min(t[3], v[3]) - max(t[1], v[1]) > .25)
+
+    remainder = [q for q in pred.boxes if q is not table]
+    if any(overlaps(q.xyxy, box) for q in remainder for box, _ in cells):
+        return
+    from babeldoc.docvision.base_doclayout import YoloBox
+    import numpy as np
+    boxes = []
+
+    def add(bounds, kind):
+        if bounds[2] > bounds[0] and bounds[3] > bounds[1]:
+            boxes.append(YoloBox(xyxy=np.array(bounds, dtype=np.float32), conf=table.conf, cls=kind))
+
+    x, y, r, b = rect
+    left = min(box[0] for box, _ in cells)
+    add((x, y, left, b), table.cls)
+    previous = y
+    for (_, top, _, bottom), _ in cells:
+        # The engine rounds layout edges to pixels. Leave a small inset
+        # to keep descenders on the line above with their own row.
+        inset = 1.75 if left == x else .52
+        first, last = top + 1.22, bottom - inset
+        add((left, previous, r, first), table.cls)
+        add((left, first, r, last), label)
+        previous = last
+    add((left, previous, r, b), table.cls)
+    # The boxes partition exactly the original table. Never mask any part.
+    if len(boxes) + len(remainder) > 160:
+        return
+    pred.boxes = boxes + remainder
+    for _, text in cells:
+        record_cell_spaces(guide, text.replace("\u00ad", "-"))
+
+
 class ReferenceLayout:
-    """Delegate layout detection, protecting only complete numbered columns."""
-    def __init__(self, model, candidates):
+    """Keep headings apart from body text and protect entire reference columns."""
+    def __init__(self, model, candidates, headings=False, guide=None, decimals=None):
+        self.decimals = decimals
+        self.guide = guide
+        self.headings = headings
         self.model = model
         self.candidates = candidates
         self.protected = 0
 
     def handle_document(self, pages, source, config, save_image):
         for page, pred in self.model.handle_document(pages, source, config, save_image):
-            if page.page_number in self.candidates:
+            if self.headings or page.page_number in self.candidates:
                 try:
                     with self.model.lock:
                         p = source[page.page_number]
                         if not p.rotation and len(pred.boxes) <= 160:
-                            self.protect(p, pred)
+                            if self.headings:
+                                adjust_heading_rows(p, pred)
+                                adjust_reference_heading(p, pred)
+                                extend_table_captions(p, pred, self.guide)
+                                align_nested_text(p, pred)
+                                align_duplicate_edges(p, pred)
+                            if page.page_number in self.candidates:
+                                self.protect(p, pred)
+                            if self.guide is not None:
+                                separate_narratives(p, pred, self.guide)
+                                separate_table_notes(p, pred)
+                            if self.decimals is not None:
+                                record_decimal_blocks(self.decimals, p)
                 except (ValueError, RuntimeError, IndexError, KeyError, AttributeError):
                     # Input not understood. Leave the original layout in use.
                     pass
@@ -1018,6 +1955,15 @@ def selected_pages(page_range, total):
     return selected
 
 
+def inspect_text(page, fitz):
+    # Both formats use the same extraction flags in the pinned runtime. Parse
+    # the page once, then release the text page before loading images or OCR.
+    layer = page.get_textpage(flags=fitz.TEXTFLAGS_TEXT)
+    text = page.get_text(textpage=layer)
+    blocks = page.get_text("blocks", textpage=layer if fitz.TEXTFLAGS_TEXT == fitz.TEXTFLAGS_BLOCKS else None)
+    return text, len(blocks)
+
+
 def inspect_pdf(job, folder, pdf, fitz):
     if not pdf.is_pdf or pdf.needs_pass:
         raise ValueError("locked")
@@ -1035,8 +1981,7 @@ def inspect_pdf(job, folder, pdf, fitz):
     room = 8192
     for order, index in enumerate(selected):
         page = pdf[index]
-        text = page.get_text()
-        page_blocks = len(page.get_text("blocks"))
+        text, page_blocks = inspect_text(page, fitz)
         searchable = scan_layer(page, fitz)
         if (not searchable and not page.rotation and len(text) <= 90000
                 and len(ref_key.findall(text)) >= 2 and len(ref_year.findall(text)) >= 3
@@ -1060,8 +2005,7 @@ def inspect_pdf(job, folder, pdf, fitz):
             plain = not (text.strip() or page.rotation or page.first_annot or page.first_widget
                          or composite_layer(page))
             with doc:
-                text = doc[0].get_text()
-                page_blocks = len(doc[0].get_text("blocks"))
+                text, page_blocks = inspect_text(doc[0], fitz)
                 # Page OCR may miss a small masthead above a large drawing.
                 # Retry just that strip on nearly textless, unobstructed scans.
                 plate = plain and drawing_sheet(doc[0])
@@ -1121,8 +2065,7 @@ def inspect_pdf(job, folder, pdf, fitz):
             if drawing is not None:
                 with drawing:
                     drawings[order] = (page.rect.width, page.rect.height, cut)
-                    text = drawing[0].get_text()
-                    page_blocks = len(drawing[0].get_text("blocks"))
+                    text, page_blocks = inspect_text(drawing[0], fitz)
                     if out is None:
                         out = fitz.open()
                         if index:
@@ -1198,6 +2141,14 @@ def engine():
         name = "pdf-stdio"
         model = "external"
         failed = False
+        window = 1
+
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.cell_guide = {}
+            self.decimal_guide = {}
+            self.arrivals = threading.Condition()
+            self.waiting = []
 
         def do_llm_translate(self, *args, **kwargs):
             raise NotImplementedError
@@ -1208,16 +2159,49 @@ def engine():
         def do_translate(self, text, rate_limit_params=None):
             if not text or not text.strip():
                 return text
-            with call_lock:
+            if self.cell_guide and type(text) is str:
+                text = restore_cell_spaces(self.cell_guide, text)
+            if self.decimal_guide and type(text) is str:
+                text = restore_decimal_order(self.decimal_guide, text)
+                text = restore_fraction_run(self.decimal_guide, text)
+            # One leader owns stdin. Each layout worker receives only the
+            # answer for its own ticket, even when requests finish out of order.
+            with self.arrivals:
+                self.arrivals.wait_for(lambda: self.failed or len(self.waiting) < self.window)
                 if self.failed:
                     raise RuntimeError("text")
                 self.translate_call_count += 1
-                emit("translate", text=text, rechecked=isinstance(text, CheckedTitle))
-                response = receive()
-                if not isinstance(response.get("text"), str) or not response["text"].strip():
+                ticket = [text, None]
+                self.waiting.append(ticket)
+                if len(self.waiting) > 1:
+                    self.arrivals.notify_all()
+                    self.arrivals.wait_for(lambda: self.failed or ticket[1] is not None)
+                    if ticket[1] is None:
+                        raise RuntimeError("text")
+                    return ticket[1]
+                try:
+                    # Send the first request alone. Never wait indefinitely
+                    # for siblings on a short page or at the end of a job.
+                    if self.window > 1 and self.translate_call_count > 1:
+                        self.arrivals.wait_for(lambda: len(self.waiting) == self.window, timeout=0.012)
+                    if len(self.waiting) == 1:
+                        emit("translate", text=text, rechecked=isinstance(text, CheckedTitle))
+                        answers = [receive().get("text")]
+                    else:
+                        emit("translate_many", texts=[entry[0] for entry in self.waiting])
+                        answers = receive().get("texts")
+                    if (not isinstance(answers, list) or len(answers) != len(self.waiting)
+                            or any(not isinstance(s, str) or not s.strip() for s in answers)):
+                        raise RuntimeError("text")
+                    for entry, answer in zip(self.waiting, answers):
+                        entry[1] = answer
+                    return ticket[1]
+                except BaseException:
                     self.failed = True
-                    raise RuntimeError("text")
-                return response["text"]
+                    raise
+                finally:
+                    self.waiting.clear()
+                    self.arrivals.notify_all()
 
         def get_formular_placeholder(self, placeholder_id):
             mark = "{v" + str(placeholder_id) + "}"
@@ -1498,12 +2482,36 @@ def continuous_box(boxes, start, length, fitz):
         return rect
 
 
-def figure_regions(text, boxes, fitz):
-    labels = r"(?P<supp>Supplementary|Suppl\.?|补充|附)?(?:(?P<f>Figs?\.?|Figures?|图)|(?P<t>Tables?|Tab\.?|表)|Eqs?\.?|Equations?|公式|方程)"
+def adjacent_lines(top, bottom, page):
+    if top is None or bottom is None or not page.contains(top) or not page.contains(bottom):
+        return False
+    size = max(top.height, bottom.height)
+    return (min(top.height, bottom.height) >= .60 * size
+            and .65 * size <= bottom.y0 - top.y0 <= 1.85 * size
+            and size < top.x0 - bottom.x0 < page.width * .47)
+
+
+def figure_regions(text, boxes, fitz, breaks=None, area=None):
+    labels = r"(?P<supp>Supplementary|Suppl\.?|补充|附)?(?:(?P<f>Figs?\.?|Figures?|图)|(?P<t>Tables?|Tab\.?|表)|Eqs?\.?|Equations?|(?<![a-zA-Z])(?:eqs?\.?|equations?)|公式|方程式?|(?<=[由从用将如见按据至到和与及入照了。,(、])式)"
     suffix = r"(?P<id>S?\d{1,4}(?:[A-Z](?:[-,][A-Z]){0,8})?)(?!\d)"
     for m in re.finditer(labels + suffix, text):
         key = ("figure" if m["f"] else "table" if m["t"] else "equation", bool(m["supp"]), m["id"])
         bounds = continuous_box(boxes, m.start(), len(m[0]), fitz)
+        if (bounds is None and breaks is not None and area is not None
+                and re.fullmatch(r"(?:图|表)S?\d{1,4}[A-Z]?", m[0])):
+            # A short label can wrap just before the number. Use only
+            # consecutive lines in the same column. Compare the first glyph
+            # to the source position, retaining the number as a separate hit
+            # area so that the space between lines is never clickable.
+            pos = m.start()
+            head = boxes[pos]
+            tail = continuous_box(boxes, pos+1, m.end()-pos-1, fitz)
+            if (adjacent_lines(head, tail, area)
+                    and head.width >= 3 and tail.width >= 2
+                    and region_indices(boxes, head) == [pos]
+                    and region_indices(boxes, tail) == list(range(pos+1, m.end()))):
+                bounds = head
+                breaks[tuple(head)] = (tail,)
         if bounds is not None:
             yield key, m.start(), bounds
 
@@ -1526,7 +2534,7 @@ def matching_box(page, location, origins, matches, start):
         return rect
 
 
-def page_text_regions(page, fitz, offset):
+def page_text_regions(page, fitz, offset, breaks=None, area=None):
     """Map each visible character to the same local coordinate space per half."""
     import unicodedata
     chars = []
@@ -1554,7 +2562,7 @@ def page_text_regions(page, fitz, offset):
             rect = continuous_box(boxes, start, len(token[0]), fitz)
             if rect is not None:
                 groups.setdefault((m[0], token.start()), []).append((start, rect))
-    for key, start, rect in figure_regions(text, boxes, fitz):
+    for key, start, rect in figure_regions(text, boxes, fitz, breaks, area):
         groups.setdefault(key, []).append((start, rect))
     return text, boxes, groups
 
@@ -1562,6 +2570,28 @@ def page_text_regions(page, fitz, offset):
 def region_indices(boxes, region):
     return [i for i, rect in enumerate(boxes) if region.x0 <= (rect.x0+rect.x1)/2 <= region.x1
             and region.y0 <= (rect.y0+rect.y1)/2 <= region.y1]
+
+
+def add_separate_caption(fitz, source, key, origins):
+    """An uppercase caption on its own line also counts during pairing."""
+    label, supplementary, number = key
+    if supplementary or label not in ("figure", "table"):
+        return origins
+    text, boxes, _ = source
+    caption = label.upper()+number
+    if text.count(caption) != 1:
+        return origins
+    start = text.index(caption)
+    end = start + len(caption)
+    rect = continuous_box(boxes, start, len(caption), fitz)
+    if rect is None or region_indices(boxes, rect) != list(range(start, end)):
+        return origins
+    # Do not count the start of "TABLE 11" as "TABLE 1", a lettered
+    # subfigure, a supplement, or an all-caps reference in running prose.
+    for pos in (start-1, end):
+        if 0 <= pos < len(boxes) and boxes[pos].y1 > rect.y0 and boxes[pos].y0 < rect.y1:
+            return origins
+    return sorted([*origins, (start, rect)], key=lambda p: p[0])
 
 
 def translated_region(fitz, page, location, source, target, uri):
@@ -1582,6 +2612,8 @@ def translated_region(fitz, page, location, source, target, uri):
                 if (base is None or not label.rstrip(".,;:。").endswith(key[2])
                         or abs(base.br - location.br) > max(10, location.height)):
                     continue
+                if len(after.get(key, ())) == len(origins)+1:
+                    origins = add_separate_caption(fitz, source, key, origins)
             bound = matching_box(page, location, origins, after.get(key, ()), index[0])
             if bound is not None:
                 return bound
@@ -1602,9 +2634,241 @@ def translated_region(fitz, page, location, source, target, uri):
         # link. Match its text as well as the number and original position.
         following = first[index[-1]+1:index[-1]+17]
         if (len(following) < 12 or not following.startswith(".")
-                or following != second[at[-1]+1:at[-1]+17]):
+                or following.replace("、", ",") != second[at[-1]+1:at[-1]+17].replace("、", ",")):
             return
     return fitz.Rect(location)
+
+
+def wrapped_web_regions(fitz, page, location, source, target, uri):
+    """Recover a unique full URL after a line break in the translation."""
+    first, boxes, _ = source
+    second, other, _ = target
+    if not web_address(uri):
+        return ()
+    indices = region_indices(boxes, location)
+    if len(indices) < 12 or indices[-1] - indices[0] + 1 != len(indices):
+        return ()
+    start = indices[0]
+    label = first[start:indices[-1]+1]
+    doi = re.fullmatch(r"https?://(?:dx\.)?doi\.org/+(10\.\d{4,9}/.+)", uri, re.I | re.ASCII)
+    prefix = ""
+    if label != uri and not (doi and label == doi[1]):
+        # Some PDFs put the scheme on a separate line and give the rest
+        # of the address its own annotation. Only accept that entire suffix
+        # when both pages spell the same complete and unique URL.
+        prefix = uri[:uri.find("://")+3]
+        pos = start - len(prefix)
+        if (pos < 0 or prefix + label != uri or first[pos:start] != prefix
+                or first.count(uri) != 1 or second.count(uri) != 1
+                or not adjacent_lines(continuous_box(boxes, pos, len(prefix), fitz),
+                                      continuous_box(boxes, start, len(label), fitz), page)):
+            return ()
+    if (first.count(label) != 1 or second.count(label) != 1
+            or continuous_box(boxes, start, len(label), fitz) is None):
+        return ()
+    at = second.find(label)
+    end = at + len(label)
+    # Avoid linking a substring of a longer address. Spaces removed during
+    # indexing are still visible in the gap between consecutive glyphs.
+    def joined(i):
+        return (0 < i < len(other) and abs(other[i].y0-other[i-1].y0) < 1
+                and other[i].x0 >= other[i-1].x0 and other[i].x0-other[i-1].x1 < 0.6)
+
+    address_start = at - len(prefix)
+    if prefix and (address_start < 0 or second[address_start:at] != prefix or
+                   continuous_box(other, address_start, len(prefix)+1, fitz) is None):
+        return ()
+    if ((joined(address_start) and re.match(r"[A-Za-z0-9_/#?=]", second[address_start-1]))
+            or (joined(end) and re.match(r"[A-Za-z0-9_/#?=%&+-]", second[end]))
+            or (joined(end) and joined(end+1) and re.match(r"\.[a-zA-Z]", second[end:end+2]))):
+        return ()
+    # The address can move from the right margin to the start of the
+    # next line. Accept that large shift only for a unique, exact label
+    # in a narrow vertical band, with no other text inside the region.
+    breaks = [i for i in range(at + 1, end) if other[i].x0 < other[i - 1].x0 - 1]
+    if not breaks:
+        rect = continuous_box(other, at, len(label), fitz)
+        if (rect is not None and page.contains(rect)
+                and 0.40 * page.width <= abs(rect.x0-location.x0) < 0.65 * page.width
+                and abs(rect.y0-location.y0) < 0.12 * page.height
+                and 0.5 * location.width < rect.width < 2 * location.width
+                and 0.5 * location.height < rect.height < 2 * location.height
+                and region_indices(other, rect) == list(range(at, end))):
+            return (rect,)
+        return ()
+    if len(breaks) != 1:
+        return ()
+    cut = breaks[0]
+    a = continuous_box(other, at, cut - at, fitz)
+    b = continuous_box(other, cut, end - cut, fitz)
+    if a is None or b is None or min(a.width, b.width) < 3:
+        return ()
+    height = max(a.height, b.height)
+    if (not 0.65 * height <= b.y0 - a.y0 <= 1.8 * height
+            or min(a.height, b.height) < height * 0.6
+            or b.x0 > a.x0 + height or a.x0 - b.x0 > page.width * 0.4):
+        return ()
+    for left, right, rect in ((at, cut, a), (cut, end, b)):
+        if matching_box(page, location, [(start, location)], [(left, rect)], start) is None:
+            return ()
+        # A merged region must not include neighbouring prose or a second
+        # overprinted text layer.
+        if region_indices(other, rect) != list(range(left, right)):
+            return ()
+    return a, b
+
+
+def active_links(pdf, fitz, src, sequence, area):
+    for item in src.get_links():
+        hit = item["from"]
+        if hit.is_empty or not area.contains(hit) or hit.get_area() > area.get_area()*0.10:
+            continue
+        if item.get("xref", 0) <= 0:
+            continue
+        flag, value = pdf.xref_get_key(item["xref"], "F")
+        if flag == "int" and int(value) & (1 | 2 | 32):
+            continue
+        target = link_target(pdf, fitz, item, sequence)
+        if target:
+            yield hit, target
+
+
+def reaches_column(boxes, start, x):
+    """Check the same line actually extends as far as the other hit."""
+    origin = boxes[start]
+    step = 1 if x > origin.x0 else -1
+    previous = origin
+    for j in range(1, 161):
+        pos = start + j*step
+        if not 0 <= pos < len(boxes):
+            return False
+        glyph = boxes[pos]
+        left, right = (previous, glyph) if step > 0 else (glyph, previous)
+        if (right.x0 < left.x0-1 or right.x0-left.x1 > min(10, 1.5*origin.height)
+                or abs(glyph.y0+glyph.y1-origin.y0-origin.y1) > 2*origin.height):
+            return False
+        if glyph.x0-1 <= x <= glyph.x1+1:
+            return True
+        previous = glyph
+    return False
+
+
+def wrapped_reference_line(boxes, pos, x):
+    """A short final line can follow a full line spanning both positions."""
+    if pos < 3 or x <= boxes[pos].x1:
+        return False
+    base = boxes[pos-2]
+    for j in range(pos-2, max(0, pos-42), -1):
+        first, prev = boxes[j], boxes[j-1]
+        if abs(first.y0-base.y0) > 1 or abs(first.y1-base.y1) > 1:
+            return False
+        if prev.x0 > first.x1:
+            return (prev.x1 >= x and abs(prev.height-first.height) < 1
+                    and .8*first.height < first.y0-prev.y0 < 1.6*first.height
+                    and reaches_column(boxes, j-1, first.x0))
+        if prev.x1 < first.x0-base.height or prev.x0 > first.x0+1:
+            return False
+    return False
+
+
+def raised_reference(text, boxes, pos, number, rect):
+    """A superscript at a sentence end may move up several lines."""
+    end = pos+len(number)
+    if (pos < 2 or end+1 >= len(boxes) or (text[pos-1], text[end]) not in (("(", ")"), ("[", "]"))
+            or text[end+1] not in ".。"):
+        return False
+    before, opening, closing, stop = boxes[pos-2], boxes[pos-1], boxes[end], boxes[end+1]
+    return (abs(before.x1-opening.x0) <= rect.height and abs(stop.x0-closing.x1) <= rect.height
+            and all(abs(r.y0-rect.y0) < .5 and abs(r.y1-rect.y1) < .5 for r in (opening, closing))
+            and all(r.height > rect.height*1.2 and r.y0 < rect.y1 < r.y1-rect.height*.25
+                    for r in (before, stop)))
+
+
+def aligned_citation(page, location, source, translated, links, target):
+    """Verify every original target when a citation moves during reflow."""
+    if "page" not in target:
+        return
+    first, boxes, groups = source
+    second, other, matches = translated
+    positions = region_indices(boxes, location)
+    if not positions or len(positions) > 10 or positions[-1]-positions[0]+1 != len(positions):
+        return
+    label = first[positions[0]:positions[-1]+1]
+    numeric = label.isdecimal() and len(label) <= 4
+    if not numeric and not re.fullmatch(r"(?:Figure|Table)[0-9]{1,4}", label):
+        return
+    for key, origins in groups.items():
+        if not 1 <= len(origins) <= 16:
+            continue
+        if numeric:
+            if len(key) != 2 or re.match(r"\d+", key[0][key[1]:])[0] != label:
+                continue
+            expected = label
+        else:
+            # Multiple mentions can exchange their left/right positions.
+            # Only map full labels when every mention links to the same
+            # destination. A caption or a partial link disqualifies it.
+            if (len(key) != 3 or len(origins) < 2 or key[1] or key[0] not in ("figure", "table")
+                    or label != key[0].title()+key[2]):
+                continue
+            expected = ("图" if key[0] == "figure" else "表")+key[2]
+        rank = next((i for i, (at, _) in enumerate(origins) if at == positions[0]), None)
+        if rank is None:
+            continue
+        dest = matches.get(key, ())
+        # Two panels can refer to the same table in one sentence, while
+        # the translation names that table once. Only one clickable label
+        # remains. Verify both original annotations against that same label
+        # and destination. A second pass must never create a duplicate.
+        if not numeric and len(origins) == 2 and len(dest) == 1:
+            if rank != 0:
+                return
+            dest = dest * 2
+        if len(dest) != len(origins):
+            return
+        for (at, rect), (pos, translated_box) in zip(origins, dest):
+            # A number in an unlinked group, or overlapping annotations,
+            # cannot inherit another occurrence's destination.
+            centre = (rect.tl+rect.br)*.5
+            anchors = [(box, ref) for box, ref in links if box.contains(centre)]
+            # An equation number at the unmoved right margin is not
+            # another reference to itself. Leave that occurrence inert.
+            if (not anchors and numeric and key[0] == "("+label+")" and at != positions[0]
+                    and rect.x0 > page.width*.75
+                    and not any(b.intersects(rect) for b, _ in links)
+                    and all(abs(boxes[at+i].tl-other[pos+i].tl) < .2
+                            and abs(boxes[at+i].br-other[pos+i].br) < .2
+                            for i in range(-1, len(label)+1))
+                    and re.search(r"(?:Eqs?\.?|Equations?)\($", first[max(0, positions[0]-12):positions[0]])
+                    and re.search(r"(?:式|方程|Eqs?\.?|Equations?)\($",
+                                  second[max(0, dest[rank][0]-12):dest[rank][0]])):
+                continue
+            if len(anchors) != 1:
+                return
+            box, ref = anchors[0]
+            if (ref != target or abs(box.tl-rect.tl) > 2 or abs(box.br-rect.br) > 2
+                    or abs(rect.y0-translated_box.y0) > page.height*.08
+                    or not page.contains(translated_box)
+                    or not first.startswith(label, at) or not second.startswith(expected, pos)
+                    or region_indices(other, translated_box) != list(range(pos, pos+len(expected)))):
+                return
+            if len(origins) > 1:
+                if abs(rect.x0-translated_box.x0) > page.width*.4:
+                    return
+            else:
+                across = reaches_column(boxes, at, translated_box.x0)
+                back = reaches_column(other, pos, rect.x0)
+                dy = abs(rect.y0-translated_box.y0)
+                if not across or not back or dy > max(8, rect.height):
+                    if (dy > min(page.height*.04, rect.height*4)
+                            or abs(rect.height-translated_box.height) > .25
+                            or abs(rect.width-translated_box.width) > .25
+                            or not raised_reference(first, boxes, at, label, rect)
+                            or not raised_reference(second, other, pos, expected, translated_box)
+                            or not (across or wrapped_reference_line(boxes, at, translated_box.x0))
+                            or not (back or wrapped_reference_line(other, pos, rect.x0))):
+                        return
+        return dest[rank][1]
 
 
 def transfer_links(fitz, pdf, doc, sequence, dual):
@@ -1620,30 +2884,64 @@ def transfer_links(fitz, pdf, doc, sequence, dual):
                 or abs(dest.rect.height-area.height) > 0.1):
             continue
         original = translated = None
-        for item in src.get_links():
-            hit = item["from"]
-            if hit.is_empty or not area.contains(hit) or hit.get_area() > area.get_area()*0.10:
-                continue
-            if item.get("xref", 0) <= 0:
-                continue
-            flag, value = pdf.xref_get_key(item["xref"], "F")
-            if flag == "int" and int(value) & (1 | 2 | 32):
-                continue
-            target = link_target(pdf, fitz, item, sequence)
-            if not target:
-                continue
+        links = list(active_links(pdf, fitz, src, sequence, area))
+        for hit, target in links:
             if dual:
                 dest.insert_link({**target, "from": hit})
                 changed += 1
             if original is None:
                 original = page_text_regions(src, fitz, 0)
-                translated = page_text_regions(dest, fitz, shift)
+                breaks = {}
+                translated = page_text_regions(dest, fitz, shift, breaks, area)
             other = translated_region(fitz, area, hit, original, translated, target.get("uri"))
+            if other is None and "page" in target:
+                other = aligned_citation(area, hit, original, translated, links, target)
+            if other is None and "uri" in target:
+                for box in wrapped_web_regions(fitz, area, hit, original, translated, target["uri"]):
+                    dest.insert_link({**target, "from": box + (shift, 0, shift, 0)})
+                    changed += 1
             if other is not None:
                 if dual and "page" in target:
-                    target["to"] = target["to"] + fitz.Point(doc[target["page"]].rect.width/2, 0)
-                dest.insert_link({**target, "from": other + (shift, 0, shift, 0)})
-                changed += 1
+                    target = dict(target, to=target["to"] + fitz.Point(doc[target["page"]].rect.width/2, 0))
+                extra = breaks.get(tuple(other), ()) if "page" in target else ()
+                for part in (other,) + extra:
+                    dest.insert_link({**target, "from": part + (shift, 0, shift, 0)})
+                    changed += 1
+    return changed
+
+
+def recover_outline_titles(doc, fitz, expected, written):
+    """Repair known one-byte PDF string conversions without changing actions."""
+    if len(expected) != len(written):
+        return 0
+    # A one-byte nonbreaking space can become a euro sign in PDFDocEncoding.
+    # A soft hyphen can become NUL, and a control character a middle dot.
+    converted = str.maketrans({"\u00a0": "€", "\u00ad": "\x00", "\x06": "·"})
+    corrections = []
+    for index, (entry, row) in enumerate(zip(expected, written)):
+        level, text, page = entry[:3]
+        if level != row[0] or page != row[2]:
+            return 0
+        if text == row[1]:
+            continue
+        if (not 1 <= page <= len(doc) or not text.strip()
+                or not all(ord(c) <= 255 for c in text)
+                or text.translate(converted) != row[1]):
+            return 0
+        corrections.append((index, text, page))
+    if not corrections:
+        return 0
+    details = doc.get_toc(simple=False)
+    if len(details) != len(written):
+        return 0
+    changed = 0
+    for index, text, page in corrections:
+        info = details[index][3]
+        node = info.get("xref", 0)
+        if (node > 0 and info.get("kind") == fitz.LINK_GOTO and info.get("page") == page-1
+                and doc.xref_get_key(node, "Title")[0] == "string"):
+            doc.xref_set_key(node, "Title", "<FEFF" + text.encode("utf-16-be").hex() + ">")
+            changed += 1
     return changed
 
 
@@ -1653,8 +2951,11 @@ def chapter_links(pdf, doc, fitz, sequence):
     if not source:
         return 0
     current = doc.get_toc()
-    if current and (len(sequence) != len(pdf) or current != [item[:3] for item in source]):
-        return 0
+    if current:
+        if len(sequence) != len(pdf) or any(sequence.get(i) != i for i in range(len(pdf))):
+            return 0
+        if current != [entry[:3] for entry in source]:
+            return recover_outline_titles(doc, fitz, source, current)
     items = []
     parents = []
     for index, (level, title, number, link) in enumerate(source):
@@ -1671,6 +2972,7 @@ def chapter_links(pdf, doc, fitz, sequence):
             items.append([sum(parents), title, target["page"]+1, target])
     if items and not current:
         doc.set_toc(items)
+        recover_outline_titles(doc, fitz, items, doc.get_toc())
     return len(items)
 
 
@@ -1732,15 +3034,18 @@ def restore_navigation(path, stamp, pages, folder, output):
             traceback.print_exc(file=sys.stderr)
 
 
-async def render(folder, settings, runtime, output):
+async def render(folder, settings, runtime, output, window=1):
     from babeldoc.format.pdf.translation_config import TranslationConfig
     from babeldoc.format.pdf.high_level import async_translate
     path, direction, ocr_mode, drawings, cover, pages, plates, candidates, references = settings
     source, target = ("zh-cn", "en") if direction == 2 else ("en", "zh-cn")
     layout, cls = runtime
-    if references:
-        layout = ReferenceLayout(layout, references)
+    headings = direction == 1 and ocr_mode == "off" and not cover and not candidates
     translator = cls(source, target, True)
+    if references or headings:
+        layout = ReferenceLayout(layout, references, headings,
+                                 getattr(translator, "cell_guide", None) if headings else None,
+                                 getattr(translator, "decimal_guide", None) if headings else None)
     if cover:
         with translated_form(path, cover, translator) as form:
             form.save(folder / "front.pdf", garbage=3, deflate=True)
@@ -1757,10 +3062,13 @@ async def render(folder, settings, runtime, output):
             if output in (kind, "both"):
                 attach_fixed(path, folder, kind, pages, protected, columns=columns)
         return translator.translate_call_count
+    # Cover fields (including OCR rechecks) and linked column fragments above
+    # are sequential. Only ordinary independent layout paragraphs can overlap.
+    translator.window = window
     cfg = TranslationConfig(translator=translator, input_file=str(path), lang_in=source, lang_out=target,
                             pages=translated_ranges(pages, protected) if protected else None,
                             doc_layout_model=layout, output_dir=folder, working_dir=folder / "work",
-                            no_mono=output == "dual", no_dual=output == "mono", qps=20, pool_max_workers=1,
+                            no_mono=output == "dual", no_dual=output == "mono", qps=20, pool_max_workers=window,
                             use_rich_pbar=False, auto_extract_glossary=False, save_auto_extracted_glossary=False,
                             disable_same_text_fallback=True, min_text_length=2, report_interval=0.25,
                             # Keep unmapped mathematical glyphs in their source font.
@@ -1822,7 +3130,10 @@ def main():
                 else:
                     if runtime is None:
                         runtime = engine()
-                    count = asyncio.run(render(folder, settings, runtime, job["output"]))
+                    window = job.get("window", 1)
+                    if type(window) is not int or not 1 <= window <= 4:
+                        raise ValueError("window")
+                    count = asyncio.run(render(folder, settings, runtime, job["output"], window))
                 restore_navigation(source, stamp, selection, folder, job["output"])
                 emit("done", count=count)
             else:

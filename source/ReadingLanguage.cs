@@ -6,6 +6,30 @@ using System.Text.RegularExpressions;
 namespace QuickGloss {
     // Both PDF and HTML use this path. Popup lookups keep all dictionary senses.
     internal static class ReadingLanguage {
+        // Reject stray, unassigned planes at the very end of an answer.
+        // Keep source characters, rare CJK, maths and supplementary letters.
+        internal static string ReviewCloudFragment(string source,string answer) {
+            if(String.IsNullOrEmpty(answer) || String.IsNullOrEmpty(source))return answer;
+            string value=answer.TrimEnd();
+            int end=value.Length;
+            while(end>=2 && Char.IsSurrogatePair(value,end-2)) {
+                int c=Char.ConvertToUtf32(value,end-2);
+                if(c<0x40000 || c>=0xe0000 || source.Contains(value.Substring(end-2,2)))break;
+                end-=2;
+            }
+            if(end!=value.Length)value=value.Substring(0,end).TrimEnd();
+            if(value.EndsWith("#+#+",StringComparison.Ordinal) && !source.Contains("#+"))
+                value=Regex.Replace(value,@"(?:#\+){3,}\z","").TrimEnd();
+            if(!source.Contains("】【") && !source.Contains("][")) {
+                if(value.EndsWith("】【",StringComparison.Ordinal))
+                    value=value.Substring(0,value.Length-2).TrimEnd();
+                else if(value.EndsWith("】【。",StringComparison.Ordinal) && value.Length>3)
+                    value=value.Substring(0,value.Length-3).TrimEnd()+"。";
+            }
+            if(value.Length==answer.TrimEnd().Length)return answer;
+            if(value.Length==0)throw new Problem("云端没有返回可用译文，请手动重试。");
+            return value;
+        }
         internal const string Version="article-25";
         static readonly Dictionary<string,string> section=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase) {
             {"Highlights","研究亮点"},{"Key points","要点"},{"Key findings","主要发现"},{"In brief","内容提要"},
@@ -425,6 +449,30 @@ namespace QuickGloss {
                 @"[.?!]\s+(?!(?:Discussion|Summary|Introduction|Abstract|Methods|Results|Conclusions?|Acknowledgments|Appendix|Supplement|Notes?)\b)"+
                 @"(?:[A-Z][\p{L}&-]{0,18}\s+){0,5}[A-Z][\p{L}&-]{2,18}\.?(?:\s+(?:18|19|20)\d{2};\s*\d{0,4})?\z");
             static readonly Regex doiLabel=new Regex(@"(?i)\bdoi\s*:");
+            static readonly Regex ordinal=new Regex(@"(?<!\S)(?<n>[1-9]\d{0,2})\.\s+(?=\p{Lu})");
+            static readonly Regex cutTitle=new Regex(
+                @"(?i:\bet\s+al\.)\s+\p{Lu}[\p{L} ,:'’()-]{3,110}[,\p{L}-]\z");
+            static bool ClippedTitle(string s) {
+                if(s.Length<540 || !cutTitle.IsMatch(s))return false;
+                var items=ordinal.Matches(s);
+                if(items.Count<5 || items[0].Index!=0)return false;
+                int prior=0,identified=0;
+                for(int i=0;i<items.Count;i++) {
+                    int number=Int32.Parse(items[i].Groups["n"].Value);
+                    if(i!=0 && number!=prior+1)return false;
+                    prior=number;
+                    int pos=items[i].Index;
+                    string record=s.Substring(pos,(i+1<items.Count?items[i+1].Index:s.Length)-pos);
+                    var author=entry.Match(record);
+                    bool named=author.Success && author.Index==0;
+                    if(i+1==items.Count)
+                        return named && record.Length<=380 && cutTitle.IsMatch(record) &&
+                            identified>=4 && identified*4>=3*i;
+                    if(record.Length>720 || !year.IsMatch(record))return false;
+                    if(named && (identifier.IsMatch(record) || volume.IsMatch(record)))identified++;
+                }
+                return false;
+            }
             static bool RecoveredNumber(string record,int step) {
                 // Do not guess any lost titles. To bridge a missing ordinal
                 // require a date AND an independent citation field per entry.
@@ -436,7 +484,7 @@ namespace QuickGloss {
                 if(text.Length<85 || text.Length>65536 || (text.IndexOf('.')<0 && text.IndexOf(':')<0)) return false;
                 string s=layout.Replace(text," ").Trim();
                 bool complete=end.IsMatch(s);
-                if(!complete && (s.Length<300 || !cutJournal.IsMatch(s))) return false;
+                if(!complete && (s.Length<300 || !cutJournal.IsMatch(s))) return ClippedTitle(s);
                 var titles=entry.Matches(s);
                 if(!complete && titles.Count<4) return false;
                 if(titles.Count>=2) {
@@ -546,6 +594,18 @@ namespace QuickGloss {
         }
         static string CompareReview(string text,string answer) {
             if(SameLabel(text,answer)) return null;
+            if((answer.Contains("彩票") || answer.Contains("彩在线") || answer.Contains("大小单双") || answer.Contains("博彩") || answer.Contains("赌场") ||
+                answer.Contains("真人荷官") || answer.Contains("六合彩")) &&
+               !Regex.IsMatch(text,@"(?i)\b(?:lotter(?:y|ies)|lotto|gambl\w*|gaming|betting|bookmakers?|casinos?|raffles?|sweepstakes?)\b|彩[票金]|博彩|赌"))
+                return "译文中出现原文可能没有的博彩类词汇，请核对";
+            if((answer.Contains("】【") || answer.Contains("【】")) && !text.Contains("【"))
+                return "译文中出现异常括号，请核对是否缺字";
+            if(Regex.IsMatch(answer,@"久久(?:精品|国产|综合)|(?:无码|免费|日韩|成人|精品)(?:国产|视频|无码|在线)|国产(?:无码|精品)|在线观看|在线免费") &&
+               !Regex.IsMatch(text,@"(?i)\b(?:videos?|online|watch\w*|films?|cinema|adult|porn\w*|stream\w*|censor\w*|livestream\w*)\b|视频|在线|精品|电影|成人|观看"))
+                return "译文中可能混入无关的推广词，请核对";
+            if(NeitherNor(text) && Regex.IsMatch(answer,@"[\u3400-\u9fff]") &&
+                !Regex.IsMatch(answer,@"[无無非未不没沒否免零勿别莫难難绝絕]|缺乏|排除|(?i)\bneither\b"))
+                return "请核对 neither…nor 的两项否定是否都已译出";
             string a=text,b=answer;
             if(Regex.IsMatch(text,"[0-9]") || Regex.IsMatch(answer,"[0-9]")) {
                 a=ExpandTimes(text,answer);
@@ -642,6 +702,397 @@ namespace QuickGloss {
                 Regex.IsMatch(source,@"(?i)\b(?:iCalendar|vCard|VCALENDAR|ICAL)\b|\.ics\b|日历格式")) return null;
             return "译文末尾出现原文没有的格式标记 "+token+"，请核对是否漏译";
         }
+        // Report possible changes in what was measured. Never infer a
+        // missing quantity or replace a duration with an age automatically.
+        static readonly Regex compoundAges=new Regex(
+            @"(?<![0-9.,])\b[0-9]{1,3}\s*[-‑‐–]\s*to\s+[0-9]{1,3}\s*[-‑‐–]\s*(?:year|month)\s*[-‑‐–]\s*old\s+"+
+            @"(?:[\p{L}]{2,18}\s+){0,2}(?:children|child|infants?|preschoolers?|schoolchildren|adults?|youths?|adolescents?|patients?|participants?|pupils?|boys?|girls?|males?|females?|men|women|students?)\b",
+            RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        static bool AgeCompound(string text) {
+            return text.IndexOf("old",StringComparison.OrdinalIgnoreCase)>=0 && compoundAges.IsMatch(text);
+        }
+        static readonly Regex ageBracket=new Regex(
+            @"\b(?:participants?|respondents?|subjects?|patients?|individuals?|people|persons?|volunteers?|students?|pupils?|children|adults?|women|men|boys?|girls?|males?|females?|spouses?|residents?|infants?|adolescents?|youths?)\s*[（(]\s*"+
+            @"(?:aged\s+)?(?:[<>≥≤]=?\s*|(?:at least|under|over)\s+|(?:[0-9]{1,2}|1[0-2][0-9])\s*(?:to|[-–—])\s*)(?<age>[0-9]{1,2}|1[0-2][0-9])\s+years?\s*[)）]",
+            RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        static readonly Regex countedAt=new Regex(
+            @"(?i:\b(?:number|count)\s+of)\s+(?<result>[A-Z][A-Z0-9]{1,9})\b[^.?!,;:\r\n]{0,64}?"+
+            @"(?i:\bat\s+(?:(?:the|a)\s+)?(?:same|equal|fixed|constant)\s+(?:number|count)\s+of)\s+(?<fixed>[A-Z][A-Z0-9]{1,9})\b",
+            RegexOptions.CultureInvariant);
+        static readonly Regex countedAs=new Regex(
+            @"(?<![A-Za-z0-9])(?<result>[A-Z][A-Z0-9]{1,9})\s*(?:的)?\s*(?:数量|数目|总数|个数|例数)\s*"+
+            @"(?:(?:达到|等于|等同于|相当于|变为)|(?:与|和)(?=[^。，！？；\r\n]{1,52}(?:相同|相等|一致)))"+
+            @"[^。，！？；\r\n]{0,44}?(?<![A-Za-z0-9])(?<fixed>[A-Z][A-Z0-9]{1,9})\s*(?:的)?\s*(?:数量|数目|总数|个数|例数)",
+            RegexOptions.CultureInvariant);
+        static readonly Regex zhYear=new Regex(@"(?<![0-9.])(?<age>[0-9]{1,2}|1[0-2][0-9])\s*(?<unit>年|周?岁)");
+        static readonly Regex sourceMass=new Regex(
+            @"\b(?:weigh(?:s|ed|ing)?|weight (?:was|of|is))\s+(?:about\s+|approximately\s+)?(?<value>\d+(?:\.\d+)?)(?:\s*(?:to|[-–—])\s*\d+(?:\.\d+)?)?\s*(?:tonnes?|tons?|[mk]?g|t|lbs?|kilograms?)\b(?!\s*(?:/|per\b))",
+            RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        static readonly Regex forceInstead=new Regex(
+            @"(?:压力|加压力|作用力|推力|拉力|压强)\s*(?:(?:约为|为|达(?:到了?)?|介于|是|为约|约|[:：=])\s*)?(?<value>\d+(?:\.\d+)?)(?:\s*(?:to|[-–—~～至到])\s*\d+(?:\.\d+)?)?\s*(?:吨|千克|公斤|毫克|克|磅|(?:tons?|tonnes?|[mk]?g|t|lbs?)(?![a-z]))(?!\s*[/每])",
+            RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        // A list of code systems can reuse labels across categories. Count
+        // every occurrence, treating only dash and colon styles as equivalent.
+        static readonly Regex codeLabel=new Regex(
+            @"(?<![A-Za-z0-9])(?<name>[A-Z]{2,10})[-‐‑–](?<ver>\d{1,3})\s*[:：]",RegexOptions.CultureInvariant);
+        // Parentheses often qualify which part of a specimen was measured.
+        // A dropped aside can change an experiment even if the sentence reads
+        // fluently. Prompt for the aside and warn when its value disappears.
+        static readonly Regex asideValue=new Regex(
+            @"\([^()\r\n]{0,66}?(?<![A-Za-z0-9.])(?<value>\d{1,9}(?:\.\d{1,6})?)\s*"+
+            @"(?:[nμµmk]?m|[μµnmk]?g|[μµm]?L|[mk]?eV|[mk]?V|[kMG]?Hz)(?![A-Za-z0-9])[^()\r\n]{0,80}\)",
+            RegexOptions.CultureInvariant);
+        static readonly Regex literalNumber=new Regex(@"[0-9]+(?:\.[0-9]+)?");
+        // Brief fragments beside a formula can lose their subject. Keep the
+        // distinction between a wave property, a stage, and a statistic.
+        static readonly Regex fieldPhase=new Regex(
+            @"\bphase(?:s)?(?:\s+(?:angle|factor|difference|shift|averaging|modulation)\b|[ -]coherent\b)|"+
+            @"\b(?:dipoles?|oscillations?|waveguides?|wavefronts?|interferometers?|amplitudes?)\b[^;!?\r\n]{0,56}\bphases?\b",
+            RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        static readonly Regex fieldMode=new Regex(
+            @"\b(?:modal\s+(?:amplitude|power|field|phase|expansion)s?|(?:optical|waveguide|propagation|vibration|guided)\s+modes?)\b",
+            RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        static readonly Regex fiberCore=new Regex(
+            @"\b(?:core|cladding)[- ]fib(?:er|re)s?\b",
+            RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        static readonly Regex partOfTotal=new Regex(
+            @"(?<![\d.])(?<part>[1-9][0-9]{0,6})\s+out\s+of\s+(?<total>[1-9][0-9]{0,6})(?![\d.]|\s*%)",
+            RegexOptions.CultureInvariant|RegexOptions.IgnoreCase);
+        // A page or column can end just before the label of the
+        // first group. The numbers in the next clause belong to it alone.
+        static readonly Regex comparisonTail=new Regex(
+            @"\A(?:(?:the )?(?:training|test|validation|control|intervention) (?:set|group|cohort), and [0-9]|"+
+            @"(?:presented|appeared|classified) as [^.;,!?\r\n]{2,96}, and [0-9]+(?:\.[0-9]+)?% when )");
+        static readonly Regex panelTail=new Regex(
+            @"\A(?:with|than|in|among|of|for) [^.;!?\r\n]{1,68}\(Panel [A-Z], (?:Table|Fig(?:ure)?\.?) [0-9]{1,4}\)\.");
+        static readonly Regex fractionRate=new Regex(
+            @"\b[0-9]{1,9}/[0-9]{1,9}[, ]{1,2}\(?[0-9]{1,3}(?:\.[0-9]{1,5})?%");
+        static readonly Regex timeContinuation=new Regex(
+            @"\A(?:at|in|after|over|within|during)\s+(?:(?:a|an|the)\s+)?\d{1,4}[- ](?:day|week|month|year|hour)s?\b"+
+            @"[^.;!?\r\n]{0,48}?\b(?:and|versus|vs\.?|to|or)\s+\d{1,3}(?:\.\d+)?\s*%",
+            RegexOptions.CultureInvariant|RegexOptions.IgnoreCase);
+        static readonly Regex numberSeries=new Regex(
+            @"(?<![0-9.])\d{1,6}(?:,\s+\d{1,6}){2,10},?\s+(?:and|or)\s+\d{1,6}(?![0-9.])",
+            RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        static readonly Regex relativeSign=new Regex(
+            @"\b(?:(?:opposite|different|same)\s+signs?|signs?\s+(?:are|is)\s+(?:the\s+)?(?:opposite|different|same))\b",
+            RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        static readonly Regex yearlyCount=new Regex(
+            @"\bannual\s+(?:number|count)s?\s+of\s+[^,;:!?.\r\n]{0,65}?\b(?:cases|people|deaths|births|events|patients|visits|admissions|observations)\b",
+            RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        static IEnumerable<string> CodeLabels(string text) {
+            foreach(Match m in codeLabel.Matches(text))
+                yield return m.Groups["name"].Value+"-"+m.Groups["ver"].Value;
+        }
+        // Preserve the relationship between a measurement and its subject.
+        // Add a hint only when a matching construction is present.
+        static readonly Regex continuedList=new Regex(
+            @"\A(?:for|in|among|from|to|by)\s+[^.;!?\r\n]{4,156}\s+(?:and|or)\s+(?:from|in|by|to|for)\s+",RegexOptions.CultureInvariant);
+        // Avoid applying medical terminology to readings from a detector,
+        // or electrical terminology to a set of cognitive tests.
+        static readonly Regex quantumResult=new Regex(@"\b(?:photons?|POVMs?|qubits?|quantum|wavefunctions?|spin states?)\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        static readonly Regex testSet=new Regex(@"\b(?:(?:neuropsychological|cognitive|neurocognitive|psychometric|diagnostic test|memory test) batter(?:y|ies)|batter(?:y|ies) (?:of (?:\w+ ){0,2}(?:tests|assessments)|for (?:the )?assessment of (?:cognitive|neuro\w+|memory|language|attention)))\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        // In "X and Y-based methods", a short abbreviation is easily
+        // swallowed by the longer modifier. Keep both parts observable.
+        static readonly Regex linkedTerm=new Regex(
+            @"\b(?<code>[A-Z]{3,8})\s+(?:and|or)\s+[a-zA-Z]{2,24}[-‐‑][a-zA-Z]{2,24}\b",
+            RegexOptions.CultureInvariant);
+        static readonly Regex digitCode=new Regex(@"\b[1-9]\d?[-‐‑]digit\s+[A-Z]{2,8}\b");
+        static readonly Regex shortCode=new Regex(@"\A(?<code>[A-Z]{2,6})(?:[ \t]+[a-z]{3,24}){1,2}\z");
+        // A department or specialty acronym attached to a role can
+        // have unrelated expansions. Prefer its spelling if this passage
+        // does not supply a definition.
+        static readonly Regex roleCode=new Regex(
+            @"\b(?!(?:THE|ALL|AND|FOR|NEW|OUR|NOT|ANY)\b)(?<name>[A-Z]{3,7})\s+(?:professionals?|psychologists?|therapists?|practitioners?|physicians?|nurses?|clinicians?|specialists?|supervisors?|employees?|researchers?|staff|providers?|settings?|services?)\b");
+        static IEnumerable<string> RoleLabels(string text) {
+            foreach(Match m in roleCode.Matches(text)) {
+                string shortName=m.Groups["name"].Value;
+                if(!text.Contains("("+shortName+")") && !text.Contains(shortName+" ("))yield return shortName;
+            }
+        }
+        static readonly Regex unfinishedQualifier=new Regex(
+            @"\b(?:especially|particularly|even|only) (?:when|if|where)\b[^.!?;\r\n]{2,96} (?:are|is|were|was|have|has|had|may|can|the|a|an)\z",
+            RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        static readonly Regex skillRating=new Regex(
+            @"\A(?:Okay|OK|okay) (?:[a-zA-Z-]{2,20} ){0,3}(?:skills?|abilities|ability|proficiency|performance|knowledge)\b");
+        static readonly Regex scoreAcronym=new Regex(
+            @"\b(?:[A-Z]{2,7} (?:scores?|subscales?|education|literacy|subdimensions?)|(?:mean|total|average|composite|overall) [A-Z]{2,7})\b");
+        static readonly Regex loggedMeasure=new Regex(
+            @"\blogged (?:average|mean|median|annual|monthly|weekly|income|wages?|salary|sales|revenue|prices?|earnings|employment|population|costs?)\b",
+            RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        static readonly Regex symbolSize=new Regex(
+            @"\b(?:a |the )?(?:small|large|smaller|larger) [A-Z]\b(?!\s+(?:letter|character|font))");
+        static readonly Regex magneticMedium=new Regex(
+            @"\b(?:magneti[cz]\w*|magnetic|electromagnetic|ferromagnet\w*|magnetostatic|soft[- ]ferromagnetic|SFM|flux density|superconduct\w*)\b",
+            RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        static bool MagneticProperty(string text) {
+            return text.IndexOf("permea",StringComparison.OrdinalIgnoreCase)>=0 &&
+                Regex.IsMatch(text,@"(?i)\bpermea(?:- )?bi(?:- )?l(?:- )?i(?:- )?t(?:y|ies)\b") &&
+                magneticMedium.IsMatch(text) &&
+                !Regex.IsMatch(text,@"(?i)\b(?:membranes?|soil|perfusion|vessels?|vascular|porous|porosity|water|hydraulic|capillary)\b");
+        }
+        static readonly Regex elementFamily=new Regex(
+            @"\b(?:N[ée]d[ée]lec|finite)\s+elements?\s+of\s+the\s+(?:first|second)\s+kind\b",
+            RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        static readonly Regex fieldCloak=new Regex(
+            @"\b(?:magnetic|electromagnetic|optical|acoustic|magnetostatic|thermal|metamaterials?|permeability|field|waves?|superconduct\w*)\b",
+            RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        static readonly Regex resultSince=new Regex(
+            @"(?:[0-9][0-9.,]*\s*[%％]|stable|steady|increased|declined|decreased|risen|fallen)\s+since\z",
+            RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        static readonly Regex bothNegated=new Regex(
+            @"\bneither\b[^.;!?\r\n]{1,140}\bnor\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        static bool NeitherNor(string text) {
+            return text.IndexOf("neither",StringComparison.OrdinalIgnoreCase)>=0 && bothNegated.IsMatch(text);
+        }
+        static readonly Regex namedProcess=new Regex(
+            @"\b[a-z]{4,} \((?<abbr>[A-Z]{2,9})\) (?:via|through|with|using|by) (?:a |an |the )?[a-z]{3,}\z");
+        internal static string ConditionHint(string text) {
+            string note="";
+            if(text.IndexOf('(')>=0 && namedProcess.IsMatch(text))
+                note+=" Keep the process name and its parenthesized abbreviation. The following description of the method is incomplete. Translate the process first.";
+            if(NeitherNor(text))
+                note+=" In each neither ... nor ... pair, explicitly negate both alternatives, including in short labels. Keep the negative sense of the whole phrase.";
+            if(text.Length>24 && Char.IsLower(text[0]) && continuedList.IsMatch(text))
+                note+=" The opening fragment continues the preceding clause. Keep its prepositions and each item with its own source or group.";
+            if(AgeCompound(text))
+                note+=" Translate each hyphenated age range in full. Use 至 between the ages, then 岁 for years or 个月大 for months.";
+            if(text.IndexOf("year",StringComparison.OrdinalIgnoreCase)>=0 && ageBracket.IsMatch(text))
+                note+=" The number of years in the age criterion for people is an age (岁), not a duration.";
+            if(text.IndexOf("of",StringComparison.OrdinalIgnoreCase)>=0 && countedAt.IsMatch(text))
+                note+=" When comparing counts at a fixed count of another quantity, hold the latter constant. Do not equate the quantities.";
+            if(text.IndexOf('(')>=0 && asideValue.IsMatch(text))
+                note+=" Translate parenthetical measurements in full. Keep each value and unit with the item it describes.";
+            if(text.IndexOf("out",StringComparison.OrdinalIgnoreCase)>=0 && partOfTotal.IsMatch(text))
+                note+=" A count out of a total must retain both numbers as digits, including the denominator.";
+            if(text.IndexOf('%')>=0 && timeContinuation.IsMatch(text))
+                note+=" The initial time window qualifies a preceding value. Leave that value implicit. Do not copy a later percentage into that window.";
+            if(text.Length>18 && Char.IsLower(text[0])) {
+                if(comparisonTail.IsMatch(text))
+                    note+=" The opening fragment finishes a previous comparison. Keep its value implicit. The numbers after the comma apply to the following condition only. Never repeat them for both groups.";
+                if(panelTail.IsMatch(text))
+                    note+=" Retain the leading sentence fragment with its own panel letter and reference number. Start the next sentence separately.";
+            }
+            if(text.IndexOf('/')>=0 && text.IndexOf('%')>=0 && fractionRate.IsMatch(text))
+                note+=" Keep each count/total and its original percentage together. Copy digits, denominators and decimal places exactly, without recalculation.";
+            if(text.IndexOf("outcome",StringComparison.OrdinalIgnoreCase)>=0 && quantumResult.IsMatch(text))
+                note+=" For physical measurements, translate outcome as 结果. Use 结局 only for health outcomes.";
+            if(text.IndexOf("batter",StringComparison.OrdinalIgnoreCase)>=0 && testSet.IsMatch(text))
+                note+=" A battery of tests means a set of tests (成套测验). Keep electrical uses distinct.";
+            if(text.IndexOf("photon",StringComparison.OrdinalIgnoreCase)>=0 &&
+               Regex.IsMatch(text,@"(?i)\b(?:two|three|four|multi)[-‐‑]photon (?:input |output |entangled )?states?\b"))
+                note+=" In a compound photon-state term, a number modifying photon counts the photons within each state.";
+            if(text.IndexOf("phase",StringComparison.OrdinalIgnoreCase)>=0 &&
+               Regex.IsMatch(text,@"(?i)\bphase susceptibil(?:ity|ities)\b") &&
+               Regex.IsMatch(text,@"(?i)\b(?:diurnal|cycle|amplitude|timing|harmonic|sinusoid\w*)\b"))
+                note+=" For the timing of a cycle, phase susceptibility refers to sensitivity to its phase (相位敏感性), not its state of matter.";
+            if(text.IndexOf("phase",StringComparison.OrdinalIgnoreCase)>=0 && fieldPhase.IsMatch(text))
+                note+=" For waves and oscillations, phase means 相位. Preserve other senses where applicable.";
+            if(text.IndexOf("mod",StringComparison.OrdinalIgnoreCase)>=0 && fieldMode.IsMatch(text))
+                note+=" A mode of a wave or vibration is a 模式 or 模态, distinct from the statistical mode.";
+            if(text.IndexOf("fib",StringComparison.OrdinalIgnoreCase)>=0 && fiberCore.IsMatch(text))
+                note+=" Retain the fiber and its core or cladding, including a description starting after a hyphen.";
+            if(text.IndexOf(',')>=0 && numberSeries.IsMatch(text))
+                note+=" Retain every item of each numeric list and the correspondences between lists.";
+            if(text.IndexOf("sign",StringComparison.OrdinalIgnoreCase)>=0 && relativeSign.IsMatch(text))
+                note+=" When only the relation between signs is given, preserve the relation without assigning positive or negative values.";
+            if(text.IndexOf("annual",StringComparison.OrdinalIgnoreCase)>=0 && yearlyCount.IsMatch(text))
+                note+=" An annual number is a count per year (每年的数量). Keep it distinct from a duration or person-years.";
+            if(text.IndexOf(':')>=0 && CodeLabels(text).Skip(2).Any())
+                note+=" Retain every code list with its own category, including repeated labels, code versions, values and exclusions.";
+            if(text.EndsWith("since",StringComparison.OrdinalIgnoreCase) && resultSince.IsMatch(text))
+                note+=" The starting date follows. Keep the trend and all numerical values, even before the date.";
+            if(MagneticProperty(text))
+                note+=" For magnetic media use 磁导率 for permeability. Keep the relative and absolute values distinct.";
+            if(text.IndexOf("kind",StringComparison.OrdinalIgnoreCase)>=0 && elementFamily.IsMatch(text))
+                note+=" Keep the element family (第一类 or 第二类) distinct from its polynomial degree. Retain all citation numbers.";
+            if(text.IndexOf("cloak",StringComparison.OrdinalIgnoreCase)>=0 && fieldCloak.IsMatch(text))
+                note+=" In wave or field physics use 隐身 for cloaking. Distinguish shielding (屏蔽).";
+            if(text.Length<=56 && shortCode.IsMatch(text))
+                note+=" Keep the initial code verbatim. Do not infer a name from it.";
+            if(text.Length<=48 && text.StartsWith("vs. ",StringComparison.OrdinalIgnoreCase))
+                note+=" This label compares groups. Use neutral comparative language, preserving the group name.";
+            if(text.IndexOf("digit",StringComparison.Ordinal)>=0 && digitCode.IsMatch(text))
+                note+=" Keep the classification code and digit count with the coded category, even when it modifies a vector or a measure.";
+            if(skillRating.IsMatch(text))
+                note+=" Okay is a skill or performance rating (一般 or 尚可). Keep it distinct from good.";
+            if(unfinishedQualifier.IsMatch(text))
+                note+=" Translate the entire main statement first. Keep the unfinished condition after it without completing it. Preserve access to a service if mentioned.";
+            if(RoleLabels(text).Any())
+                note+=" Keep undefined acronyms for professional roles or services as written. Do not infer an organization or specialty.";
+            if((text.Contains("small") || text.Contains("large")) && symbolSize.IsMatch(text) &&
+               !Regex.IsMatch(text,@"(?i)\b(?:letter|character|font|case|alphabet)\b"))
+                note+=" If a letter denotes a variable, small or large describes its value. Retain its case.";
+            if(scoreAcronym.IsMatch(text))
+                note+=" Preserve acronyms in scores, scales and education labels. Do not guess an expansion from a different field.";
+            if(text.IndexOf("logged",StringComparison.OrdinalIgnoreCase)>=0 && loggedMeasure.IsMatch(text))
+                note+=" For statistical transformations, logged measures are on a logarithmic scale (取对数). Distinguish recording a measurement.";
+            if(linkedTerm.IsMatch(text))
+                note+=" Preserve abbreviations next to compound modifiers verbatim. Keep both sides of each conjunction.";
+            if(text.IndexOf("weigh",StringComparison.OrdinalIgnoreCase)>=0 && sourceMass.IsMatch(text))
+                note+=" A stated mass is how much the object weighs, not its load capacity or pressure.";
+            return note;
+        }
+        // Flag an unexpected run of letters in a third script. Respect
+        // multilingual sources, including explicit language examples.
+        static readonly Regex thirdScript=new Regex(
+            @"[\u0400-\u052F]{3,}|[\u0620-\u065F]{3,}|[\u0900-\u0D7F]{2,}|[\u0E00-\u0EFF]{3,}|[\u1000-\u109F]{3,}");
+        static readonly Regex languageExample=new Regex(
+            @"\b(?:Cyrillic|Russian|Slavic|Ukrainian|Arabic|Persian|Hindi|Tamil|Thai|Lao|Burmese|Malayalam|Gujarati|Bengali|Sanskrit|Kannada|Telugu|Marathi|Devanagari|Punjabi|Gurmukhi|Nepali|Oriya|Odia)\b|[\u0400-\u052F\u0600-\u06FF\u0900-\u0EFF\u1000-\u109F]",
+            RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        // Two measurements may share the same unit, as in "10 (15) mV".
+        // An unchanged number elsewhere must not hide a dropped condition.
+        // This is a local review signal only, never an automatic rewrite.
+        static readonly Regex pairedMeasure=new Regex(
+            @"(?<![A-Za-z0-9.])(?<main>\d{1,9}(?:\.\d{1,6})?)\s*[（(]\s*(?<alt>\d{1,9}(?:\.\d{1,6})?)\s*[）)]\s*[-‐‑–−]?\s*"+
+            @"(?<unit>dB|[nμµmk]?m|[μµnmk]?g|[μµm]?L|[mk]?eV|[mk]?V|[kMG]?Hz)(?![A-Za-z0-9])",
+            RegexOptions.CultureInvariant);
+        static string PairKey(Match m) {
+            return m.Groups["main"].Value+"|"+m.Groups["alt"].Value+"|"+m.Groups["unit"].Value.Replace('µ','μ');
+        }
+        static bool ChangedPair(string source,string answer) {
+            var pairs=pairedMeasure.Matches(source);
+            if(pairs.Count==0)return false;
+            var target=pairedMeasure.Matches(answer);
+            if(pairs.Count==target.Count) {
+                var a=pairs.Cast<Match>().Select(PairKey).OrderBy(x=>x,StringComparer.Ordinal);
+                var b=target.Cast<Match>().Select(PairKey).OrderBy(x=>x,StringComparer.Ordinal);
+                return !a.SequenceEqual(b);
+            }
+            // The translation can expand a unit or spell the two readings
+            // out separately. Still require all the measured values.
+            var values=new HashSet<string>();
+            foreach(Match p in pairs) {
+                values.Add(p.Groups["main"].Value);
+                values.Add(p.Groups["alt"].Value);
+            }
+            var remaining=literalNumber.Matches(answer).Cast<Match>().ToLookup(x=>x.Value);
+            foreach(var g in literalNumber.Matches(source).Cast<Match>().GroupBy(x=>x.Value))
+                if(values.Contains(g.Key) && g.Count()>remaining[g.Key].Count())return true;
+            return false;
+        }
+        // Advisory only. Missing terms and unusually short questions
+        // should not cause a second paid request or change the answer.
+        static readonly Regex namedModel=new Regex(
+            @"\b(?i:construct(?:s|ed|ing)?|build(?:s|ing)?|built|fit(?:s|ting|ted)?|train(?:s|ed|ing)?|appl(?:y|ies|ied|ying)) (?:a|an|the) ([A-Z]{3,7})(?![A-Za-z0-9_-])",
+            RegexOptions.CultureInvariant);
+        static readonly Regex questionOpening=new Regex(
+            @"\A\s*[‘“""']?(?:What|When|Where|Which|Who|Why|How|Do|Does|Did|Are|Is|Can|Would|Could|Have|Has|Will)\b",
+            RegexOptions.CultureInvariant);
+
+        static string MissingContext(string text,string output) {
+            if(text.Length<48 || !Regex.IsMatch(output,@"[\u3400-\u9fff]")) return null;
+            if((long)output.Trim().Length*5<text.Length && questionOpening.IsMatch(text) &&
+                !Regex.IsMatch(output,@"[?？]") && Regex.Matches(text,@"[A-Za-z]+").Cast<Match>().Skip(6).Any())
+                return "问题的译文偏短，请核对是否漏掉了提问内容";
+            foreach(Match m in namedModel.Matches(text)) {
+                string name=m.Groups[1].Value;
+                if(output.IndexOf(name,StringComparison.OrdinalIgnoreCase)<0)
+                    return "请核对模型或方法的缩写是否漏译  ·  "+name;
+            }
+            return null;
+        }
+
+        internal static string ContextReview(string text,string output) {
+            if(String.IsNullOrEmpty(text) || String.IsNullOrEmpty(output))return null;
+            if(text.IndexOf('(')>=0) {
+                if(ChangedPair(text,output))return "请核对括号内外成对的测量值和单位，译文可能遗漏或混用了条件";
+                var process=namedProcess.Match(text);
+                if(process.Success && output.IndexOf(process.Groups["abbr"].Value,StringComparison.OrdinalIgnoreCase)<0)
+                    return "请核对方法名称和括号内的缩写是否漏译";
+            }
+            if(thirdScript.IsMatch(output) && !languageExample.IsMatch(text) &&
+               Regex.IsMatch(output,@"[\u3400-\u9fff]") && Regex.IsMatch(text,@"[a-zA-Z]{2,}"))
+                return "译文中出现原文没有的其他语种字符，请核对";
+            if((output.Contains("小写") || output.Contains("大写")) && symbolSize.IsMatch(text) &&
+               !Regex.IsMatch(text,@"(?i)\b(?:letter|character|font|case|alphabet)\b"))
+                return "请核对变量的数值大小是否被误译成字母的大小写";
+            if((output.Contains("渗透") || output.Contains("通透率")) && !output.Contains("磁导率") && MagneticProperty(text))
+                return "请核对磁导率与渗透率的区别";
+            if(text.IndexOf("cloaking",StringComparison.OrdinalIgnoreCase)>=0 && fieldCloak.IsMatch(text) &&
+                output.Contains("屏蔽") && !Regex.IsMatch(output,@"(?i)隐形|隐身|斗篷|cloak"))
+                return "请核对隐身与屏蔽的区别";
+            if(text.Length<=56 && shortCode.IsMatch(text)) {
+                string shortName=shortCode.Match(text).Groups["code"].Value;
+                if(output.IndexOf(shortName,StringComparison.OrdinalIgnoreCase)<0)
+                    return "请核对标签开头的缩写 "+shortName;
+            }
+            foreach(string role in RoleLabels(text))
+                if(output.IndexOf(role,StringComparison.OrdinalIgnoreCase)<0)
+                    return "请核对机构或服务领域的缩写 "+role;
+            foreach(Match m in linkedTerm.Matches(text)) {
+                var name=m.Groups["code"].Value;
+                if(output.IndexOf(name,StringComparison.OrdinalIgnoreCase)<0)
+                    return "请核对并列的术语，译文可能缺少缩写 "+name;
+            }
+            if(text.IndexOf(':')>=0 && CodeLabels(text).Skip(2).Any() &&
+               !CodeLabels(text).OrderBy(x=>x,StringComparer.Ordinal).SequenceEqual(CodeLabels(output).OrderBy(x=>x,StringComparer.Ordinal)))
+                return "请核对各类别的编码及重复项，译文中的编码标签与原文数量不一致";
+            if(text.IndexOf('(')>=0 && asideValue.IsMatch(text)) {
+                var nums=new HashSet<string>(literalNumber.Matches(output).Cast<Match>().Select(m=>m.Value));
+                foreach(Match m in asideValue.Matches(text))
+                    if(!nums.Contains(m.Groups["value"].Value))
+                        return "请核对括号中的测量值和单位，译文可能省略了条件";
+            }
+            if(text.IndexOf("out",StringComparison.OrdinalIgnoreCase)>=0 && partOfTotal.IsMatch(text)) {
+                var numbers=new HashSet<string>(literalNumber.Matches(output).Cast<Match>().Select(m=>m.Value));
+                foreach(Match m in partOfTotal.Matches(text))
+                    if(!numbers.Contains(m.Groups["part"].Value) || !numbers.Contains(m.Groups["total"].Value))
+                        return "请核对所占数量和总数，译文中可能缺少其中一项";
+            }
+            if(text.IndexOf('%')>=0 && timeContinuation.IsMatch(text) &&
+                rateValue.Matches(output).Count>rateValue.Matches(text).Count)
+                return "请核对各时间段的百分比，续句中可能多出一个数值";
+            if((text.Contains("þ") || text.Contains("Þ")) &&
+               Regex.IsMatch(text,@"[A-Za-z0-9][þÞ][A-Za-z0-9]"))
+                return "原文疑似含无法正确提取的数学符号，请对照原始公式";
+            if(output.Contains("众数") && fieldMode.IsMatch(text))
+                return "请核对物理模式或模态是否误译为统计学的众数";
+            if(output.Contains("阶段") && fieldPhase.IsMatch(text) &&
+               !output.Contains("相位") && !output.Contains("位相"))
+                return "请核对相位与阶段";
+            if(text.IndexOf("fib",StringComparison.OrdinalIgnoreCase)>=0 && fiberCore.IsMatch(text) &&
+               !output.Contains("纤") && !output.Contains("纖") && output.IndexOf("fib",StringComparison.OrdinalIgnoreCase)<0)
+                return "请核对纤芯或包层所指的光纤";
+            if(output.Contains("正") && output.Contains("负") &&
+               text.IndexOf("sign",StringComparison.OrdinalIgnoreCase)>=0 && relativeSign.IsMatch(text) &&
+               !Regex.IsMatch(text,@"(?i)\b(?:positive|negative)\b|[<>±+]") &&
+               Regex.IsMatch(output,@"[为是呈]正[^。；！？]{0,64}[为是呈]负|[为是呈]负[^。；！？]{0,64}[为是呈]正"))
+                return "请核对正负号的归属，原文可能只说明了两者的相对关系";
+            if(output.Contains("年数") && text.IndexOf("annual",StringComparison.OrdinalIgnoreCase)>=0 &&
+               yearlyCount.IsMatch(text) && Regex.IsMatch(output,@"(?:病例|患者|病人|死亡|入院|住院|事件|出生|就诊|观察)年数"))
+                return "请核对每年的数量与累计年数";
+            if(output.IndexOf("old",StringComparison.OrdinalIgnoreCase)>=0 && AgeCompound(text) &&
+               Regex.IsMatch(output,@"(?i)[0-9]\s*[-‑‐–]\s*(?:year|month)\s*[-‑‐–]\s*old(?![a-z])"))
+                return "请核对英文年龄范围是否完整译出";
+            if(output.IndexOf('年')>=0 && text.IndexOf("year",StringComparison.OrdinalIgnoreCase)>=0) {
+                foreach(Match age in ageBracket.Matches(text)) {
+                    string number=age.Groups["age"].Value;
+                    bool duration=false,ageUnit=false;
+                    foreach(Match m in zhYear.Matches(output)) {
+                        if(m.Groups["age"].Value!=number)continue;
+                        if(m.Groups["unit"].Value=="年")duration=true;
+                        else ageUnit=true;
+                    }
+                    if(duration && !ageUnit) return "请核对括号中的年龄条件与持续年限";
+                }
+            }
+            if(output.IndexOf('数')>=0 && text.IndexOf("of",StringComparison.OrdinalIgnoreCase)>=0)
+                foreach(Match condition in countedAt.Matches(text)) {
+                    string target=condition.Groups["result"].Value,fixedName=condition.Groups["fixed"].Value;
+                    if(target==fixedName)continue;
+                    foreach(Match relation in countedAs.Matches(output))
+                        if(relation.Groups["result"].Value==target && relation.Groups["fixed"].Value==fixedName)
+                            return "请核对比较条件，固定 "+fixedName+" 的数量时，"+target+" 的数量可能不同";
+                }
+            if((output.IndexOf('压')>=0 || output.IndexOf('力')>=0) && text.IndexOf("weigh",StringComparison.OrdinalIgnoreCase)>=0) {
+                foreach(Match a in sourceMass.Matches(text))
+                    foreach(Match b in forceInstead.Matches(output))
+                        if(a.Groups["value"].Value==b.Groups["value"].Value)
+                            return "请核对重量是否误译成了力或压强";
+            }
+            return MissingContext(text,output);
+        }
         internal static string ReviewPassage(string text,string answer) {
             if(String.IsNullOrWhiteSpace(answer) || (text.Length<101 && Heading(text)==answer) ||
                 (text==answer && Reference(text))) return null;
@@ -668,7 +1119,7 @@ namespace QuickGloss {
                         return "请核对语种及翻译方向  ·  "+pair.Key;
             }
             // An unrelated negative in a later sentence can mask a missing one.
-            if(!Regex.IsMatch(text,@"(?i)\b(?:not|without|never|no|may|might)\b|未|没有|可能")) return null;
+            if(!Regex.IsMatch(text,@"(?i)\b(?:not|without|never|no|neither|may|might)\b|未|没有|可能")) return null;
             var original=Chunks(text,direction).ToArray();
             if(original.Length<2) return null;
             var translated=Chunks(answer,direction==1?2:1).ToArray();

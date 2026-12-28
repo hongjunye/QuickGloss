@@ -64,7 +64,7 @@ namespace QuickGloss {
         bool? research;
         public string Source {
             get {return source;}
-            private set {source=value;research=null;review=null;rateNote=formatNote=null;ratePending=reviewPending=Done;}
+            private set {source=value;research=null;review=null;rateNote=formatNote=meaningNote=null;ratePending=reviewPending=Done;}
         }
         // Neighbouring rows inspect overlapping windows of five passages.
         // Cache the signal, not the decision for any particular window.
@@ -151,7 +151,7 @@ namespace QuickGloss {
         // every row on the dispatcher. A tip is valid for one answer only.
         string review;
         bool reviewPending;
-        string rateNote,formatNote;
+        string rateNote,formatNote,meaningNote;
         bool ratePending;
         // This property is used by the small retranslation affordance.
         // Keep the full bilingual review lazy until the tooltip opens.
@@ -161,15 +161,17 @@ namespace QuickGloss {
                 if(ratePending) {
                     rateNote=HasTable || DisplayMath?null:ReadingLanguage.MissingRates(Source,Output);
                     formatNote=HasTable || DisplayMath?null:ReadingLanguage.UnexpectedMarkup(Source,Output);
+                    meaningNote=HasTable || DisplayMath?null:ReadingLanguage.ContextReview(Source,Output);
                     ratePending=false;
                 }
-                return rateNote!=null || formatNote!=null;
+                return rateNote!=null || formatNote!=null || meaningNote!=null;
             }
         }
         [System.Web.Script.Serialization.ScriptIgnore]
         public string ReviewActionName {
             get {
                 if(!NeedsReview) return "本段切档重译";
+                if(meaningNote!=null) return meaningNote+"，本段切档重译";
                 return (formatNote==null?"百分比":rateNote==null?"译文格式":"百分比和译文格式")+"需核对，本段切档重译";
             }
         }
@@ -181,6 +183,7 @@ namespace QuickGloss {
                         DisplayMath && Source==Output?null:ReadingLanguage.ReviewPassage(Source,Output);
                     if(NeedsReview && rateNote!=null) review=rateNote+
                         (review!=null && !review.StartsWith("请核对数字和标记",StringComparison.Ordinal)?"\n"+review:"");
+                    if(meaningNote!=null) review=meaningNote+(review==null?"":"\n"+review);
                     reviewPending=false;
                 }
                 return review;
@@ -211,7 +214,7 @@ namespace QuickGloss {
             Done=done;
             if(done && HasTable) tableExpanded=true;
             review=null;
-            rateNote=formatNote=null;ratePending=reviewPending=done;
+            rateNote=formatNote=meaningNote=null;ratePending=reviewPending=done;
             Running=result!=null && !done;
             Error=error;
             if(PropertyChanged!=null) PropertyChanged(this,new PropertyChangedEventArgs(""));
@@ -409,6 +412,13 @@ namespace QuickGloss {
             return protectedParts(original).SequenceEqual(protectedParts(result))?result:original;
         }
         internal async Task Translate(TranslationClient api,Options options,CancellationToken token,PassageMemory memory=null) {
+            string text=await TranslateOutput(api,options,token,memory);
+            token.ThrowIfCancellationRequested();
+            Set(text,true);
+        }
+        // A reader may need to stage the completed text for persistence before
+        // notifying the UI. Partial text still streams to the active passage.
+        internal async Task<string> TranslateOutput(TranslationClient api,Options options,CancellationToken token,PassageMemory memory) {
             token.ThrowIfCancellationRequested();
             TextRules.CheckSecrets(Source,options);
             if(HasTable) {
@@ -442,10 +452,9 @@ namespace QuickGloss {
                     result.Append(await TranslateCell(raw,api,cellOptions,token,memory));
                 }
                 token.ThrowIfCancellationRequested();
-                Set(result.ToString(),true);
-                return;
+                return result.ToString();
             }
-            if(DisplayMath || Verbatim.IsMatch(Source.Trim())) { Set(Source,true); return; }
+            if(DisplayMath || Verbatim.IsMatch(Source.Trim())) return Source;
             string complete="";
             // Preserve mathematical context. The isolated A/B harness
             // can still compare the same passage with placeholder masking.
@@ -510,7 +519,7 @@ namespace QuickGloss {
                 }
             }
             token.ThrowIfCancellationRequested();
-            Set(complete,true);
+            return complete;
         }
     }
 

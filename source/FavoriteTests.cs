@@ -362,6 +362,10 @@ namespace QuickGloss {
                 ClickReader(w,"WebView"); await layout();
                 ((CheckBox)w.FindName("AutoMatch")).IsChecked=true;
                 SelectPhrase(boxes(0)[1],7,1); reader.OfferText(boxes(0)[1],new Point(200,100)); ClickReader(w,"Marker"); await layout();
+                // Let the ambiguous first match reach the fake service before
+                // pairing by hand. A slow local lookup may otherwise be
+                // superseded by the click and correctly skip that request.
+                await WaitFor(()=>api.Sent.Count==9);
                 SelectPhrase(boxes(0)[0],17,5); reader.OfferText(boxes(0)[0],new Point(100,100)); ClickReader(w,"LinkMark"); await layout();
                 Check(twice.Marks.Single().Manual && twice.Marks.Single().Left==17 && twice.Marks.Single().Right==7 && MarkedRun(boxes(0)[0]).Text=="river",
                     "manual pairing attaches only to the selected occurrences");

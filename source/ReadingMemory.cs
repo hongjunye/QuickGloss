@@ -113,23 +113,44 @@ namespace QuickGloss {
             } catch {}
             book.OldCache|=old;return old;
         }
+        // Commit the small set of completed rows in a single SQLite statement.
+        // A cancellation flushes only already displayed, complete results. A
+        // cache clear while a request was pending always wins.
+        static volatile int generation;
+        internal sealed class Writes {
+            readonly int revision=generation;
+            readonly List<string> values=new List<string>();
+            int capacity;
+            internal void Add(string doc,Options options,Passage row,string answer,string vocabulary) {
+                if(!Enabled || doc=="" || options.Local.Private || String.IsNullOrEmpty(answer)) return;
+                string profile=options.CacheId;
+                if(vocabulary!=null && vocabulary!=options.Local.Fingerprint()) return;
+                values.AddRange(new[]{doc,TranslationKey(row,options),Digest(profile),answer,DateTime.UtcNow.Ticks.ToString()});
+                capacity=options.Local.Capacity;
+            }
+            internal void Flush() {
+                if(values.Count==0) return;
+                lock(gate) try {
+                    if(!Enabled || generation!=revision) return;
+                    var slots=String.Join(",",Enumerable.Repeat("(?,?,?,?,?)",values.Count/5));
+                    Store.Query("INSERT OR REPLACE INTO memory VALUES"+slots,values.ToArray());
+                    if(new FileInfo(PathDb).Length>capacity*1000000L) {
+                        Store.Query("DELETE FROM memory WHERE rowid IN (SELECT rowid FROM memory ORDER BY stamp LIMIT (SELECT count(*)/5+1 FROM memory))");
+                        Store.Query("VACUUM");
+                    }
+                } catch {} finally {values.Clear();}
+            }
+        }
         internal static void Put(string doc,Options options,Passage row,string vocabulary=null) {
-            if(!Enabled || doc=="" || options.Local.Private || !row.Done || String.IsNullOrEmpty(row.Output)) return;
-            // The displayed result is still useful after a terminology edit.
-            // Only cache it if this request belongs to the current revision.
-            string profile=options.CacheId;
-            if(vocabulary!=null && vocabulary!=options.Local.Fingerprint()) return;
-            lock(gate) try {
-                Store.Query("INSERT OR REPLACE INTO memory VALUES(?,?,?,?,?)",doc,TranslationKey(row,options),Digest(profile),row.Output,DateTime.UtcNow.Ticks.ToString());
-                if(new FileInfo(PathDb).Length>options.Local.Capacity*1000000L) {
-                    Store.Query("DELETE FROM memory WHERE rowid IN (SELECT rowid FROM memory ORDER BY stamp LIMIT (SELECT count(*)/5+1 FROM memory))");
-                    Store.Query("VACUUM");
-                }
-            } catch {}
+            if(!row.Done) return;
+            var writes=new Writes();
+            writes.Add(doc,options,row,row.Output,vocabulary);
+            writes.Flush();
         }
         internal static string Usage() {lock(gate) return (File.Exists(PathDb)?new FileInfo(PathDb).Length/1e6:0).ToString("0.0")+" MB";}
         internal static void Clear(string doc) {
             lock(gate) {
+                generation++;
                 if(doc=="") {Store.Query("DELETE FROM memory");Store.Query("DELETE FROM places");}
                 else {Store.Query("DELETE FROM memory WHERE doc=?",doc);Store.Query("DELETE FROM places WHERE doc=?",doc);}
                 Store.Query("VACUUM");

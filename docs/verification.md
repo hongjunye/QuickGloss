@@ -1,5 +1,19 @@
 # QuickGloss 2.0 Beta 发布验证
 
+## Beta 4 · 2026-12-28
+
+[Beta 4](https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta4-windows) 是可选更新。此次发布检查覆盖 Windows x64 打包、解压和启动。发布版尚未完成 50 篇论文的云端对比和两小时连续运行测试。
+
+| 检查 | 结果 |
+| --- | --- |
+| 启动 | 在隔离桌面加载窗口和词典索引，3 项检查通过 |
+| 自解压包和完整 ZIP | 各解出 43 个文件，各通过 28 项检查，离线中英互译可用 |
+| 解压保护 | 保留已有目录内的文件，拒绝解压模型数据损坏的测试副本 |
+
+[查看文件校验值](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta4/SHA256SUMS.txt)
+
+---
+
 ## Beta 3 · 2026-12-26
 
 在 Windows 10 x64（内部版本 19044）上使用隔离的浏览器配置和模拟网站验证了 [v2.0.0-beta3](https://github.com/hongjunye/QuickGloss/releases/tag/v2.0.0-beta3-windows) 的登录状态保留、私密浏览隔离和登录数据清除功能。

@@ -14,7 +14,7 @@ from zipfile import ZipFile, ZIP_STORED, ZIP_DEFLATED
 
 src = Path(__file__).resolve().parent
 repo = src.parent
-version = '2.0.0-beta3'
+version = '2.0.0-beta4'
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--revision', type=int, default=1, help='Separate local test bundle number')
 parser.add_argument('--preview', type=Path, help='Use a separate output directory for private package checks')
@@ -31,7 +31,7 @@ release.mkdir(exist_ok=True, parents=True)
 BridgeAssets.package(release)
 packs = repo / 'Resources' / 'Packs'
 cache = src / 'lib' / '130'
-files = [repo / f for f in ('QuickGloss.exe','LICENSE','README.txt','ThirdParty.txt','RELEASE-2.0.0-beta3.md')]
+files = [repo / f for f in ('QuickGloss.exe','LICENSE','README.txt','ThirdParty.txt','RELEASE-2.0.0-beta4.md')]
 notices = repo / 'Resources' / 'Notices'
 notices.mkdir(exist_ok=True,parents=True)
 BridgeAssets.install_readme(notices)
@@ -69,6 +69,11 @@ for item in json.loads((src/'BaseAssets.json').read_text(encoding='utf-8')):
     del recovery
 
 files.extend(ocr_files(repo))
+# Keep a verified adapter archive available for offline repair.
+recovery = repo / "Resources" / "Recovery" / "QuickGloss-bridge.zip"
+recovery.parent.mkdir(parents=True, exist_ok=True)
+shutil.copyfile(release / recovery.name, recovery)
+files.append(recovery)
 bridge=repo/"Resources"/"BabelBridge"
 bridge.mkdir(parents=True,exist_ok=True)
 for name in ("pdf_stdio.py","LICENSE","README.md"):

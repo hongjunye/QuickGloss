@@ -42,12 +42,25 @@ namespace QuickGloss {
             Catalog.Data=Path.Combine(Path.GetTempPath(),"verify-profile",Guid.NewGuid().ToString("N"));
             Check(Catalog.Ready("mozilla") && Catalog.Items["bridge"].Installed,"packaged worker and independent document filter");
             Check(!Catalog.Ready("babel") && !Catalog.Ready("hy3") && !Catalog.Ready("extra"),"optional components not bundled");
+            string packagedRoot=Catalog.Root;
+            try {
+                Catalog.Root=Path.Combine(Catalog.Data,"repair");
+                string copy=Path.Combine("Recovery","QuickGloss-bridge.zip");
+                Directory.CreateDirectory(Path.Combine(Catalog.Root,"Recovery"));
+                var recovery=Catalog.Items["bridge"];
+                Check(!recovery.Installed,"missing standalone adapter detected");
+                File.Copy(Path.Combine(packagedRoot,copy),Path.Combine(Catalog.Root,copy));
+                long bytes=0;
+                recovery.Download(n=>bytes=n,CancellationToken.None).GetAwaiter().GetResult();
+                Check(bytes==recovery.Bytes && recovery.Installed && File.Exists(Path.Combine(recovery.Target,"LICENSE")),
+                    "recover the matching PDF adapter and license from the local installation");
+            } finally {Catalog.Root=packagedRoot;}
             var program=Path.GetFullPath(Path.Combine(folder,"QuickGloss.exe"));
             var expected=Environment.GetEnvironmentVariable("QG_VERIFY_EXECUTABLE");
             if(String.IsNullOrEmpty(expected) || !String.Equals(BabelRuntime.Digest(program),expected,StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Missing or wrong release executable digest");
             Check(System.Reflection.AssemblyName.GetAssemblyName(program).Version==new Version(2,0,0,0) &&
-                System.Diagnostics.FileVersionInfo.GetVersionInfo(program).ProductVersion=="2.0.0-beta3",
+                System.Diagnostics.FileVersionInfo.GetVersionInfo(program).ProductVersion=="2.0.0-beta4",
                 "release executable version matches the distribution");
             foreach(var direction in new[]{"en-zh","zh-en"}) {
                 bool chinese=direction=="en-zh";

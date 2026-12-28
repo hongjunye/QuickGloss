@@ -238,9 +238,39 @@ namespace QuickGloss {
             internal Owner(Window window) {Handle=new System.Windows.Interop.WindowInteropHelper(window).Handle;}
             public IntPtr Handle {get;private set;}
         }
+        // An inline decision keeps the other windows usable. Never keep a
+        // document worker, its scratch area or the batch lock indefinitely.
+        internal async Task<bool> RetryDecision(CancellationToken stop,TimeSpan interval) {
+            if(closing || stop.IsCancellationRequested) return false;
+            var pane=Find<Border>("RetryPanel");
+            var retry=Button("RetryMissing");
+            string prompt="云端翻译中断，请在 "+DateTime.Now.Add(interval).ToString("HH:mm:ss")+" 前重试。";
+            var decision=new TaskCompletionSource<bool>();
+            RoutedEventHandler choose=(s,e)=>decision.TrySetResult(true);
+            using(var timer=CancellationTokenSource.CreateLinkedTokenSource(stop)) {
+                var expiry=Task.Delay(interval,timer.Token);
+                retry.Click+=choose;
+                try {
+                    Find<TextBlock>("RetryDeadline").Text=prompt;
+                    pane.Visibility=Visibility.Visible;
+                    status.Text="正在等待手动重试";
+                    if((!Window.IsActive || Window.WindowState==WindowState.Minimized) && Notify!=null)
+                        Notify(prompt+"可从托盘打开文档翻译。");
+                    await Task.WhenAny(decision.Task,expiry);
+                    bool accepted=decision.Task.IsCompleted && !expiry.IsCompleted && !closing && !stop.IsCancellationRequested;
+                    if(accepted) status.Text="正在重试未完成的段落…";
+                    return accepted;
+                } finally {
+                    retry.Click-=choose;
+                    pane.Visibility=Visibility.Collapsed;
+                    timer.Cancel();
+                }
+            }
+        }
         void Background() {
             Window.Hide();
-            if(Notify!=null) Notify("文档任务在后台继续，可从托盘重新打开。");
+            if(Notify!=null) Notify(Find<Border>("RetryPanel").Visibility==Visibility.Visible?
+                Find<TextBlock>("RetryDeadline").Text+"可从托盘打开文档翻译。":"文档任务在后台继续，可从托盘重新打开。");
         }
         internal void Show() {Window.WindowState=WindowState.Normal;Window.Show();Window.Activate();}
         internal void Shutdown() {closing=true;Cancel();}
@@ -393,6 +423,8 @@ namespace QuickGloss {
                     Show();
                     return Panels.OnLimit(Window,from,Scene.Printing,"本次文档翻译");
                 })).Task;
+                batch.RetryInterrupted=()=>Window.Dispatcher.InvokeAsync(new Func<Task<bool>>(()=>
+                    active==cancel?RetryDecision(cancel.Token,TimeSpan.FromMinutes(5)):Task.FromResult(false))).Task.Unwrap();
                 batch.ApproveRemaining=(target,usage)=>Window.Dispatcher.InvokeAsync(new Func<bool>(()=> {
                     if(cancel.IsCancellationRequested || closing) return false;
                     Show();

@@ -25,7 +25,8 @@ def install(archive,expected):
                 name=entry.filename
                 if not name.startswith("Resources/"):continue
                 fields=name.split("/")
-                if (len(fields)!=3 or fields[1] not in ("Packs","Mozilla","Notices","Ocr","BabelBridge")
+                if (len(fields)!=3 or (fields[1] not in ("Packs","Mozilla","Notices","Ocr","BabelBridge")
+                                      and name!="Resources/Recovery/QuickGloss-bridge.zip")
                    or not fields[2] or fields[2] in (".","..") or any(t in name for t in ("\\",":","\0"))
                    or fields[2].endswith((" ",".")) or name.lower() in names or entry.file_size>100000000 or len(names)>100):
                     raise ValueError("Unexpected source path")

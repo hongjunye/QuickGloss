@@ -102,9 +102,10 @@ def beta_check(prior,updated,folder,revision2=False,published=False):
     if revision2:legacy="dfb9ef1b23bfc36a3b01ff0b0771702fed3b3bbf2549cefe33302f7835d533a8"
     if published:
         versions={"c89448859825680452f5a1ec6b9fe2b91db125731dc5ab68134024b8d7bc9e3f":"beta1",
-                  "c3b0bf84822dc1fa7d4d59f07d31cb517fb5534816f08166c8bdbf09e190dbb3":"beta2"}
+                  "c3b0bf84822dc1fa7d4d59f07d31cb517fb5534816f08166c8bdbf09e190dbb3":"beta2",
+                  "c7bb78330bb9902bd3cabfdf038e7dd02787544b28712127d352d90f56d51fc2":"beta3"}
         legacy=digest(prior)
-        if legacy not in versions:raise ValueError("Expected a published Beta 1 or Beta 2 ZIP")
+        if legacy not in versions:raise ValueError("Expected a published Beta 1, Beta 2 or Beta 3 ZIP")
     elif digest(prior)!=legacy:raise ValueError("Expected the pinned prior beta1 ZIP")
     result=dict(original=legacy,archive=digest(updated),profiles=12,checks=[])
     with tempfile.TemporaryDirectory(prefix="QG-BetaProfile-") as temp:
@@ -134,7 +135,7 @@ if __name__=="__main__":
     parser.add_argument("--stable-from",type=Path,help="Original published v1.20.2 Windows archive")
     parser.add_argument("--beta-from",type=Path,help="Optional original beta1 Windows archive")
     parser.add_argument("--revision2-from",type=Path,help="Optional beta1 revision 2 Windows archive")
-    parser.add_argument("--published-beta-from",type=Path,action="append",default=[],help="Published Beta 1 or Beta 2 Windows archive (repeatable)")
+    parser.add_argument("--published-beta-from",type=Path,action="append",default=[],help="Published Beta 1, Beta 2 or Beta 3 Windows archive (repeatable)")
     args=parser.parse_args()
     if not re.fullmatch("[A-Za-z0-9_-]+",args.round):parser.error("invalid round name")
     path=src/"lib"/"140"/args.round

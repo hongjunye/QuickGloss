@@ -218,6 +218,37 @@ namespace QuickGloss {
                 active=null;ready=false;
             }
         }
+        // Loading the CPU model does not need any document text. Overlap it
+        // with PDF layout after the user starts a local job. Never queue behind
+        // an interactive translation or evict its already loaded worker.
+        internal sealed class LayoutStartup : IDisposable {
+            bool attempted;
+            Process child;
+            internal void Begin(Options options) {
+                if(attempted) return;
+                attempted=true;
+                if(options.Local.Tier!=Tier.Balanced || !CanRetain() || !slot.Wait(0)) return;
+                try {
+                    lock(sync) {
+                        if(worker!=null) return;
+                        try {
+                            child=Start("hy3",options.Direction);
+                            idle.Change(180000,-1);
+                        } catch(Exception) {
+                            // The normal request path will report any startup error.
+                            Release();
+                        }
+                    }
+                } finally {slot.Release();}
+            }
+            public void Dispose() {
+                if(child==null || !slot.Wait(0)) return;
+                try {
+                    // No paragraph used it (cancelled, all cached or invalid).
+                    lock(sync) if(worker==child && !ready) Release();
+                } finally {slot.Release();}
+            }
+        }
         static Process Start(string id,int direction) {
             bool native=id=="mozilla";
             string engine=native?id+direction:"hy3-cpu";

@@ -19,6 +19,14 @@ Use UTF-8 JSON objects, one per line, on standard input and output. Diagnostic o
 3. Send a render command with the same folder. Output is dual, mono or both. A translate event expects one text response. Preserve all formula and formatting tokens exactly, in order, including `{v1}`, `<b2>` and `</b2>`. Progress events require no response. When done, use dual.pdf or mono.pdf in that folder. An error event ends the current job. Aborting the subprocess cancels it.
 4. Repeat with another folder, or send exit. A process loads the layout model once per batch.
 
+The optional integer `window` on the render command defaults to 1. Values 2, 3 and 4 allow the filter to group independent layout requests after the first request. The client must also handle `{"event":"translate_many","texts":["first","second"]}` and return `{"texts":["第一段","第二段"]}` in the same order. Each entry is an independent translation with its own formatting tokens. Empty answers and mismatched counts fail the job. Cover fields, column joins, and groups of one use the single-text protocol.
+
+On English text pages, the bridge can detect a column of multi-line quotations in a single table. It groups a quotation only within one PDF text block, using aligned starts and closing punctuation. Nearby columns, headers and uncertain rows keep the original table treatment. For nearly coincident paragraph boxes with a one-pixel difference at the right, the adapter can align the edges when repeated word bounds confirm the same justified margin and the added strip is clear. For two-line definitions broken at discretionary hyphens, the bridge checks for a repeated hanging indent, separate row labels and a full stop. Overlapping or irregular areas retain their original layout. When a quoted label spans a discretionary hyphen, repeated single-column blocks of evenly spaced lines can be translated as complete cells. No separate PDF blocks are combined. The adapter also keeps a survey question together when two lines form a single isolated text block in the rightmost column. At least three questions must share this layout. It skips ambiguous boundaries, mixed fonts and intervening rules. A spacing correction for these cells requires an exact match on every non-space character and layout token.
+
+If the layout engine separates decimal points from their digits, the bridge can use the original PDF text block. It requires matching text at both ends, matching nonnumeric text in order, and exactly the same characters apart from spacing. Ambiguous or incomplete blocks stay unchanged.
+
+Where the layout engine has grouped several fractions with a sample size, the bridge can recover the affected survey sentence from visible text on the page. This requires the same left context, the same next 65 characters, and an ordered match for all surviving characters. Only digits and commas may be missing. The printed counts and percentages are used verbatim, with no inference or rounding.
+
 ```jsonl
 {"cmd":"analyze","file":"C:/Temp/job1/input.pdf","folder":"C:/Temp/job1","pages":"1,3-4","direction":1,"ocr":"C:/Tools/Ocr"}
 {"cmd":"render","folder":"C:/Temp/job1","output":"dual"}
@@ -59,6 +67,10 @@ Preserve encoded vulgar fractions, superscript and subscript characters as sourc
 ## Copying translated scans
 
 On a scanned page, some generated PDF content streams paint one letter per paragraph in turn. A viewer can display a complete page while a selection copies isolated, interleaved characters. For translated Chinese text only, the filter recognizes a limited form of self-contained black OCR text with absolute, unrotated glyph origins. It groups the existing instructions by baseline and, for a clear central gutter, by column. It preserves each original character code, font, size and placement. It skips protected pages, unfamiliar operators, ambiguous layouts, very large streams and diagrams. A 72 dpi pixel check of the translated side must agree before a change is kept. The check covers that rendering only. Extraction and selection still depend on the PDF viewer. The original input and left page are never reordered.
+
+If the layout model assigns a paragraph to two nested text regions, the narrower region can separate the final letter from several words. The bridge checks repeated clipped line endings against the text layer and keeps these letters in the same block.
+
+For a labelled table caption split through a word, the filter can extend the detected box to the edges of one or two horizontal lines. It checks both new margins for overlapping text and other layout regions before using the printed line. The original glyphs stay in place.
 
 ## Source and redistribution
 

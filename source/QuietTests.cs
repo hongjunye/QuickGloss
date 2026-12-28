@@ -13,6 +13,7 @@ namespace QuickGloss {
     // dispatcher and its fixture processes. No input switching or external apps.
     internal static class QuietTests {
         static readonly Dictionary<string,string> suites=new Dictionary<string,string> {
+            {"throughput","throughput"},{"throughput-local","throughput local"},{"throughput-errors","throughput errors"},
             {"scope-paired","scope-paired"},{"subscription","subscription"},{"report","report"},{"installer","installer"},{"startup","offline startup"},{"articlepdf","offline articlepdf"},{"articlehy","offline articlehy"},{"docs","offline docs"},{"docshy","offline docshy"},{"docstest","offline docstest"},{"v140","offline v140"},{"accuracy","offline accuracy"},
             {"gallery","gallery"},{"panels","native all"},{"tiers","offline tiers"},{"screens","offline screens"},
             {"desktop","desktop"},{"web","field web"},{"web-back","field web-back"},{"web-plain","field web-plain"},{"web-zoom","field web-zoom"},{"rich","field rich"},

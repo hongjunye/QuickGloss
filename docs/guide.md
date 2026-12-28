@@ -2,25 +2,27 @@
 
 🎉Read more. Translate less.
 
-**Windows 10 / 11 x64　·　中英互译　·　v2.0.0-beta3**
+**Windows 10 / 11 x64　·　中英互译　·　v2.0.0-beta4**
 
 在浏览器里选中 **affinity**，点一下旁边的橙色图标，就能看到「亲和力」。不用登录，也不用填密钥。
 
 想试试对照阅读，打开[这篇 PLOS Medicine 文章](https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1004841)就行。下面用它演示怎么读网页和 PDF。
 
-[下载 Windows 版（.exe，96.8 MiB）](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta3-windows/QuickGloss-2.0.0-beta3-Windows-Compact.exe)　[English](#english)
+[下载 Windows 版（.exe）](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta4-windows/QuickGloss-2.0.0-beta4-Windows-Compact.exe)　[English](#english)
 
 ## 01　安装和升级
 
-双击下载好的 **QuickGloss-2.0.0-beta3-Windows-Compact.exe**，选一个新的文件夹。解压完成后，打开里面的 **QuickGloss.exe**。旁边的 **Resources** 也要留着。
+双击下载好的 **QuickGloss-2.0.0-beta4-Windows-Compact.exe**，选一个新的文件夹。解压完成后，打开里面的 **QuickGloss.exe**。旁边的 **Resources** 也要留着。
 
-只需下载上面这一个文件，词库和极速翻译都在里面。需要手动解压时，也可以选[完整 ZIP](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta3/QuickGloss-2.0.0-beta3-Windows.zip)。两个版本选一个就够了。
+只需下载上面这一个文件，词库和极速翻译都在里面。需要手动解压时，也可以选[完整 ZIP](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta4/QuickGloss-2.0.0-beta4-Windows.zip)。两个版本选一个就够了。
 
 关掉主窗口后，QuickGloss 还在运行。要改设置或者退出，到任务栏右下角找橙色图标。习惯用快捷键的话，可以在「基础设置」启用 **Ctrl+Alt+Q**，随时打开翻译设置。
 
 <img src="images/08-settings.png" alt="主窗口。刚装好时默认选中「极速」。" width="438">
 
 ### 旧版用得好好的，怎么换新版？
+
+Beta 4 是可选更新。它加快了云端对照阅读和 PDF 翻译输出，也修复了 Beta 3 翻译部分 PDF 时因格式标记校验失败而中断的问题。
 
 1. 在托盘里退出旧版。建议先备份 `%LOCALAPPDATA%\QuickGloss`，里面有设置、词典和收藏。
 2. 新版解压到另一个文件夹。旧目录先留着，以后想换回去，退出新版再开旧版即可。
@@ -32,7 +34,7 @@
 
 ### 运行前
 
-这个 Beta 还没签名。请从项目发布页下载，核对 [SHA-256](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta3/SHA256SUMS.txt)。以紧凑包为例，在下载目录打开 PowerShell，运行 `Get-FileHash .\QuickGloss-2.0.0-beta3-Windows-Compact.exe`。
+这个 Beta 还没签名。请从项目发布页下载，核对 [SHA-256](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta4/SHA256SUMS.txt)。以紧凑包为例，在下载目录打开 PowerShell，运行 `Get-FileHash .\QuickGloss-2.0.0-beta4-Windows-Compact.exe`。
 
 系统需要 .NET Framework 4.8。用内置浏览器或从阅读器导出 PDF，还需要 Microsoft Edge WebView2。
 
@@ -126,6 +128,18 @@
 接其他服务，选「自定义 API」。填兼容 Chat Completions 的接口地址和服务商给的模型 ID。地址一般形如 `https://api.example.com/v1`。密钥单独填，别拼进网址里。
 
 <img src="images/09-custom.png" alt="把示例地址和模型 ID 换成自己的" width="411">
+
+### 提示请求过于频繁怎么办？
+
+先稍等再手动继续。服务商可能限制每分钟能处理的请求或文字量。QuickGloss 不会因为这条提示自动重发译文请求。
+
+云端对照阅读和 PDF 输出合计最多同时发送 4 个翻译请求，给划词留出连接。遇到临时限流，手动重试时受影响的模型会暂时逐段处理。服务商指定的时限一过，就恢复正常速度。未指定时按 1 分钟计算。若提示额度不足，请先检查账户用量。
+
+### PDF 翻到一半断网了怎么办？
+
+云端只返回结束标记时，独立的短字段会保留原文并标为建议核对。这种情况有时出现在表格的变量名上。
+
+连接中断或段落没有收到可用译文时，文档翻译窗口可能会出现“重试未完成段落”。请检查连接，在 5 分钟内点击按钮。本次任务已完成的段落会保留，只重试未完成的段落。服务商可能已处理过部分请求，重试可能重复计费或消耗额度。取消、超时未确认或退出后，已生成的文件保留，未完成文件需要重新翻译。
 
 ### 模型旁的闪电
 
@@ -322,13 +336,15 @@ OpenAI 和 DeepSeek 的参考单价由程序读取。默认每 7 天更新一次
 
 QuickGloss 由 [@hongjunye](https://github.com/hongjunye) 开发，[OpenAI](https://github.com/openai) 的 [@codex](https://github.com/codex) 协助编写代码、测试和这份指南。
 
-项目自有代码沿用 [MITNC-1.0](https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta3/LICENSE)。第三方代码、数据、字体和模型保留各自的许可。独立 PDF 适配脚本按 [AGPL-3.0-only](https://github.com/hongjunye/QuickGloss/tree/v2.0.0-beta3/source/bridge) 提供源码。另见[第三方声明](https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta3/ThirdParty.txt)和[资源清单](https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta3/source/Resources.md)。
+项目自有代码沿用 [MITNC-1.0](https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta4/LICENSE)。第三方代码、数据、字体和模型保留各自的许可。独立 PDF 适配脚本按 [AGPL-3.0-only](https://github.com/hongjunye/QuickGloss/tree/v2.0.0-beta4/source/bridge) 提供源码。另见[第三方声明](https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta4/ThirdParty.txt)和[资源清单](https://github.com/hongjunye/QuickGloss/blob/v2.0.0-beta4/source/Resources.md)。
 
 ## English
 
+Beta 4 is an optional update. It speeds up cloud translation in the reader and during PDF export. It also fixes a formatting marker validation error that could interrupt PDF translation in Beta 3.
+
 ### Try it with one word
 
-Download [QuickGloss for Windows x64](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta3-windows/QuickGloss-2.0.0-beta3-Windows-Compact.exe). The .exe includes the offline dictionaries and the fast translation engine. Check the SHA-256 hash, extract everything into a new folder and run **QuickGloss.exe**. Select **affinity** in a browser and click the orange icon. A Chinese definition should appear, even offline.
+Download [QuickGloss for Windows x64](https://github.com/hongjunye/QuickGloss/releases/download/v2.0.0-beta4-windows/QuickGloss-2.0.0-beta4-Windows-Compact.exe). The .exe includes the offline dictionaries and the fast translation engine. Check the SHA-256 hash, extract everything into a new folder and run **QuickGloss.exe**. Select **affinity** in a browser and click the orange icon. A Chinese definition should appear, even offline.
 
 This unsigned beta runs on Windows 10 or 11 x64 with .NET Framework 4.8. The built-in browser and PDF export from the reader use Microsoft Edge WebView2. If you’re upgrading, exit the old copy from the tray first. Keep the old folder and back up `%LOCALAPPDATA%\QuickGloss`. Use the same Windows account so QuickGloss can import your saved settings.
 
@@ -345,5 +361,11 @@ To make a bilingual PDF that keeps the original layout, open **文档翻译** an
 The main window sets the default for selected text. In **基础设置**, pick separate defaults for the reader and PDF translation. Both start on Balanced, which uses the optional Hy-MT3 model on your CPU.
 
 Under **云端**, choose your ChatGPT subscription, OpenAI, DeepSeek or a custom API. An orange lightning bolt means Fast mode is on. Cloud requests include the text and relevant terms. Use a local model for confidential files.
+
+The reader and PDF export share up to four cloud requests at a time, leaving room for selected text. If the provider reports too many requests, wait before retrying. QuickGloss does not resubmit automatically. On manual retry, the affected model handles one document request at a time until the provider’s interval ends, or for one minute if none was given.
+
+If a cloud reply contains only the end marker for a short, isolated field such as a variable name, QuickGloss keeps the original text and flags it for review.
+
+If the connection drops or the provider returns no usable translation for a passage, the PDF window may offer a retry. Check the connection and click the retry button within five minutes. Completed paragraphs stay in the current job. Resending unfinished paragraphs may use additional credit or incur another charge. Once the job ends, saved files remain available and unfinished documents need to be restarted.
 
 Screenshots show excerpts from [Niisato et al., Annals of Medicine (2025)](https://doi.org/10.1080/07853890.2025.2606565), [González-Gay et al., PLOS Medicine (2025)](https://doi.org/10.1371/journal.pmed.1004841), [Guzman et al., JCI Insight, Fig. 4](https://doi.org/10.1172/jci.insight.195917) and [Bae et al., Theranostics, Fig. 3](https://doi.org/10.7150/thno.98098) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with translations and highlights added.

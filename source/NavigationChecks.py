@@ -157,7 +157,7 @@ def caption(chars, box):
     text = "".join(c for x,y,c in chars if box.x0 <= x <= box.x1 and box.y0 <= y <= box.y1)
     text = re.sub("[\\s\u200b\xad]", "", unicodedata.normalize("NFKC",text)).replace("−","-").replace("–","-")
     # Compare the identifier independently of the label language.
-    match = re.fullmatch(r"(Supplementary|Suppl\.?|补充|附)?(Figs?\.?|Figures?|图|Tables?|Tab\.?|表|Eqs?\.?|Equations?|公式|方程)"
+    match = re.fullmatch(r"(Supplementary|Suppl\.?|补充|附)?(Figs?\.?|Figures?|图|Tables?|Tab\.?|表|[Ee]qs?\.?|[Ee]quations?|公式|方程式?|式)"
                          r"(S?\d{1,4}(?:[A-Z](?:[-,][A-Z])*)?)[.,;:。]?",text)
     if not match:
         return text
@@ -395,7 +395,7 @@ def verify(data, documents):
     check(data["reference"] == digest(bridge.with_name("layout_only.py")), "changed control renderer")
     tested = data["guards"]
     check(tested["adapter"] == data["adapter"] and tested["test"] == digest(bridge.with_name("check_navigation.py"))
-          and tested["rejected_uri"] == 11 and len(tested["guarded"]) == len(set(tested["guarded"])) == 15,
+          and tested["rejected_uri"] == 11 and len(tested["guarded"]) == len(set(tested["guarded"])) == 21,
           "invalid navigation guards")
     rows = data["controls"]
     check([(r["selection"],r["kind"],r["pages"],r["bookmarks"],r["links"]) for r in rows] ==

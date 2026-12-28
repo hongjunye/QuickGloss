@@ -252,6 +252,7 @@ namespace QuickGloss {
                 ReadingMemory.Enabled=false;
                 if(args.Length==1 && args[0]=="--render-pdf") return PdfPreview.Run();
                 ReaderLibraries.Register();
+                if(args.Length>0 && args[0]=="throughput") return ThroughputChecks(args.Length>1?args[1]:"");
                 if(args.Length==1 && args[0]=="subscription") try {return PlanChecks();} catch(Exception failure) {Console.WriteLine("plan failure "+failure);return 1;}
             if(args.Length==1 && args[0]=="scope-paired") return RunReplay();
                 if(args.Length==1 && args[0]=="report") return CheckValidationView();
